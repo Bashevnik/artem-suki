@@ -1,0 +1,163 @@
+[
+ {
+  "id": "bison-green",
+  "model": "Bison",
+  "cat": "travel",
+  "color": "Dark green",
+  "f": "Сумка дорожная/Бизон(самая здоровая 3 кармана)/зеленая.jpg"
+ },
+ {
+  "id": "bison-wine",
+  "model": "Bison",
+  "cat": "travel",
+  "color": "Wine",
+  "f": "Сумка дорожная/Бизон(самая здоровая 3 кармана)/Бордо.jpg"
+ },
+ {
+  "id": "bison-tobacco",
+  "model": "Bison",
+  "cat": "travel",
+  "color": "Tobacco",
+  "f": "Сумка дорожная/Бизон(самая здоровая 3 кармана)/табак.jpg"
+ },
+ {
+  "id": "cambridge-black",
+  "model": "Cambridge",
+  "cat": "travel",
+  "color": "Black Saffiano",
+  "f": "Сумка дорожная/Кембридж (DS + доп ремешок + больше)/саф3.jpg"
+ },
+ {
+  "id": "safari-tobacco",
+  "model": "Safari",
+  "cat": "travel",
+  "color": "Tobacco + Navy canvas",
+  "f": "Сумка дорожная/Сумка Safari (канвас + кожа)/табак+тс5.jpeg"
+ },
+ {
+  "id": "sheffield-navy",
+  "model": "Sheffield",
+  "cat": "travel",
+  "color": "Navy blue",
+  "f": "Сумка дорожная/Шефилд (Sport_Gym)/3син.jfif"
+ },
+ {
+  "id": "jacob-olive",
+  "model": "Jacob",
+  "cat": "backpack",
+  "color": "Olive",
+  "f": "Рюкзак/рюкзак Jacob (5 карманов)/оливковый.jpg"
+ },
+ {
+  "id": "jacob-black",
+  "model": "Jacob",
+  "cat": "backpack",
+  "color": "Black",
+  "f": "Рюкзак/рюкзак Jacob (5 карманов)/синий1.jpg"
+ },
+ {
+  "id": "california-navy",
+  "model": "California",
+  "cat": "backpack",
+  "color": "Navy + Black",
+  "f": "Рюкзак/Рюкзак Калифорния (почти обычный рюкзак)/син+черн1.jpg"
+ },
+ {
+  "id": "california-wine",
+  "model": "California",
+  "cat": "backpack",
+  "color": "Wine + Denim",
+  "f": "Рюкзак/Рюкзак Калифорния (почти обычный рюкзак)/1.jpg"
+ },
+ {
+  "id": "rome-brown",
+  "model": "Rome",
+  "cat": "backpack",
+  "color": "Brown Kentucky",
+  "f": "Рюкзак/рюкзак Рим (Более широкий, унисекс)/корич2.jpg"
+ },
+ {
+  "id": "salvador-caramel",
+  "model": "Salvador",
+  "cat": "backpack",
+  "color": "Caramel",
+  "f": "Рюкзак/рюкзак Сальвадор (обычный + карман)/рыжик2.jpg"
+ },
+ {
+  "id": "buffett-whiskey",
+  "model": "Buffett",
+  "cat": "messenger",
+  "color": "Whiskey",
+  "f": "Сумка мессенджер/Баффет/виски1.jpg"
+ },
+ {
+  "id": "bronx-green",
+  "model": "Bronx",
+  "cat": "messenger",
+  "color": "Dark green",
+  "f": "Сумка мессенджер/Портфель Бронкс/зеленый1.jpeg"
+ },
+ {
+  "id": "bronx-navy",
+  "model": "Bronx",
+  "cat": "messenger",
+  "color": "Navy blue",
+  "f": "Сумка мессенджер/Портфель Бронкс/синий1.jpeg"
+ },
+ {
+  "id": "bronx-caramel",
+  "model": "Bronx",
+  "cat": "messenger",
+  "color": "Caramel",
+  "f": "Сумка мессенджер/Портфель Бронкс/рыжик.jpeg"
+ },
+ {
+  "id": "practic-green",
+  "model": "Practic",
+  "cat": "messenger",
+  "color": "Dark green",
+  "f": "Сумка мессенджер/Практик/зеленая1.jpg"
+ },
+ {
+  "id": "practic-wine",
+  "model": "Practic",
+  "cat": "messenger",
+  "color": "Wine",
+  "f": "Сумка мессенджер/Практик/бордо2.jpg"
+ },
+ {
+  "id": "satchel-whiskey",
+  "model": "Satchel",
+  "cat": "messenger",
+  "color": "Whiskey + Chocolate",
+  "f": "Сумка мессенджер/Саквояж/виски-шок6.jpg"
+ },
+ {
+  "id": "stylemen-whiskey",
+  "model": "StyleMen",
+  "cat": "messenger",
+  "color": "Whiskey + Chocolate",
+  "f": "Сумка мессенджер/Сумка Стильмен/виски+шоколад1.jpg"
+ },
+ {
+  "id": "everyday-green",
+  "model": "EveryDay",
+  "cat": "messenger",
+  "color": "Dark green",
+  "f": "Сумка мессенджер/Эвридэй/зеленый1.jpg"
+ },
+ {
+  "id": "everyday-tobacco",
+  "model": "EveryDay",
+  "cat": "messenger",
+  "color": "Tobacco",
+  "f": "Сумка мессенджер/Эвридэй/табак1.jpg"
+ },
+ {
+  "id": "ds-black",
+  "model": "DS",
+  "cat": "travel",
+  "color": "Black",
+  "f": "Сумка дорожная/Сумка дорожная DS/черная4.jpeg"
+ }
+]

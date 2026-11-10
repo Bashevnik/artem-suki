@@ -1,0 +1,11 @@
+node_modules/
+tools/_check.js
+# промежуточные кадры обработки фото
+assets/src-png/
+assets/raw-cut/
+assets/clean-cut/
+# контрольные листы и скриншоты
+assets/*.jpg
+assets/*.png
+# документы ТЗ работодателя (лежат в Google Docs)
+tz/
