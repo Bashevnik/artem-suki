@@ -1,0 +1,616 @@
+(() => {
+  const { RATE, ENGRAVE_EUR, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, HERO } = window.SITE;
+  const BBOX = window.BBOX || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const G = window.gsap, ST = window.ScrollTrigger;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (G && ST) G.registerPlugin(ST);
+
+  const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
+  const PAL = Object.fromEntries(PALETTE.map(p => [p.k, p]));
+  const ENGRAVE_LEI = Math.round(ENGRAVE_EUR * RATE);
+  const lei = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' lei';
+  const img = id => `img/${id}.webp`;
+  const colorName = id => { const b = BAGS[id]; return PAL[b.main].n + (b.second ? ' + ' + PAL[b.second].n.toLowerCase() : ''); };
+  const altOf = id => `${byId[BAGS[id].model].name} leather bag in ${colorName(id).toLowerCase()}`;
+  const fit = (el, maxW, maxH, min = 40) => {
+    el.style.fontSize = '100px';
+    const w = el.offsetWidth || 1;
+    el.style.fontSize = Math.max(min, Math.min(maxH, 100 * maxW / w)) + 'px';
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  /* ---------- smooth scroll ---------- */
+  let lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.09 });
+    if (G && ST) {
+      lenis.on('scroll', ST.update);
+      G.ticker.add(t => lenis.raf(t * 1000));
+      G.ticker.lagSmoothing(0);
+    } else {
+      const loop = t => { lenis.raf(t); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+  }
+  const hdrH = () => $('#hdr').offsetHeight;
+  const scrollToEl = (el, smooth = true) => {
+    if (lenis) lenis.scrollTo(el, { offset: -(hdrH() + 12), immediate: !smooth });
+    else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - hdrH() - 12, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+  };
+  const jumpTop = () => { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); else window.scrollTo(0, 0); };
+
+  /* ---------- header ---------- */
+  const hdr = $('#hdr'), hero = $('#top'), menuBtn = $('.hdr__menu'), mnav = $('#mnav');
+  let current = null;
+  const syncHeader = () => hdr.classList.toggle('is-solid', current !== 'home' || window.scrollY > hero.offsetHeight - 90);
+  addEventListener('scroll', syncHeader, { passive: true });
+  const setMenu = open => {
+    mnav.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+    hdr.classList.toggle('is-open', open);
+    if (lenis) open ? lenis.stop() : lenis.start();
+  };
+  menuBtn.addEventListener('click', () => setMenu(mnav.hidden));
+
+  /* ---------- cards & grids ---------- */
+  function cardHTML(m) {
+    const id = m.colors[0], b = BAGS[id];
+    const dots = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c}" aria-label="${colorName(cid)}" aria-pressed="${k === 0}" data-id="${cid}"></button>`).join('');
+    return `<article class="card" data-cat="${m.cat}" data-lk="${m.lk.join(' ')}" style="--tint:${b.tint};--deep:${b.dark}">
+      <a class="card__link" href="#bag-${m.id}">
+        <span class="card__img"><img src="${img(id)}" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" src="img/g/${m.id}-1.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${lei(m.price)}</span></span>
+        <span class="card__spec">${m.type} · ${m.leather}<br>${m.sizes[0].dims}</span>
+      </a>
+      <div class="dots" role="group" aria-label="${m.name} colours">${dots}<span class="card__color">${colorName(id)}</span></div>
+    </article>`;
+  }
+  $$('[data-grid]').forEach(g => {
+    const c = g.dataset.grid;
+    const list = (c === 'all' || c === 'catalogue') ? MODELS : MODELS.filter(m => m.cat === c);
+    g.innerHTML = list.map(cardHTML).join('');
+  });
+  function swapImg(el, id) {
+    const p = new Image();
+    p.src = img(id);
+    const done = () => {
+      el.src = p.src;
+      el.alt = altOf(id);
+      if (G && !reduce) G.fromTo(el, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
+    };
+    (p.decode ? p.decode() : Promise.resolve()).then(done, done);
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.card .dot');
+    if (!btn) return;
+    const card = btn.closest('.card'), id = btn.dataset.id, b = BAGS[id];
+    $$('.dot', card).forEach(d => d.setAttribute('aria-pressed', String(d === btn)));
+    card.style.setProperty('--tint', b.tint);
+    card.style.setProperty('--deep', b.dark);
+    $('.card__color', card).textContent = colorName(id);
+    swapImg($('.card__img img', card), id);
+  });
+
+  // фильтры: категория и (в каталоге) тип кожи
+  function applyFilter(grid, upd = {}) {
+    const st = Object.assign({ cat: grid.dataset.fcat || 'all', leather: grid.dataset.flk || '' }, upd);
+    grid.dataset.fcat = st.cat;
+    grid.dataset.flk = st.leather || '';
+    const sec = grid.closest('section');
+    $$('.chip[data-cat]', sec).forEach(c => c.setAttribute('aria-pressed', String(c.dataset.cat === st.cat)));
+    $$('.chip[data-leather]', sec).forEach(c => c.setAttribute('aria-pressed', String(c.dataset.leather === st.leather)));
+    const cards = $$('.card', grid);
+    cards.forEach(c => { c.hidden = (st.cat !== 'all' && c.dataset.cat !== st.cat) || (st.leather && !c.dataset.lk.split(' ').includes(st.leather)); });
+    const vis = cards.filter(c => !c.hidden);
+    const cnt = $('.listing__count', sec);
+    if (cnt) cnt.textContent = vis.length;
+    if (G && !reduce && vis.length) G.fromTo(vis, { y: 40 }, { y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.04 });
+    if (ST) ST.refresh();
+  }
+  document.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const grid = $('[data-grid]', chip.closest('section'));
+    if (chip.dataset.cat) applyFilter(grid, { cat: chip.dataset.cat });
+    if (chip.dataset.leather) applyFilter(grid, { leather: grid.dataset.flk === chip.dataset.leather ? '' : chip.dataset.leather });
+  });
+
+  /* ---------- category line-ups: bags shown side by side, scaled to real width ---------- */
+  function renderLineup(el) {
+    const cat = el.dataset.lineup;
+    const list = cat === 'catalogue' ? ['bison', 'cambridge', 'jacob', 'rome', 'buffett', 'bronx', 'praktik'].map(id => byId[id]) : MODELS.filter(m => m.cat === cat);
+    const cs = getComputedStyle(el);
+    const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const small = innerWidth < 760, gap = small ? 10 : 34;
+    const items = list.map(m => { const id = m.colors[0], bb = BBOX[id] || [0.1, 0.1, 0.9, 0.94]; return { m, id, bb, fw: bb[2] - bb[0], fh: bb[3] - bb[1] }; });
+    const sumW = items.reduce((s, i) => s + i.m.w, 0);
+    let k = (W - gap * (items.length - 1)) / sumW;
+    const maxH = Math.min(innerHeight * 0.42, 440);
+    items.forEach(i => { const per = (i.m.w / i.fw) / 1.5 * i.fh; if (per * k > maxH) k = maxH / per; });
+    if (small) k = Math.max(k, 3.4);
+    el.innerHTML = items.map(i => {
+      const iw = i.m.w * k / i.fw, ih = iw / 1.5;
+      const ml = -i.bb[0] * iw + gap / 2, mr = -(1 - i.bb[2]) * iw + gap / 2, mb = -(1 - i.bb[3]) * ih;
+      return `<a class="lu" href="#bag-${i.m.id}" style="width:${iw.toFixed(1)}px;margin-left:${ml.toFixed(1)}px;margin-right:${mr.toFixed(1)}px">
+        <img src="${img(i.id)}" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;margin-bottom:${mb.toFixed(1)}px" loading="lazy" decoding="async">
+        <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide · ${lei(i.m.price)}</span></span></a>`;
+    }).join('');
+    el.classList.toggle('is-scroll', el.scrollWidth > el.clientWidth + 2);
+    if (G && !reduce) G.from($$('.lu img', el), { yPercent: 18, duration: 1.1, ease: 'expo.out', stagger: 0.06 });
+  }
+
+  /* ---------- hero "video": bags and colours change fast ---------- */
+  const heroLine = $('.hero__name-line');
+  const fitHero = () => { if (current === 'home') fit(heroLine, innerWidth * 0.96, hero.clientHeight * 0.62); };
+  (function initHero() {
+    const imgs = $$('.hero__bag'), cnt = $('.hero__count b'), bar = $('.hero__progress i'), tgl = $('.hero__toggle'), now = $('.hero__now');
+    const N = HERO.length, STEP = 950;
+    $('.hero__count span').textContent = String(N).padStart(2, '0');
+    const pre = HERO.map(id => { const im = new Image(); im.decoding = 'async'; im.src = img(id); return im; });
+    let i = 0, on = 0, playing = !reduce, inView = true, timer = 0;
+    function setName(txt) {
+      heroLine.innerHTML = [...txt.toUpperCase()].map(c => `<span>${c}</span>`).join('');
+      fitHero();
+      if (G && !reduce) G.fromTo(heroLine.children, { yPercent: 108 }, { yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.028 });
+    }
+    function step(k) {
+      i = (k + N) % N;
+      const id = HERO[i], b = BAGS[id], m = byId[b.model];
+      const next = imgs[1 - on], prev = imgs[on];
+      next.src = pre[i].src;
+      next.alt = altOf(id);
+      next.removeAttribute('aria-hidden');
+      prev.setAttribute('aria-hidden', 'true');
+      prev.alt = '';
+      if (G && !reduce) {
+        G.killTweensOf([next, prev]);
+        G.fromTo(next, { opacity: 0, scale: 0.92, yPercent: 3 }, { opacity: 1, scale: 1, yPercent: 0, duration: 0.6, ease: 'expo.out' });
+        G.to(prev, { opacity: 0, scale: 1.04, duration: 0.25, ease: 'power2.in' });
+      } else { next.style.opacity = 1; prev.style.opacity = 0; }
+      on = 1 - on;
+      hero.style.setProperty('--stage', b.dark);
+      setName(m.name);
+      now.setAttribute('href', `#bag-${m.id}`);
+      $('.hero__now-model', now).textContent = m.name;
+      $('.hero__now-sub', now).textContent = `${colorName(id)} · ${lei(m.price)}`;
+      cnt.textContent = String(i + 1).padStart(2, '0');
+      bar.style.transform = `scaleX(${(i + 1) / N})`;
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!playing || !inView) return;
+      timer = setTimeout(() => {
+        const n = (i + 1) % N;
+        if (!pre[n].complete) { schedule(); return; }
+        step(n);
+        schedule();
+      }, STEP);
+    }
+    tgl.addEventListener('click', () => {
+      if (reduce) { step(i + 1); return; }
+      playing = !playing;
+      tgl.textContent = playing ? 'Pause' : 'Play';
+      tgl.setAttribute('aria-pressed', String(!playing));
+      schedule();
+    });
+    if (reduce) tgl.textContent = 'Next';
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; schedule(); }).observe(hero);
+    document.addEventListener('visibilitychange', () => { inView = !document.hidden; schedule(); });
+    schedule();
+    if (G && !reduce) {
+      G.to('.hero__scroll', { y: () => -hero.offsetHeight * 0.14, scale: 0.88, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      G.to('.hero__name', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      if (matchMedia('(pointer: fine)').matches) {
+        const tilt = $('.hero__tilt'), nameWrap = $('.hero__name');
+        const tx = G.quickTo(tilt, 'x', { duration: 0.9, ease: 'power3' });
+        const ry = G.quickTo(tilt, 'rotationY', { duration: 0.9, ease: 'power3' });
+        const rx = G.quickTo(tilt, 'rotationX', { duration: 0.9, ease: 'power3' });
+        const nx = G.quickTo(nameWrap, 'x', { duration: 1.2, ease: 'power3' });
+        hero.addEventListener('pointermove', e => {
+          const r = hero.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+          tx(px * 34); ry(px * 12); rx(-py * 7); nx(-px * 70);
+        });
+        hero.addEventListener('pointerleave', () => { tx(0); ry(0); rx(0); nx(0); });
+      }
+    }
+  })();
+
+  /* ---------- showroom carousel ---------- */
+  const show = (function initShow() {
+    const sec = $('#collection'), stage = $('.show__stage'), track = $('.show__track'), nameSpan = $('.show__name span');
+    const ui = { idx: $('.show__idx b'), type: $('.show__type'), title: $('.show__title'), spec: $('.show__spec'), colors: $('.show__colors'), price: $('.show__price'), color: $('.show__color'), view: $('.show__view') };
+    const n = MODELS.length;
+    $('.show__total').textContent = String(n).padStart(2, '0');
+    const slides = MODELS.map(m => {
+      const el = document.createElement('div');
+      el.className = 'slide';
+      const im = document.createElement('img');
+      im.src = img(m.colors[0]); im.alt = altOf(m.colors[0]); im.width = 1600; im.height = 1067; im.draggable = false; im.decoding = 'async';
+      el.appendChild(im);
+      track.appendChild(el);
+      return { el, im, c: 0 };
+    });
+    let cur = 0, target = 0, idx = -1, drag = null, running = false;
+    const sp = () => innerWidth < 760 ? innerWidth * 0.92 : Math.min(innerWidth * 0.43, 1000);
+    const wrapD = d => { const r = ((d % n) + n) % n; return r > n / 2 ? r - n : r; };
+    const fitName = () => { if (current === 'home') fit(nameSpan, innerWidth * 0.98, stage.clientHeight * 0.72); };
+    function setInfo() {
+      const m = MODELS[idx], s = slides[idx], id = m.colors[s.c], b = BAGS[id];
+      sec.style.setProperty('--tint', b.tint);
+      sec.style.setProperty('--deep', b.dark);
+      nameSpan.textContent = m.name.toUpperCase();
+      fitName();
+      ui.idx.textContent = String(idx + 1).padStart(2, '0');
+      ui.type.textContent = m.type;
+      ui.title.textContent = m.name;
+      ui.spec.textContent = [m.leather, m.sizes[0].dims, m.lead ? 'Made to order in ' + m.lead.toLowerCase() : 'Made to order'].join(' · ');
+      ui.price.textContent = lei(m.price);
+      ui.color.textContent = colorName(id);
+      ui.view.setAttribute('href', `#bag-${m.id}`);
+      ui.colors.innerHTML = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c}" aria-label="${colorName(cid)}" aria-pressed="${k === s.c}" data-k="${k}"></button>`).join('');
+    }
+    function layout() {
+      const s = sp();
+      for (let i = 0; i < n; i++) {
+        const d = wrapD(i - cur), a = Math.abs(d);
+        const sc = a < 1 ? 1 - a * 0.5 : Math.max(0.3, 0.5 - (a - 1) * 0.12);
+        const op = a < 1 ? 1 - a * 0.42 : Math.max(0, 0.58 - (a - 1) * 0.58);
+        const st = slides[i].el.style;
+        st.transform = `translate3d(${(d * s).toFixed(1)}px,0,0) scale(${sc.toFixed(3)})`;
+        st.opacity = op.toFixed(3);
+        st.zIndex = String(50 - Math.round(a * 10));
+        st.visibility = a > 2.2 ? 'hidden' : 'visible';
+      }
+      nameSpan.parentElement.style.transform = `translate3d(${(-(cur - Math.round(cur)) * s * 0.5).toFixed(1)}px,0,0)`;
+      const i = ((Math.round(cur) % n) + n) % n;
+      if (i !== idx) { idx = i; setInfo(); }
+    }
+    function loop() {
+      if (!drag) {
+        cur += (target - cur) * (reduce ? 1 : 0.1);
+        if (Math.abs(target - cur) < 0.001) cur = target;
+      }
+      layout();
+      if (drag || cur !== target) requestAnimationFrame(loop); else running = false;
+    }
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+    const go = k => { target = k; kick(); };
+    stage.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      drag = { x: e.clientX, start: cur, moved: false };
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('is-drag');
+      kick();
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 5) drag.moved = true;
+      cur = drag.start - dx / sp();
+    });
+    const end = e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, base = Math.round(drag.start);
+      let t = Math.round(cur);
+      if (t === base && Math.abs(dx) > 40) t = base + (dx < 0 ? 1 : -1);
+      if (!drag.moved) {
+        const hit = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('slide'));
+        const i = slides.findIndex(s => s.el === hit);
+        if (i >= 0) t = base + wrapD(i - base);
+      }
+      drag = null;
+      stage.classList.remove('is-drag');
+      go(t);
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    $('.show__arrow--prev').addEventListener('click', () => go(Math.round(target) - 1));
+    $('.show__arrow--next').addEventListener('click', () => go(Math.round(target) + 1));
+    stage.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(target) + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.round(target) - 1); }
+    });
+    ui.colors.addEventListener('click', e => {
+      const btn = e.target.closest('.dot');
+      if (!btn) return;
+      const s = slides[idx], k = +btn.dataset.k;
+      if (k === s.c) return;
+      s.c = k;
+      swapImg(s.im, MODELS[idx].colors[k]);
+      setInfo();
+    });
+    layout();
+    return { layout, fitName };
+  })();
+
+  /* ---------- product page: configurator from the brief ---------- */
+  let fontsLoaded = false;
+  const loadFonts = () => {
+    if (fontsLoaded) return;
+    fontsLoaded = true;
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = FONTS_CSS;
+    document.head.appendChild(l);
+  };
+  const SPOTS = { // точки гравировки на кадре, % от сцены: x, y, наклон
+    travel: { front: [50, 58, 0], pocket: [52, 73, 0], strap: [21, 82, -9] },
+    backpack: { front: [50, 38, 0], pocket: [50, 72, 0], strap: [33, 30, -64] },
+    messenger: { front: [50, 46, 0], pocket: [50, 72, 0], strap: [15, 60, -30] },
+  };
+  const PLACES = [['front', 'Front panel'], ['pocket', 'Pocket / flap'], ['strap', 'Strap'], ['inside', 'Inside']];
+  const ESIZES = [['s', 'Small', 0.55], ['m', 'Medium', 0.8], ['l', 'Large', 1.05]];
+  const LIGHT_ON = ['black', 'chocolate', 'navy', 'green', 'wine', 'denim', 'olive'];
+  const radio = (name, value, checked, inner, cls = 'row') => `<label class="choice"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span class="${cls}">${inner}</span></label>`;
+
+  function renderProduct(mid) {
+    const m = byId[mid], first = BAGS[m.colors[0]];
+    loadFonts();
+    const box = $('#pdp');
+    const sizeAdd = s => s.add === null ? '<em>Price on request</em>' : s.add ? `<em>+${lei(m.price * s.add)}</em>` : '<em>Included</em>';
+    const sws = (name, sel, withNone) => {
+      const lbl = name === 'main' ? 'Main colour' : 'Secondary colour';
+      const none = withNone ? radio(name, '', !sel, '', 'sw sw--none').replace('<input ', `<input aria-label="${lbl}: none" `).replace('<span class="sw sw--none">', '<span class="sw sw--none" title="None">') : '';
+      return none + PALETTE.map(p => radio(name, p.k, sel === p.k, '', 'sw').replace('<input ', `<input aria-label="${lbl}: ${p.n}" `).replace('class="sw"', `class="sw" style="--c:${p.c}" title="${p.n}"`)).join('');
+    };
+    const catModels = MODELS.filter(x => x.cat === m.cat);
+    box.innerHTML = `
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#catalogue">Catalogue</a><span aria-hidden="true">/</span><a href="#${CATS[m.cat].route}">${CATS[m.cat].name}</a><span aria-hidden="true">/</span><span>${m.name}</span></nav>
+      <div class="pdp__grid">
+        <div class="pdp__media">
+          <div class="pdp__stage" id="pdp-stage">
+            <img class="is-cut" id="pdp-img" src="${img(m.colors[0])}" alt="${altOf(m.colors[0])}" width="1600" height="1067">
+            <p class="engr" id="pdp-engr" hidden></p>
+            <i class="laser" id="pdp-laser" aria-hidden="true"></i>
+            <p class="pdp__note" id="pdp-note"></p>
+          </div>
+          <div class="thumbs" role="group" aria-label="Photos">
+            <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="${img(m.colors[0])}" alt="Product view"></button>
+            ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.id}-${k}.webp"><img src="img/g/${m.id}-${k}.webp" alt="Photo ${k}" loading="lazy"></button>`).join('')}
+          </div>
+        </div>
+        <form class="pdp__panel" id="pdp-form" novalidate>
+          <div class="pdp__title">
+            <p class="lab">${m.type} · ${m.leather}</p>
+            <h1>${m.name}</h1>
+            <div class="pdp__price"><p class="price" id="pdp-price">${lei(m.price)}</p><p class="pdp__lead">Made to order${m.lead ? ' · ' + m.lead : ''}</p></div>
+          </div>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>1</i>Bag type</span><span class="opt__val">${m.name}</span></span></legend>
+            <div class="types">${catModels.map(x => `<a class="type" href="#bag-${x.id}"${x.id === m.id ? ' aria-current="page"' : ''}><img src="${img(x.colors[0])}" alt="" loading="lazy">${x.name}</a>`).join('')}</div>
+          </fieldset>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>2</i>Size</span><span class="opt__val" id="v-size">${m.sizes[0].label}</span></span></legend>
+            <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === 0, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}</div>
+            ${m.extra ? `<label class="choice"><input type="checkbox" name="extra" value="1"><span class="row"><span><b>${m.extra.label}</b><small>Optional</small></span><em>+${lei(m.extra.eur * RATE)}</em></span></label>` : ''}
+          </fieldset>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>3</i>Main colour</span><span class="opt__val" id="v-main">${PAL[first.main].n}</span></span></legend>
+            <div class="sws">${sws('main', first.main, false)}</div>
+          </fieldset>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>4</i>Secondary colour</span><span class="opt__val" id="v-second">${first.second ? PAL[first.second].n : 'None'}</span></span></legend>
+            <div class="sws">${sws('second', first.second, true)}</div>
+          </fieldset>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>5</i>Laser engraving</span><span class="opt__val">+${lei(ENGRAVE_LEI)} · ${ENGRAVE_EUR} €</span></span></legend>
+            <div class="seg">${radio('engr', 'no', true, '<b>No engraving</b>')}${radio('engr', 'yes', false, '<b>Add engraving</b>')}</div>
+            <div class="sub" id="engr-sub" hidden>
+              <div><p class="sub__label">Where</p><div class="minirows">${PLACES.map(([v, l], k) => radio('place', v, k === 0, `<b>${l}</b>`)).join('')}</div></div>
+              <div><p class="sub__label">Size</p><div class="minirows">${ESIZES.map(([v, l], k) => radio('esize', v, k === 1, `<b>${l}</b>`)).join('')}</div></div>
+              <div class="field"><label for="engr-text">Text</label><input id="engr-text" name="etext" type="text" maxlength="16" placeholder="Initials or a name" autocomplete="off"><small>Up to 16 characters</small></div>
+              <div><p class="sub__label">Font</p><div class="fonts10">${FONTS.map((f, k) => radio('font', k, k === 0, `<b style="font-family:${f.f.replace(/"/g, '')};font-style:${f.s || 'normal'}">Aa</b><span>${f.n}</span>`, 'fopt')).join('')}</div></div>
+            </div>
+          </fieldset>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>6</i>Delivery address</span></span></legend>
+            <div class="addr">
+              <div class="field full"><label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" required></div>
+              <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"></div>
+              <div class="field full"><label for="a-street">Street and house number</label><input id="a-street" name="street" autocomplete="address-line1" required></div>
+              <div class="field"><label for="a-city">City</label><input id="a-city" name="city" autocomplete="address-level2" required></div>
+              <div class="field"><label for="a-zip">Postal code</label><input id="a-zip" name="zip" autocomplete="postal-code" required></div>
+              <div class="field full"><label for="a-country">Country</label><input id="a-country" name="country" autocomplete="country-name" value="Romania" required></div>
+            </div>
+          </fieldset>
+          <div class="sum" id="pdp-sum"></div>
+          <button class="btn btn--block" type="submit">Place order <span class="ar" aria-hidden="true"></span></button>
+          <p class="pdp__fine">Every bag is made to order. The colour of the finished bag may differ from the photos.</p>
+          <div id="pdp-done" aria-live="polite"></div>
+        </form>
+      </div>
+      <section class="sec tb" aria-labelledby="h-details">
+        <h2 id="h-details">Details</h2>
+        <ul class="feat">${m.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      </section>
+      <section class="pgal" aria-label="More photos">
+        ${[1, 2, 3].map(k => `<figure class="frame"><img class="par" src="img/g/${m.id}-${k}.webp" alt="${m.name} — photo ${k}" loading="lazy"></figure>`).join('')}
+      </section>
+      <section class="sec" aria-labelledby="h-more">
+        <div class="listing__head"><h2 id="h-more" class="listing__title">More ${CATS[m.cat].name.toLowerCase()}</h2><a class="btn btn--line" href="#${CATS[m.cat].route}">All ${CATS[m.cat].name.toLowerCase()} <span class="ar" aria-hidden="true"></span></a></div>
+        <div class="grid">${catModels.filter(x => x.id !== m.id).slice(0, 3).map(cardHTML).join('')}</div>
+      </section>`;
+
+    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), engr = $('#pdp-engr'), laser = $('#pdp-laser'), note = $('#pdp-note');
+    let view = 'cut', shownCut = m.colors[0], burnT = 0;
+    const read = () => {
+      const fd = new FormData(form);
+      return { size: +fd.get('size'), extra: fd.get('extra') === '1', main: fd.get('main'), second: fd.get('second') || null, engr: fd.get('engr') === 'yes', place: fd.get('place'), esize: fd.get('esize'), text: (fd.get('etext') || '').trim(), font: +fd.get('font') };
+    };
+    function pickCut(s) {
+      return m.colors.find(id => BAGS[id].main === s.main && BAGS[id].second === s.second) || m.colors.find(id => BAGS[id].main === s.main) || null;
+    }
+    function placeEngraving(s) {
+      const show = view === 'cut' && s.engr && s.place !== 'inside';
+      engr.hidden = !show;
+      if (!show) return false;
+      const f = FONTS[s.font], spot = SPOTS[m.cat][s.place], fac = ESIZES.find(x => x[0] === s.esize)[2];
+      engr.textContent = s.text || 'A.B.';
+      engr.style.fontFamily = f.f;
+      engr.style.fontStyle = f.s || 'normal';
+      engr.style.fontSize = `calc(clamp(26px, 3.2vw, 58px) * ${f.k * fac})`;
+      engr.style.left = spot[0] + '%';
+      engr.style.top = spot[1] + '%';
+      engr.style.setProperty('--rot', spot[2] + 'deg');
+      engr.classList.toggle('engr--light', LIGHT_ON.includes(s.main));
+      return true;
+    }
+    function burn() {
+      if (!G || reduce || engr.hidden) return;
+      const br = stage.getBoundingClientRect(), tr = engr.getBoundingClientRect();
+      const x0 = tr.left - br.left, x1 = tr.right - br.left, yc = tr.top - br.top + tr.height * 0.55, amp = tr.height * 0.25;
+      G.killTweensOf([engr, laser]);
+      G.set(laser, { left: x0, top: yc, opacity: 1 });
+      G.fromTo(engr, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'none' });
+      G.to(laser, { left: x1, duration: 1.1, ease: 'none', onComplete: () => G.to(laser, { opacity: 0, duration: 0.3 }) });
+      G.fromTo(laser, { top: yc - amp }, { top: yc + amp, duration: 0.07, repeat: 15, yoyo: true, ease: 'sine.inOut' });
+    }
+    function update(e) {
+      const s = read();
+      // сцена: подбираем кадр нужного цвета, если он есть
+      const cut = pickCut(s);
+      if (view === 'cut') {
+        const want = cut || shownCut;
+        if (want !== shownCut) { shownCut = want; swapImg(pimg, want); }
+        stage.style.setProperty('--tint', cut ? BAGS[cut].tint : `color-mix(in oklab, ${PAL[s.main].c} 24%, #ECEAE4)`);
+        const differs = !cut || BAGS[cut].second !== s.second;
+        note.textContent = differs ? `Photo shows ${colorName(shownCut).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}.` : '';
+      }
+      const fresh = placeEngraving(s);
+      if (fresh && e && /^(engr|place|esize|font)$/.test(e.target.name)) burn();
+      $('#engr-sub').hidden = !s.engr;
+      $('#v-size').textContent = m.sizes[s.size].label;
+      $('#v-main').textContent = PAL[s.main].n;
+      $('#v-second').textContent = s.second ? PAL[s.second].n : 'None';
+      // цена
+      const sz = m.sizes[s.size];
+      const sizeCost = sz.add ? m.price * sz.add : 0;
+      const extraCost = s.extra && m.extra ? m.extra.eur * RATE : 0;
+      const engrCost = s.engr ? ENGRAVE_LEI : 0;
+      const total = m.price + sizeCost + extraCost + engrCost;
+      $('#pdp-price').textContent = lei(total);
+      $('#pdp-sum').innerHTML = `
+        <div class="sum__row"><span>${m.name} · ${PAL[s.main].n}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}</span><span>${lei(m.price)}</span></div>
+        <div class="sum__row"><span>Size: ${sz.label}</span><span>${sz.add === null ? 'on request' : sizeCost ? '+' + lei(sizeCost) : 'included'}</span></div>
+        ${m.extra && s.extra ? `<div class="sum__row"><span>${m.extra.label}</span><span>+${lei(extraCost)}</span></div>` : ''}
+        <div class="sum__row"><span>Engraving${s.engr ? ': ' + (s.text ? '“' + esc(s.text) + '”' : 'text to add') + ', ' + PLACES.find(p => p[0] === s.place)[1].toLowerCase() + ', ' + FONTS[s.font].n.toLowerCase() : ''}</span><span>${s.engr ? '+' + lei(engrCost) : 'none'}</span></div>
+        <div class="sum__total"><span>Total</span><b>${lei(total)}</b></div>`;
+    }
+    form.addEventListener('change', update);
+    $('#engr-text').addEventListener('input', () => { clearTimeout(burnT); burnT = setTimeout(() => { update(); burn(); }, 350); });
+    $$('.thumb', box).forEach(t => t.addEventListener('click', () => {
+      $$('.thumb', box).forEach(x => x.setAttribute('aria-pressed', String(x === t)));
+      view = t.dataset.src === 'cut' ? 'cut' : 'photo';
+      if (view === 'cut') { pimg.classList.add('is-cut'); pimg.src = img(shownCut); pimg.alt = altOf(shownCut); }
+      else { pimg.classList.remove('is-cut'); pimg.src = t.dataset.src; pimg.alt = `${m.name} — ${$('img', t).alt.toLowerCase()}`; note.textContent = ''; }
+      update();
+    }));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const out = $('#pdp-done');
+      if (!form.checkValidity()) {
+        const bad = $$('[required]', form).find(x => !x.checkValidity());
+        out.innerHTML = `<div class="ordered"><b>Fill in the delivery address</b><span>${bad ? 'Missing: ' + esc($(`label[for="${bad.id}"]`).textContent.toLowerCase()) + '.' : ''}</span></div>`;
+        if (bad) bad.focus();
+        return;
+      }
+      const s = read();
+      out.innerHTML = `<div class="ordered"><b>Order summary is ready</b><span>${m.name}, ${PAL[s.main].n.toLowerCase()}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}, ${m.sizes[s.size].label}${s.engr ? ', engraving' : ''}. Total ${$('#pdp-price').textContent}.</span><span>Concept page: orders are not sent anywhere yet.</span></div>`;
+    });
+    update();
+    if (G && !reduce) {
+      G.from('#pdp-stage', { scale: 0.97, duration: 1, ease: 'expo.out' });
+      G.from($$('.pdp__title, .opt', box), { y: 34, duration: 1, ease: 'expo.out', stagger: 0.05 });
+    }
+    if (G && ST && !reduce) $$('.par', box).forEach(el => G.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    document.title = `${m.name} ${m.type} | A.B. & Sons`;
+  }
+
+  /* ---------- router: pages per the brief ---------- */
+  const views = Object.fromEntries($$('.view').map(v => [v.dataset.view, v]));
+  const rendered = new Set();
+  const metaDesc = document.querySelector('meta[name="description"]');
+  function parse(hash) {
+    const h = decodeURIComponent((hash || '').replace(/^#/, ''));
+    if (!h || h === 'home' || h === 'top') return { view: 'home' };
+    if (views[h] && h !== 'product') return { view: h };
+    if (h.startsWith('bag-') && byId[h.slice(4)]) return { view: 'product', id: h.slice(4) };
+    if (h.startsWith('leather-')) return { view: 'catalogue', leather: h.slice(8), scroll: '#cat-listing' };
+    const el = document.getElementById(h);
+    if (el) { const v = el.closest('.view'); return { view: v ? v.dataset.view : (current || 'home'), scroll: '#' + h, keep: !v }; }
+    return { view: 'home' };
+  }
+  let lastProduct = null;
+  function go(route, smooth = true) {
+    const change = route.view !== current || (route.view === 'product' && route.id !== lastProduct);
+    if (change) {
+      if (!mnav.hidden) setMenu(false);
+      Object.entries(views).forEach(([k, v]) => { v.hidden = k !== route.view; });
+      current = route.view;
+      if (route.view === 'product') { renderProduct(route.id); lastProduct = route.id; }
+      else {
+        const meta = META[route.view];
+        if (meta) { document.title = meta[0]; metaDesc.setAttribute('content', meta[1]); }
+        if (!rendered.has(route.view)) { $$('[data-lineup]', views[route.view]).forEach(renderLineup); rendered.add(route.view); }
+      }
+      $$('.hdr__nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === route.view || (route.view === 'product' && CATS[byId[route.id].cat].route === a.dataset.nav)));
+      $$('.hdr__nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+      if (!route.keep) jumpTop();
+      if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); }
+      syncHeader();
+      if (ST) requestAnimationFrame(() => ST.refresh());
+    }
+    if (route.leather) applyFilter($('[data-grid="catalogue"]'), { cat: 'all', leather: route.leather });
+    if (route.scroll) {
+      const t = document.querySelector(route.scroll);
+      if (t) requestAnimationFrame(() => requestAnimationFrame(() => scrollToEl(t, smooth && !change)));
+    }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const href = a.getAttribute('href');
+    if (href.length < 2) return;
+    const route = parse(href);
+    if (a.dataset.scroll) route.scroll = a.dataset.scroll;
+    if (location.hash !== href) history.pushState(null, '', href);
+    go(route);
+  });
+  addEventListener('popstate', () => go(parse(location.hash), false));
+
+  /* ---------- scroll motion ---------- */
+  if (G && ST && !reduce) {
+    $$('main .par').forEach(el => { if (!el.closest('#pdp')) G.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }); });
+    $$('.rise').forEach(el => G.from(el, { y: 44, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+    $$('.tile__img').forEach((el, k) => G.fromTo(el, { yPercent: -44 + k * 3 }, { yPercent: -56 - k * 3, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  }
+  $$('.lp').forEach(p => p.addEventListener('pointermove', e => {
+    const r = p.getBoundingClientRect();
+    p.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    p.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  /* ---------- newsletter ---------- */
+  $('#news-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#news-email').value.trim();
+    $('#news-note').textContent = /.+@.+\..+/.test(v) ? 'Concept page: subscriptions are not connected yet.' : 'Enter an email address, for example name@example.com.';
+  });
+
+  /* ---------- sizing ---------- */
+  const fitMark = () => {
+    const f = $('.foot'), cs = getComputedStyle(f);
+    fit($('.foot__mark span'), f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), 9999);
+  };
+  go(parse(location.hash), false);
+  const refit = () => {
+    fitHero(); show.fitName(); show.layout(); fitMark();
+    if (current && views[current]) $$('[data-lineup]', views[current]).forEach(renderLineup);
+  };
+  refit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { refit(); if (ST) ST.refresh(); });
+  let rt = 0, lastW = innerWidth;
+  addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 2) { if (ST) ST.refresh(); return; } lastW = innerWidth; refit(); if (ST) ST.refresh(); }, 160);
+  });
+})();
