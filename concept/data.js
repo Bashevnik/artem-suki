@@ -159,5 +159,8 @@ window.SITE = (() => {
   // Порядок кадров «видео» на первом экране главной
   const HERO = ['bison-green', 'california-navy', 'practic-wine', 'jacob-olive', 'ds-black', 'everyday-tobacco', 'rome-brown', 'bison-wine', 'stylemen-whiskey', 'california-wine', 'cambridge-black', 'salvador-caramel', 'everyday-green', 'buffett-whiskey', 'jacob-black', 'bison-tobacco', 'practic-green', 'satchel-whiskey'];
 
-  return { RATE, ENGRAVE, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO };
+  // Какая шапка по умолчанию: 'menu' (новая, тестируем первой) или 'classic' (старая)
+  const HEADER = 'menu';
+
+  return { HEADER, RATE, ENGRAVE, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO };
 })();
