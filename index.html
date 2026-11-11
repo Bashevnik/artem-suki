@@ -25,6 +25,7 @@
     <a class="hdr__logo" href="#home">A.B. &amp; Sons</a>
     <div class="hdr__tools">
       <a class="hide-sm" href="#about">About us</a>
+      <button class="hdr__cur" type="button">€ EUR</button>
       <button class="hide-sm" type="button">Search</button>
       <button type="button" class="hdr__bag">Bag (<span id="bag-count">0</span>)</button>
     </div>
@@ -53,7 +54,7 @@
     </div>
     <div class="hero__top wrap">
       <h1>Premium Handmade Leather Bags &amp; Leather Duffle Bags</h1>
-      <p class="hero__note lab">Handmade to order<br>Laser engraving +10 €</p>
+      <p class="hero__note lab">Handmade to order<br>Laser engraving <span data-eur="10" data-pre="from ">from 10 €</span></p>
     </div>
     <div class="hero__bottom wrap">
       <a class="hero__now" href="#bag-bison">
@@ -82,17 +83,17 @@
     <a class="tile" href="#travel-bags" style="--tint:#DFCDBA;--deep:#5A3218">
       <span class="tile__name">Travel bags</span>
       <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span>
-      <span class="tile__meta"><span>5 models · from 900 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+      <span class="tile__meta"><span data-from="900" data-n="5">5 models · from 900 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
     <a class="tile" href="#backpacks" style="--tint:#D4D2C1;--deep:#34331E">
       <span class="tile__name">Backpacks</span>
       <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span>
-      <span class="tile__meta"><span>4 models · from 750 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+      <span class="tile__meta"><span data-from="750" data-n="4">4 models · from 750 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
     <a class="tile" href="#messenger-bags" style="--tint:#DECCBE;--deep:#4C2616">
       <span class="tile__name">Messenger bags</span>
       <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span>
-      <span class="tile__meta"><span>6 models · from 500 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+      <span class="tile__meta"><span data-from="500" data-n="6">6 models · from 500 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
   </section>
 
@@ -277,13 +278,10 @@
           <button class="chip" type="button" data-cat="backpack" aria-pressed="false">Backpacks</button>
           <button class="chip" type="button" data-cat="messenger" aria-pressed="false">Messenger bags</button>
         </div>
-        <div class="chips__group" role="group" aria-label="Leather">
-          <button class="chip" type="button" data-leather="crazy-horse" aria-pressed="false">Crazy Horse</button>
-          <button class="chip" type="button" data-leather="saffiano" aria-pressed="false">Saffiano</button>
-          <button class="chip" type="button" data-leather="kentucky" aria-pressed="false">Kentucky</button>
-        </div>
+        
       </div>
     </div>
+    <p class="note" id="leather-note" hidden></p>
     <div class="grid" data-grid="catalogue"></div>
   </section>
 
@@ -690,7 +688,7 @@
     <div class="foot__col"><p class="lab">Shop</p><a href="#travel-bags">Travel Bags</a><a href="#backpacks">Backpacks</a><a href="#messenger-bags">Messenger Bags</a><a href="#catalogue">Catalogue</a></div>
     <div class="foot__col"><p class="lab">Leather</p><a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a></div>
     <div class="foot__col"><p class="lab">Company</p><a href="#about">About us</a><span>Corporate orders (coming soon)</span></div>
-    <div class="foot__col"><p class="lab">Made to order</p><p>Every bag is cut and stitched by hand after you order it. Laser engraving +10 €.</p></div>
+    <div class="foot__col"><p class="lab">Made to order</p><p>Every bag is cut and stitched by hand after you order it. Laser engraving <span data-eur="10" data-pre="from ">from 10 €</span>.</p></div>
   </div>
   <p class="foot__mark" aria-hidden="true"><span>A.B. &amp; Sons</span></p>
   <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span><span>Site concept · working brand name</span></div>
