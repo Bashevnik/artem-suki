@@ -24,6 +24,14 @@
   const lei = l => fmt(cv(l));
   const eur = e => fmt(ce(e));
   const img = id => `img/${id}.webp`;
+  const ss = id => `img/m/${id}.webp 800w, img/${id}.webp 1600w`; // лёгкая версия для телефонов
+  const small = () => innerWidth < 760;
+  // Шапка: 'menu' — минимальная с полноэкранным меню (новая), 'classic' — разделы в строке (старая). Для A/B-теста.
+  const HDR = (() => {
+    try { const v = localStorage.getItem('abs-hdr'); if (v === 'menu' || v === 'classic') return v; } catch (e) { /* хранилище недоступно */ }
+    return window.SITE.HEADER || 'menu';
+  })();
+  document.documentElement.dataset.hdr = HDR;
   const colorName = id => { const b = BAGS[id]; return PAL[b.main].n + (b.second ? ' + ' + PAL[b.second].n.toLowerCase() : ''); };
   const altOf = id => `${byId[BAGS[id].model].name} leather bag in ${colorName(id).toLowerCase()}`;
   const fit = (el, maxW, maxH, min = 40) => {
@@ -35,7 +43,7 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
-  if (!reduce && window.Lenis) {
+  if (!reduce && window.Lenis && !matchMedia('(pointer: coarse)').matches) {
     lenis = new window.Lenis({ lerp: 0.09 });
     if (G && ST) {
       lenis.on('scroll', ST.update);
@@ -63,6 +71,7 @@
     menuBtn.setAttribute('aria-expanded', String(open));
     $('.hdr__menu-label', menuBtn).textContent = open ? 'Close' : 'Menu';
     hdr.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('is-locked', open);
     if (lenis) open ? lenis.stop() : lenis.start();
     if (open && G && !reduce) G.fromTo($$('.mnav__list > a, .mnav__sub'), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 });
   };
@@ -73,9 +82,11 @@
   $$('.mnav__list > a').forEach(a => a.addEventListener('pointerenter', () => {
     $$('.mnav__list > a').forEach(x => x.classList.toggle('is-hover', x === a));
     mBox.style.setProperty('--mc', a.dataset.c);
-    if (mPic.getAttribute('src') === img(a.dataset.pic)) return;
-    if (G && !reduce) G.to(mPic, { opacity: 0, x: -30, duration: 0.18, onComplete: () => { mPic.src = img(a.dataset.pic); G.fromTo(mPic, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }); } });
-    else mPic.src = img(a.dataset.pic);
+    const photo = !!a.dataset.photo, src = photo ? `img/${a.dataset.photo}.webp` : img(a.dataset.pic);
+    if (mPic.getAttribute('src') === src) return;
+    const swap = () => { mPic.src = src; mBox.classList.toggle('is-photo', photo); };
+    if (G && !reduce) G.to(mPic, { opacity: 0, x: -30, duration: 0.18, onComplete: () => { swap(); G.fromTo(mPic, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }); } });
+    else swap();
   }));
 
   /* ---------- cards & grids ---------- */
@@ -84,7 +95,7 @@
     const dots = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c};background-image:url(${PAL[BAGS[cid].main].img});background-size:cover" aria-label="${colorName(cid)}" aria-pressed="${k === 0}" data-id="${cid}"></button>`).join('');
     return `<article class="card" data-cat="${m.cat}" data-lk="${m.lk.join(' ')}" style="--tint:${b.tint};--deep:${b.dark}">
       <a class="card__link" href="#bag-${m.id}">
-        <span class="card__img"><img src="${img(id)}" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" src="img/g/${m.id}-1.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" src="img/g/${m.id}-1.webp" alt="" loading="lazy" decoding="async"></span>
         <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${lei(m.price)}</span></span>
         <span class="card__spec">${m.type} · ${m.leather}<br>${m.sizes[0].dims}</span>
       </a>
@@ -101,6 +112,7 @@
     p.src = img(id);
     const done = () => {
       el.src = p.src;
+      if (el.hasAttribute('srcset')) el.srcset = ss(id);
       el.alt = altOf(id);
       if (G && !reduce) G.fromTo(el, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
     };
@@ -158,7 +170,7 @@
       const iw = i.m.w * k / i.fw, ih = iw / 1.5;
       const ml = -i.bb[0] * iw + gap / 2, mr = -(1 - i.bb[2]) * iw + gap / 2;
       return `<a class="lu" href="#bag-${i.m.id}" style="width:${iw.toFixed(1)}px;margin-left:${ml.toFixed(1)}px;margin-right:${mr.toFixed(1)}px">
-        <span class="lu__pic" style="height:${(i.bb[3] * ih).toFixed(1)}px"><img src="${img(i.id)}" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px" loading="lazy" decoding="async"></span>
+        <span class="lu__pic" style="height:${(i.bb[3] * ih).toFixed(1)}px"><img src="${img(i.id)}" srcset="${ss(i.id)}" sizes="${Math.ceil(iw)}px" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px" loading="lazy" decoding="async"></span>
         <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide</span><span class="lu__price">${lei(i.m.price)}</span></span></a>`;
     }).join('');
     el.classList.toggle('is-scroll', el.scrollWidth > el.clientWidth + 2);
@@ -172,7 +184,7 @@
     const imgs = $$('.hero__bag'), cnt = $('.hero__count b'), bar = $('.hero__progress i'), tgl = $('.hero__toggle'), now = $('.hero__now');
     const N = HERO.length, STEP = 950;
     $('.hero__count span').textContent = String(N).padStart(2, '0');
-    const pre = HERO.map(id => { const im = new Image(); im.decoding = 'async'; im.src = img(id); return im; });
+    const pre = HERO.map(id => { const im = new Image(); im.decoding = 'async'; im.src = small() ? `img/m/${id}.webp` : img(id); return im; });
     let i = 0, on = 0, playing = !reduce, inView = true, timer = 0;
     function setName(txt) {
       heroLine.innerHTML = [...txt.toUpperCase()].map(c => `<span>${c}</span>`).join('');
@@ -252,7 +264,7 @@
       const el = document.createElement('div');
       el.className = 'slide';
       const im = document.createElement('img');
-      im.src = img(m.colors[0]); im.alt = altOf(m.colors[0]); im.width = 1600; im.height = 1067; im.draggable = false; im.decoding = 'async';
+      im.src = img(m.colors[0]); im.srcset = ss(m.colors[0]); im.sizes = '(max-width: 760px) 90vw, 58vw'; im.alt = altOf(m.colors[0]); im.width = 1600; im.height = 1067; im.draggable = false; im.decoding = 'async';
       el.appendChild(im);
       track.appendChild(el);
       return { el, im, c: 0 };
@@ -378,7 +390,7 @@
       <div class="pdp__grid">
         <div class="pdp__media">
           <div class="pdp__stage" id="pdp-stage">
-            <img class="is-cut" id="pdp-img" src="${img(m.colors[0])}" alt="${altOf(m.colors[0])}" width="1600" height="1067">
+            <img class="is-cut" id="pdp-img" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067">
             <p class="engr" id="pdp-engr" hidden></p>
             <img class="engr-logo" id="pdp-logo" alt="" hidden>
             <div class="spots" id="pdp-spots" hidden>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="spot" data-spot="${n}" aria-label="Engraving spot ${n}">${n}</button>`).join('')}</div>
@@ -386,7 +398,7 @@
             <p class="pdp__note" id="pdp-note"></p>
           </div>
           <div class="thumbs" role="group" aria-label="Photos">
-            <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="${img(m.colors[0])}" alt="Product view"></button>
+            <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="img/m/${m.colors[0]}.webp" alt="Product view"></button>
             ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.id}-${k}.webp"><img src="img/g/${m.id}-${k}.webp" alt="Photo ${k}" loading="lazy"></button>`).join('')}
           </div>
         </div>
@@ -397,7 +409,7 @@
             <div class="pdp__price"><p class="price" id="pdp-price">${lei(m.price)}</p><p class="pdp__lead">Made to order${m.lead ? ' · ' + m.lead : ''}</p></div>
           </div>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>1</i>Bag type</span><span class="opt__val">${m.name}</span></span></legend>
-            <div class="types">${catModels.map(x => `<a class="type" href="#bag-${x.id}"${x.id === m.id ? ' aria-current="page"' : ''}><img src="${img(x.colors[0])}" alt="" loading="lazy">${x.name}</a>`).join('')}</div>
+            <div class="types">${catModels.map(x => `<a class="type" href="#bag-${x.id}"${x.id === m.id ? ' aria-current="page"' : ''}><img src="img/m/${x.colors[0]}.webp" alt="" loading="lazy">${x.name}</a>`).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>2</i>Size</span><span class="opt__val" id="v-size">${m.sizes[0].label}</span></span></legend>
             <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === 0, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}</div>
@@ -571,8 +583,8 @@
     $$('.thumb', box).forEach(t => t.addEventListener('click', () => {
       $$('.thumb', box).forEach(x => x.setAttribute('aria-pressed', String(x === t)));
       view = t.dataset.src === 'cut' ? 'cut' : 'photo';
-      if (view === 'cut') { pimg.classList.add('is-cut'); pimg.src = img(shownCut); pimg.alt = altOf(shownCut); }
-      else { pimg.classList.remove('is-cut'); pimg.src = t.dataset.src; pimg.alt = `${m.name}, ${$('img', t).alt.toLowerCase()}`; note.textContent = ''; }
+      if (view === 'cut') { pimg.classList.add('is-cut'); pimg.srcset = ss(shownCut); pimg.src = img(shownCut); pimg.alt = altOf(shownCut); }
+      else { pimg.classList.remove('is-cut'); pimg.removeAttribute('srcset'); pimg.src = t.dataset.src; pimg.alt = `${m.name}, ${$('img', t).alt.toLowerCase()}`; note.textContent = ''; }
       update();
     }));
     form.addEventListener('submit', e => {
@@ -650,6 +662,7 @@
     e.preventDefault();
     const href = a.getAttribute('href');
     if (href.length < 2) return;
+    if (!mnav.hidden) setMenu(false);
     const route = parse(href);
     if (a.dataset.scroll) route.scroll = a.dataset.scroll;
     if (location.hash !== href) history.pushState(null, '', href);
@@ -675,6 +688,64 @@
     const v = $('#news-email').value.trim();
     $('#news-note').textContent = /.+@.+\..+/.test(v) ? 'Concept page: subscriptions are not connected yet.' : 'Enter an email address, for example name@example.com.';
   });
+
+  /* ---------- pop-up: name, email, phone → free engraving ---------- */
+  (function initPop() {
+    const pop = $('#pop'), form = $('#pop-form'), note = $('#pop-note');
+    let seen = false, last = null;
+    try { seen = !!localStorage.getItem('abs-pop'); } catch (e) { /* без хранилища покажем один раз за визит */ }
+    const open = () => {
+      if (seen || !mnav.hidden || !pop.hidden) return;
+      seen = true;
+      try { localStorage.setItem('abs-pop', 'shown'); } catch (e) { /* ok */ }
+      last = document.activeElement;
+      pop.hidden = false;
+      document.documentElement.classList.add('is-locked');
+      if (lenis) lenis.stop();
+      if (G && !reduce) G.fromTo('.pop__box', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
+      setTimeout(() => $('#pop-name').focus(), 50);
+    };
+    const close = () => {
+      pop.hidden = true;
+      document.documentElement.classList.remove('is-locked');
+      if (lenis) lenis.start();
+      if (last && last.focus) last.focus();
+    };
+    $$('[data-pop-close]', pop).forEach(b => b.addEventListener('click', close));
+    addEventListener('keydown', e => {
+      if (pop.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') { // фокус не уходит за пределы окна
+        const f = $$('input, button', pop).filter(x => !x.disabled && x.offsetParent);
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        const bad = $$('input', form).find(x => !x.checkValidity());
+        note.textContent = bad.type === 'checkbox' ? 'Please accept the privacy policy to subscribe.' : `Check the field: ${$(`label[for="${bad.id}"]`).textContent.toLowerCase()}.`;
+        bad.focus();
+        return;
+      }
+      try { localStorage.setItem('abs-pop', 'subscribed'); } catch (e2) { /* ok */ }
+      note.textContent = 'Concept page: subscriptions are not connected yet. On the live site the engraving code is sent by email.';
+    });
+    // показываем через 25 секунд или после половины страницы, один раз
+    setTimeout(open, 25000);
+    addEventListener('scroll', () => { if (!seen && current !== 'product' && scrollY > document.body.scrollHeight * 0.5) open(); }, { passive: true });
+    window.__openPop = () => { seen = false; open(); };
+  })();
+  $$('[data-hdr-set]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.hdrSet === HDR));
+    b.addEventListener('click', () => {
+      try { localStorage.setItem('abs-hdr', b.dataset.hdrSet); } catch (e) { /* ok */ }
+      document.documentElement.dataset.hdr = b.dataset.hdrSet;
+      $$('[data-hdr-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    });
+  });
+  $$('[data-open-pop]').forEach(b => b.addEventListener('click', () => window.__openPop()));
 
   /* ---------- sizing ---------- */
   const fitMark = () => {

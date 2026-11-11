@@ -8,9 +8,16 @@
 
 <header class="hdr" id="hdr">
   <div class="hdr__in wrap">
+    <nav class="hdr__nav" aria-label="Shop">
+      <a href="#travel-bags" data-nav="travel-bags">Travel Bags</a>
+      <a href="#backpacks" data-nav="backpacks">Backpacks</a>
+      <a href="#messenger-bags" data-nav="messenger-bags">Messenger Bags</a>
+      <a href="#catalogue" data-nav="catalogue">Catalogue</a>
+    </nav>
     <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav"><span class="hdr__burger" aria-hidden="true"></span><span class="hdr__menu-label">Menu</span></button>
     <a class="hdr__logo" href="#home">A.B. &amp; Sons</a>
     <div class="hdr__tools">
+      <a class="hdr__about" href="#about">About us</a>
       <button class="hdr__cur" type="button">€ EUR</button>
       <button class="hide-sm" type="button">Search</button>
       <button type="button" class="hdr__bag">Bag (<span id="bag-count">0</span>)</button>
@@ -21,8 +28,8 @@
       <a href="#travel-bags" data-pic="bison-tobacco" data-c="#5A3218" data-nav="travel-bags">Travel bags</a>
       <a href="#backpacks" data-pic="jacob-olive" data-c="#34331E" data-nav="backpacks">Backpacks</a>
       <a href="#messenger-bags" data-pic="stylemen-whiskey" data-c="#4C2616" data-nav="messenger-bags">Messenger bags</a>
-      <a href="#catalogue" data-pic="cambridge-black" data-c="#1A1A1B" data-nav="catalogue">Catalogue</a>
-      <a href="#about" data-pic="rome-brown" data-c="#401E0E">About us</a>
+      <a href="#catalogue" data-photo="menu-catalogue" data-c="#2A2620" data-nav="catalogue">Catalogue</a>
+      <a href="#about" data-photo="menu-about" data-c="#2A2620">About us</a>
       <div class="mnav__sub">
         <a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a><span>Corporate orders (soon)</span>
       </div>
@@ -664,6 +671,7 @@
   <div class="news__txt">
     <p class="lab">Newsletter</p>
     <p class="news__title">Subscribe and your first engraving is free</p>
+    <button class="btn btn--line news__more" type="button" data-open-pop>Subscribe with name and phone <span class="ar" aria-hidden="true"></span></button>
   </div>
   <form id="news-form" novalidate>
     <label class="lab" for="news-email">Email</label>
@@ -683,8 +691,27 @@
     <div class="foot__col"><p class="lab">Made to order</p><p>Every bag is cut and stitched by hand after you order it. Laser engraving <span data-eur="10" data-pre="from ">from 10 €</span>.</p></div>
   </div>
   <p class="foot__mark" aria-hidden="true"><span>A.B. &amp; Sons</span></p>
-  <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span><span>Site concept · working brand name</span></div>
+  <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span><span class="foot__test">Header for A/B test: <button type="button" data-hdr-set="menu">A · Menu</button> <button type="button" data-hdr-set="classic">B · Classic</button></span><span>Site concept · working brand name</span></div>
 </footer>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title" hidden>
+  <div class="pop__veil" data-pop-close></div>
+  <div class="pop__box">
+    <figure class="pop__img"><img src="img/eg/8.webp" alt="Initials RC laser-engraved on a brown leather bag" loading="lazy"></figure>
+    <form class="pop__form" id="pop-form" novalidate>
+      <button class="pop__x" type="button" data-pop-close aria-label="Close">Close</button>
+      <p class="lab">Newsletter</p>
+      <p class="pop__title" id="pop-title">Your first engraving is free</p>
+      <p class="pop__text">Subscribe for new bags and offers. We send a code for a free laser engraving on your first order.</p>
+      <div class="field"><label for="pop-name">Name</label><input id="pop-name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="pop-email">Email</label><input id="pop-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="pop-phone">Phone</label><input id="pop-phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <label class="pop__ok"><input type="checkbox" name="consent" required> I agree to receive emails and messages and accept the privacy policy.</label>
+      <button class="btn btn--block" type="submit">Get my free engraving <span class="ar" aria-hidden="true"></span></button>
+      <p class="pop__note" id="pop-note" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
