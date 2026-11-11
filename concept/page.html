@@ -3,33 +3,32 @@
 <meta name="description" content="Shop premium genuine leather bags, including handmade leather duffle bags for men. Explore Crazy Horse &amp; Saffiano styles. Find your perfect travel bag and shop today!">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Archivo:wdth,wght@62..125,800..900&amp;display=swap">
 <link rel="stylesheet" href="site.css">
 
 <header class="hdr" id="hdr">
   <div class="hdr__in wrap">
-    <nav class="hdr__nav" aria-label="Shop">
-      <a href="#travel-bags" data-nav="travel-bags">Travel Bags</a>
-      <a href="#backpacks" data-nav="backpacks">Backpacks</a>
-      <a href="#messenger-bags" data-nav="messenger-bags">Messenger Bags</a>
-      <a href="#catalogue" data-nav="catalogue">Catalogue</a>
-    </nav>
-    <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav">Menu</button>
+    <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav"><span class="hdr__burger" aria-hidden="true"></span><span class="hdr__menu-label">Menu</span></button>
     <a class="hdr__logo" href="#home">A.B. &amp; Sons</a>
     <div class="hdr__tools">
-      <a class="hide-sm" href="#about">About us</a>
       <button class="hdr__cur" type="button">€ EUR</button>
       <button class="hide-sm" type="button">Search</button>
       <button type="button" class="hdr__bag">Bag (<span id="bag-count">0</span>)</button>
     </div>
   </div>
-  <nav class="mnav wrap" id="mnav" aria-label="Menu" hidden>
-    <a href="#travel-bags">Travel Bags</a>
-    <a href="#backpacks">Backpacks</a>
-    <a href="#messenger-bags">Messenger Bags</a>
-    <a href="#catalogue">Catalogue</a>
-    <a href="#about">About us</a>
-  </nav>
+  <div class="mnav" id="mnav" hidden>
+    <nav class="mnav__list wrap" aria-label="Menu">
+      <a href="#travel-bags" data-pic="bison-tobacco" data-c="#5A3218" data-nav="travel-bags">Travel bags</a>
+      <a href="#backpacks" data-pic="jacob-olive" data-c="#34331E" data-nav="backpacks">Backpacks</a>
+      <a href="#messenger-bags" data-pic="stylemen-whiskey" data-c="#4C2616" data-nav="messenger-bags">Messenger bags</a>
+      <a href="#catalogue" data-pic="cambridge-black" data-c="#1A1A1B" data-nav="catalogue">Catalogue</a>
+      <a href="#about" data-pic="rome-brown" data-c="#401E0E">About us</a>
+      <div class="mnav__sub">
+        <a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a><span>Corporate orders (soon)</span>
+      </div>
+    </nav>
+    <div class="mnav__pic" aria-hidden="true"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067"></div>
+  </div>
 </header>
 
 <!-- ===================== HOME (ТЗ Главка) ===================== -->
