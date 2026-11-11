@@ -61,11 +61,22 @@
   const setMenu = open => {
     mnav.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.textContent = open ? 'Close' : 'Menu';
+    $('.hdr__menu-label', menuBtn).textContent = open ? 'Close' : 'Menu';
     hdr.classList.toggle('is-open', open);
     if (lenis) open ? lenis.stop() : lenis.start();
+    if (open && G && !reduce) G.fromTo($$('.mnav__list > a, .mnav__sub'), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 });
   };
   menuBtn.addEventListener('click', () => setMenu(mnav.hidden));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !mnav.hidden) setMenu(false); });
+  // полноэкранное меню: при наведении на раздел справа меняется сумка и фон
+  const mPic = $('.mnav__pic img'), mBox = $('.mnav__pic');
+  $$('.mnav__list > a').forEach(a => a.addEventListener('pointerenter', () => {
+    $$('.mnav__list > a').forEach(x => x.classList.toggle('is-hover', x === a));
+    mBox.style.setProperty('--mc', a.dataset.c);
+    if (mPic.getAttribute('src') === img(a.dataset.pic)) return;
+    if (G && !reduce) G.to(mPic, { opacity: 0, x: -30, duration: 0.18, onComplete: () => { mPic.src = img(a.dataset.pic); G.fromTo(mPic, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }); } });
+    else mPic.src = img(a.dataset.pic);
+  }));
 
   /* ---------- cards & grids ---------- */
   function cardHTML(m) {
@@ -145,13 +156,13 @@
     if (small) k = Math.max(k, 3.4);
     el.innerHTML = items.map(i => {
       const iw = i.m.w * k / i.fw, ih = iw / 1.5;
-      const ml = -i.bb[0] * iw + gap / 2, mr = -(1 - i.bb[2]) * iw + gap / 2, mb = -(1 - i.bb[3]) * ih;
+      const ml = -i.bb[0] * iw + gap / 2, mr = -(1 - i.bb[2]) * iw + gap / 2;
       return `<a class="lu" href="#bag-${i.m.id}" style="width:${iw.toFixed(1)}px;margin-left:${ml.toFixed(1)}px;margin-right:${mr.toFixed(1)}px">
-        <img src="${img(i.id)}" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;margin-bottom:${mb.toFixed(1)}px" loading="lazy" decoding="async">
-        <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide · ${lei(i.m.price)}</span></span></a>`;
+        <span class="lu__pic" style="height:${(i.bb[3] * ih).toFixed(1)}px"><img src="${img(i.id)}" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px" loading="lazy" decoding="async"></span>
+        <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide</span><span class="lu__price">${lei(i.m.price)}</span></span></a>`;
     }).join('');
     el.classList.toggle('is-scroll', el.scrollWidth > el.clientWidth + 2);
-    if (G && !reduce) G.from($$('.lu img', el), { yPercent: 18, duration: 1.1, ease: 'expo.out', stagger: 0.06 });
+    if (G && !reduce) G.from($$('.lu__pic img', el), { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' });
   }
 
   /* ---------- hero "video": bags and colours change fast ---------- */
@@ -615,8 +626,8 @@
         if (meta) { document.title = meta[0]; metaDesc.setAttribute('content', meta[1]); }
         if (!rendered.has(route.view)) { $$('[data-lineup]', views[route.view]).forEach(renderLineup); rendered.add(route.view); }
       }
-      $$('.hdr__nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === route.view || (route.view === 'product' && CATS[byId[route.id].cat].route === a.dataset.nav)));
-      $$('.hdr__nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+      $$('.mnav__list > a').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === route.view || (route.view === 'product' && CATS[byId[route.id].cat].route === a.dataset.nav)));
+      $$('.mnav__list > a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
       if (!route.keep) jumpTop();
       if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); }
       syncHeader();
