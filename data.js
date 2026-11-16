@@ -5,18 +5,18 @@ window.SITE = (() => {
 
   // Палитра кожи (из картинки «Choose your color» в материалах)
   const PALETTE = [
-    { k: 'black', n: 'Black', c: '#1E1F21', img: 'img/sw/black.webp' },
-    { k: 'chocolate', n: 'Chocolate', c: '#3A2620', img: 'img/sw/chocolate.webp' },
-    { k: 'olive', n: 'Olive', c: '#6E5A45', img: 'img/sw/olive.webp' },
-    { k: 'tobacco', n: 'Tobacco', c: '#8A4E2E', img: 'img/sw/tobacco.webp' },
-    { k: 'whiskey', n: 'Whiskey', c: '#9A4430', img: 'img/sw/whiskey.webp' },
-    { k: 'caramel', n: 'Caramel', c: '#C8743E', img: 'img/sw/caramel.webp' },
-    { k: 'lightcaramel', n: 'Light caramel', c: '#D39A3E', img: 'img/sw/lightcaramel.webp' },
-    { k: 'wine', n: 'Wine', c: '#4A2340', img: 'img/sw/wine.webp' },
-    { k: 'green', n: 'Dark green', c: '#22423A', img: 'img/sw/green.webp' },
-    { k: 'denim', n: 'Denim', c: '#1F3F42', img: 'img/sw/denim.webp' },
-    { k: 'navy', n: 'Navy blue', c: '#23283A', img: 'img/sw/navy.webp' },
-    { k: 'red', n: 'Red', c: '#C8241E', img: 'img/sw/red.webp' },
+    { k: 'black', n: 'Black', c: '#1E1F21', img: 'img/sw/black.webp', lab: [16, 0, -1, 12] },
+    { k: 'chocolate', n: 'Chocolate', c: '#3A2620', img: 'img/sw/chocolate.webp', lab: [24, 12, 10, 12] },
+    { k: 'olive', n: 'Olive', c: '#6E5A45', img: 'img/sw/olive.webp', lab: [35, 6, 16, 11] },
+    { k: 'tobacco', n: 'Tobacco', c: '#8A4E2E', img: 'img/sw/tobacco.webp', lab: [36, 20, 26, 13] },
+    { k: 'whiskey', n: 'Whiskey', c: '#9A4430', img: 'img/sw/whiskey.webp', lab: [32, 24, 20, 13] },
+    { k: 'caramel', n: 'Caramel', c: '#C8743E', img: 'img/sw/caramel.webp', lab: [46, 25, 34, 13] },
+    { k: 'lightcaramel', n: 'Light caramel', c: '#D39A3E', img: 'img/sw/lightcaramel.webp', lab: [56, 18, 42, 12] },
+    { k: 'wine', n: 'Wine', c: '#4A2340', img: 'img/sw/wine.webp', lab: [22, 20, -3, 11] },
+    { k: 'green', n: 'Dark green', c: '#22423A', img: 'img/sw/green.webp', lab: [27, -14, 3, 11] },
+    { k: 'denim', n: 'Denim', c: '#1F3F42', img: 'img/sw/denim.webp', lab: [25, -8, -6, 10] },
+    { k: 'navy', n: 'Navy blue', c: '#23283A', img: 'img/sw/navy.webp', lab: [19, 1, -10, 11] },
+    { k: 'red', n: 'Red', c: '#C8241E', img: 'img/sw/red.webp', lab: [38, 52, 36, 10] },
   ];
 
   // Вырезанные кадры: модель, основной/доп. цвет из палитры, тон сцены и светлый тон карточки
@@ -26,12 +26,12 @@ window.SITE = (() => {
     'bison-wine':       { model: 'bison',      main: 'wine',     second: null,        dark: '#381622', tint: '#D8C8CE' },
     'cambridge-black':  { model: 'cambridge',  main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Saffiano' },
     'ds-black':         { model: 'ds',         main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Saffiano' },
-    'safari-tobacco':   { model: 'safari',     main: 'tobacco',  second: 'navy',      dark: '#232B3B', tint: '#D5D2CA' },
+    'safari-tobacco':   { model: 'safari',     main: 'tobacco',  second: 'navy',      dark: '#232B3B', tint: '#D5D2CA', split: true },
     'sheffield-navy':   { model: 'sheffield',  main: 'navy',     second: null,        dark: '#182436', tint: '#CAD0DA' },
     'jacob-olive':      { model: 'jacob',      main: 'olive',    second: null,        dark: '#34331E', tint: '#D4D2C1' },
     'jacob-black':      { model: 'jacob',      main: 'black',    second: null,        dark: '#1C1D20', tint: '#D1D1CF' },
     'california-navy':  { model: 'california', main: 'navy',     second: 'black',     dark: '#182134', tint: '#CBD0D8' },
-    'california-wine':  { model: 'california', main: 'wine',     second: 'denim',     dark: '#381826', tint: '#D7CAD0' },
+    'california-wine':  { model: 'california', main: 'wine',     second: 'denim',     dark: '#381826', tint: '#D7CAD0', split: true },
     'rome-brown':       { model: 'rome',       main: 'chocolate',second: null,        dark: '#401E0E', tint: '#DBCABE' },
     'salvador-caramel': { model: 'salvador',   main: 'caramel',  second: null,        dark: '#653A17', tint: '#E2D0BB' },
     'buffett-whiskey':  { model: 'buffett',    main: 'whiskey',  second: null,        dark: '#482513', tint: '#DDCBBC' },
@@ -40,78 +40,91 @@ window.SITE = (() => {
     'bronx-caramel':    { model: 'bronx',      main: 'caramel',  second: null,        dark: '#5A3315', tint: '#E0CEBA' },
     'practic-green':    { model: 'praktik',    main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'practic-wine':     { model: 'praktik',    main: 'wine',     second: null,        dark: '#361426', tint: '#D8C8D1' },
-    'satchel-whiskey':  { model: 'satchel',    main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE' },
-    'stylemen-whiskey': { model: 'stylemen',   main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE' },
+    'satchel-whiskey':  { model: 'satchel',    main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE', split: true },
+    'stylemen-whiskey': { model: 'stylemen',   main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE', split: true },
     'everyday-green':   { model: 'everyday',   main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'everyday-tobacco': { model: 'everyday',   main: 'tobacco',  second: null,        dark: '#5A3218', tint: '#DFCDBA' },
   };
 
-  const MSG_SIZES = (h17 = 33, d = 10) => [
-    { label: '13.5″ · A4', dims: `38 × 27 × ${d} cm`, add: 0 },
-    { label: '15.5″ laptop', dims: `42 × 32 × ${d} cm`, add: 0.1 },
-    { label: '17″ laptop', dims: `46 × ${h17} × ${d} cm`, add: 0.2 },
+  // Размеры: у каждой сумки Mini / Midi / Maxi + «Custom size» (ответ работодателя 13.11).
+  // Цены и габариты Mini/Maxi пришлёт производитель — пока add: null («цена по запросу»).
+  // add — доля к базовой цене; base — какой размер выбран по умолчанию и стоит базовую цену.
+  const SZ = midi => [
+    { label: 'Mini', dims: 'Compact version · dimensions on request', add: null },
+    { label: 'Midi', dims: midi, add: 0, base: true },
+    { label: 'Maxi', dims: 'Larger version · dimensions on request', add: null },
   ];
+  // Мессенджеры: размеры из описаний производителя (13,5″ / 15,5″ +10% / 17″ +20%)
+  const MSG_SIZES = (h17 = 33, d = 10, big = 'pct') => [
+    { label: 'Mini', dims: `13.5″ · A4 · 38 × 27 × ${d} cm`, add: 0, base: true },
+    { label: 'Midi', dims: `15.5″ laptop · 42 × 32 × ${d} cm`, add: big === null ? null : 0.1 },
+    { label: 'Maxi', dims: `17″ laptop · 46 × ${h17} × ${d} cm`, add: big === null ? null : 0.2 },
+  ];
+  // Срок пошива — ответ производителя 12.11: 10–14 дней для всех моделей
+  const LEAD = '10–14 days';
+  // Доставка: на сайте «бесплатно», а в цену заложено +20 € для Европы и +40 € для остальных стран (лист «Таски Саня», п. 11)
+  const SHIP = { eu: 20, world: 40 };
 
   const MODELS = [
-    { id: 'bison', name: 'Bison', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1200, lead: 'Up to 10 days', w: 55,
-      sizes: [{ label: 'Standard', dims: '55 × Ø30 cm · 43 L · 3.5 kg', add: 0 }],
+    { id: 'bison', name: 'Bison', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1200, lead: LEAD, w: 55,
+      sizes: SZ('55 × Ø30 cm · 43 L · 3.5 kg'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Cattle leather, handmade', 'Scuffs give the bag an individual look in the Western style', 'Width 55 cm, diameter 30 cm, volume 43 L, weight 3.5 kg', 'Colour combinations are possible'],
       colors: ['bison-green', 'bison-tobacco', 'bison-wine'] },
-    { id: 'cambridge', name: 'Cambridge', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1100, lead: '10–14 days', w: 48,
-      sizes: [{ label: 'Standard', dims: '48 × 27 × 27 cm · 3 kg', add: 0 }],
+    { id: 'cambridge', name: 'Cambridge', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1100, lead: LEAD, w: 48,
+      sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Dimensions meet international carry-on standards', 'Vintage leather, 1.5–1.7 mm thick', 'Ergonomic, adjustable handles', 'Adjustable shoulder strap with a double-layer leather overlay', 'Strap for securing the bag to a rolling suitcase', 'External open pocket for quick access', 'Internal leather zippered pocket for documents and valuables', 'Corners reinforced with additional patches', 'Rigid bottom with metal feet'],
       colors: ['cambridge-black'] },
-    { id: 'ds', name: 'DS', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: '10–14 days', w: 48,
-      sizes: [{ label: 'Standard', dims: '48 × 27 × 27 cm · 3 kg', add: 0 }, { label: 'Mini', dims: 'Smaller body, dimensions confirmed with your order', add: 0 }],
+    { id: 'ds', name: 'DS', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: LEAD, w: 48,
+      sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Handles sewn around the circumference of the bag', 'Internal pocket for tickets, phone, documents or a gym pass', 'Adjustable shoulder strap made of two layers of leather', 'Metal hardware in matching colours', 'Metal feet protect the bottom from wear', 'Closes along its entire length with a metal zipper'],
       colors: ['ds-black'] },
-    { id: 'safari', name: 'Safari', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse leather and canvas', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 900, lead: null, w: 50,
-      sizes: [{ label: 'Standard', dims: '50 × 28 × 25 cm · 2.5 kg', add: 0 }],
+    { id: 'safari', name: 'Safari', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse leather and canvas', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 900, lead: LEAD, w: 50,
+      sizes: SZ('50 × 28 × 25 cm · 2.5 kg'),
       features: ['Genuine Crazy Horse leather combined with heavy canvas', 'Full-size travel bag', 'Adjustable double-layer leather strap with a shoulder pad', 'External zippered pocket for quick access', 'Internal zippered pocket', 'Corners reinforced with leather patches', 'Thick, soft-touch lining', 'Solid bottom'],
       colors: ['safari-tobacco'] },
-    { id: 'sheffield', name: 'Sheffield', cat: 'travel', type: 'Gym bag', leather: 'Calfskin', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: null, w: 48,
-      sizes: [{ label: 'Standard', dims: '48 × 25 × 26 cm', add: 0 }],
+    { id: 'sheffield', name: 'Sheffield', cat: 'travel', type: 'Gym bag', leather: 'Calfskin', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: LEAD, w: 48,
+      sizes: SZ('48 × 25 × 26 cm'),
       features: ['Separate shoe compartment', 'Wide flap for easy access to the main compartment', 'Calfskin, 1.5–1.7 mm thick', 'Adjustable shoulder strap with a two-layer leather overlay', 'External open pocket for quick access', 'Reinforced carabiners', 'Solid bottom with metal feet'],
       colors: ['sheffield-navy'] },
-    { id: 'jacob', name: 'Jacob', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: 'Up to 15 days', w: 29,
-      sizes: [{ label: 'Standard', dims: '29 × 42 × 15 cm · 19 L · 1.5 kg', add: 0 }],
+    { id: 'jacob', name: 'Jacob', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: LEAD, w: 29,
+      sizes: SZ('29 × 42 × 15 cm · 19 L · 1.5 kg'),
       features: ['Natural vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Five front pockets: two zippered, three with briefcase locks and buckles', 'Two side pockets on the straps with snaps', 'Inside: a 15″ laptop pocket and a small pocket for phone, passport and keys', 'Adjustable straps with padded shoulders', 'Carry loop for one hand', 'Size meets carry-on standards'],
       colors: ['jacob-olive', 'jacob-black'] },
-    { id: 'california', name: 'California', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: null, w: 29,
-      sizes: [{ label: 'Standard', dims: '29 × 40 × 15 cm', add: 0 }],
+    { id: 'california', name: 'California', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 29,
+      sizes: SZ('29 × 40 × 15 cm'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Holds a 15.6″ laptop', 'One large zippered compartment with internal pockets for documents and a laptop', 'External flap pocket on two briefcase locks, 22 × 26 × 4 cm', 'Metal zipper', 'Adjustable shoulder straps with pads', 'Carry loop for one hand'],
       colors: ['california-navy', 'california-wine'] },
-    { id: 'rome', name: 'Rome', cat: 'backpack', type: 'Backpack', leather: 'Kentucky leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: '10–14 days', w: 33,
-      sizes: [{ label: 'Standard', dims: '33 × 43 × 13 cm', add: 0 }],
+    { id: 'rome', name: 'Rome', cat: 'backpack', type: 'Backpack', leather: 'Kentucky leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 33,
+      sizes: SZ('33 × 43 × 13 cm'),
       extra: { label: 'Red lining', eur: 3 },
       features: ['Shiny Kentucky leather', 'Separate compartment for a tablet or 15.6″ laptop', 'Exterior zippered pocket, 16 × 17 × 3.5 cm', 'Zippered pocket for phone and documents', 'Adjustable shoulder straps', 'Lining in calico, a natural cotton fabric', 'Metal hardware'],
       colors: ['rome-brown'] },
-    { id: 'salvador', name: 'Salvador', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: '10–14 days', w: 30,
-      sizes: [{ label: 'Standard', dims: '30 × 42 × 17 cm', add: 0 }],
+    { id: 'salvador', name: 'Salvador', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 30,
+      sizes: SZ('30 × 42 × 17 cm'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Holds essentials and a 15.6″ laptop', 'Front zippered pocket', 'One large zippered compartment with internal pockets', 'Adjustable straps with padded shoulders', 'Carry loop for one hand', 'Lining in calico, a natural cotton fabric'],
       colors: ['salvador-caramel'] },
-    { id: 'buffett', name: 'Buffett', cat: 'messenger', type: 'Laptop bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: 'Up to 17 days', w: 40,
-      sizes: [{ label: 'Standard', dims: '40 × 27 cm · bottom 18 cm, top 10 cm', add: 0 }],
+    { id: 'buffett', name: 'Buffett', cat: 'messenger', type: 'Laptop bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 40,
+      sizes: SZ('40 × 27 cm · bottom 18 cm, top 10 cm'),
       features: ['Calfskin with a vintage effect', 'Size meets carry-on standards', 'Main compartment, laptop pocket and two small pockets', 'Two front pockets with mini briefcase locks under the buckles', 'Large zippered section above the pockets and a zippered pocket on the back', 'Strap to fix the bag on a suitcase handle', 'All-leather adjustable shoulder strap', 'Antique bronze hardware, full-length metal zipper'],
       colors: ['buffett-whiskey'] },
-    { id: 'bronx', name: 'Bronx', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: 'Up to 7 days', w: 38,
+    { id: 'bronx', name: 'Bronx', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 38,
       sizes: MSG_SIZES(33, 11),
       features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Two zippered pockets on the front, a wide zippered pocket on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
       colors: ['bronx-green', 'bronx-navy', 'bronx-caramel'] },
-    { id: 'praktik', name: 'Praktik', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 500, lead: null, w: 25,
-      sizes: [{ label: 'Standard', dims: '25 × 28 × 10 cm', add: 0 }],
+    { id: 'praktik', name: 'Praktik', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 500, lead: LEAD, w: 25,
+      sizes: SZ('25 × 28 × 10 cm'),
       features: ['Vintage Crazy Horse leather', 'Two main compartments and an internal phone pocket', 'Flap closes on hidden neodymium magnets', 'Fits a 13″ laptop or tablet', 'All-leather adjustable shoulder strap', 'Rigid bottom', 'Long or short flap on request'],
       colors: ['practic-green', 'practic-wine'] },
-    { id: 'satchel', name: 'Satchel', cat: 'messenger', type: 'Satchel', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: null, w: 40,
-      sizes: [{ label: 'Standard', dims: '40 × 27 cm · bottom 25 cm, top 10 cm', add: 0 }],
+    { id: 'satchel', name: 'Satchel', cat: 'messenger', type: 'Satchel', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: LEAD, w: 40,
+      sizes: SZ('40 × 27 cm · bottom 25 cm, top 10 cm'),
       features: ['Vintage Crazy Horse leather, 1.4–1.6 mm thick', 'One large compartment and a 15.6″ laptop compartment', 'Pocket for smartphone, tickets and documents', 'Leather strap with a shoulder pad', 'Hard bottom keeps the shape', 'Metal fittings'],
       colors: ['satchel-whiskey'] },
-    { id: 'stylemen', name: 'StyleMen', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 700, lead: 'Up to 10 days', w: 38,
+    { id: 'stylemen', name: 'StyleMen', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 700, lead: LEAD, w: 38,
       sizes: MSG_SIZES(32, 10),
       features: ['Vintage Crazy Horse leather, 1.5 mm and thicker', 'Large capacity, rigid bottom', 'Adjustable shoulder strap made of two layers of leather', 'Zipper area reinforced with extra strips', 'Inside: double pocket for passport and phone', 'Antique bronze hardware, full-length metal zipper'],
       colors: ['stylemen-whiskey'] },
-    { id: 'everyday', name: 'EveryDay', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: null, w: 38,
-      sizes: [{ label: '13.5″ · A4', dims: '38 × 27 × 10 cm', add: 0 }, { label: '15.5″ laptop', dims: '42 × 32 × 10 cm', add: null }, { label: '17″ laptop', dims: '46 × 35 × 10 cm', add: null }],
+    { id: 'everyday', name: 'EveryDay', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 38,
+      sizes: MSG_SIZES(35, 10, null),
       features: ['Genuine vintage Crazy Horse leather', 'Stitched with an external seam', 'Two front pockets with faux buckles over mini briefcase locks', 'Soft divider splits the inside into two compartments', 'Internal phone pocket, zippered pocket on the back', 'Rigid bottom, antique bronze hardware', 'Lining in calico, a natural cotton fabric'],
       colors: ['everyday-green', 'everyday-tobacco'] },
   ];
@@ -162,5 +175,20 @@ window.SITE = (() => {
   // Какая шапка по умолчанию: 'menu' (новая, тестируем первой) или 'classic' (старая)
   const HEADER = 'menu';
 
-  return { HEADER, RATE, ENGRAVE, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO };
+  // Видео к товарам (от работодателя 13.11). Ключ — id модели.
+  const VIDEOS = { jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'] };
+
+  // Примеры гравировок: сначала рисунки и логотипы, чтобы было видно, что гравируем не только буквы
+  const EXAMPLES = [
+    { f: 'tennis', alt: 'Tennis rackets and initials DV laser-engraved on dark leather' },
+    { f: 'lac', alt: 'Caduceus and initials L.A.C. engraved on an olive bag with wine handles' },
+    { f: 'anarchy', alt: 'Round custom logo engraved on a black leather bag' },
+    { f: '6', alt: 'Bear head engraved on a navy leather bag' },
+    { f: '3', alt: 'Monogram engraved on a caramel messenger bag' },
+    { f: '4', alt: 'Initials LD engraved on a pocket of a light brown bag' },
+    { f: '5', alt: 'Initials DD engraved on a black leather tag' },
+    { f: '8', alt: 'Initials RC engraved on a brown leather bag' },
+  ];
+
+  return { HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
 })();
