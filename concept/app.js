@@ -1,5 +1,5 @@
 (() => {
-  const { RATE, ENGRAVE, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO } = window.SITE;
+  const { RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
   const BBOX = window.BBOX || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -22,6 +22,13 @@
   const ce = e => CUR === 'RON' ? Math.round(e * RATE) : e;          // цена в евро → валюта показа
   const fmt = v => group(v) + (CUR === 'RON' ? '\u00A0lei' : '\u00A0€');
   const lei = l => fmt(cv(l));
+  // Доставка «бесплатная», но заложена в цену: +20 € для Европы, +40 € для остальных стран (регион — по часовому поясу)
+  const EU = (() => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return /^Europe\//.test(tz) || /^Atlantic\/(Canary|Madeira|Azores|Faroe|Reykjavik)$/.test(tz) || /^Asia\/(Nicosia|Famagusta)$/.test(tz);
+  })();
+  const bp = l => cv(l) + ce(EU ? SHIP.eu : SHIP.world); // цена модели с доставкой в валюте показа
+  const price = l => fmt(bp(l));
   const eur = e => fmt(ce(e));
   const img = id => `img/${id}.webp`;
   const ss = id => `img/m/${id}.webp 800w, img/${id}.webp 1600w`; // лёгкая версия для телефонов
@@ -62,6 +69,7 @@
   const jumpTop = () => { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); else window.scrollTo(0, 0); };
 
   /* ---------- header ---------- */
+  const dialogs = []; // открытые модальные окна (подписка, контакт)
   const hdr = $('#hdr'), hero = $('#top'), menuBtn = $('.hdr__menu'), mnav = $('#mnav');
   let current = null;
   const syncHeader = () => hdr.classList.toggle('is-solid', current !== 'home' || window.scrollY > hero.offsetHeight - 90);
@@ -96,7 +104,7 @@
     return `<article class="card" data-cat="${m.cat}" data-lk="${m.lk.join(' ')}" style="--tint:${b.tint};--deep:${b.dark}">
       <a class="card__link" href="#bag-${m.id}">
         <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" src="img/g/${m.id}-1.webp" alt="" loading="lazy" decoding="async"></span>
-        <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${lei(m.price)}</span></span>
+        <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${price(m.price)}</span></span>
         <span class="card__spec">${m.type} · ${m.leather}<br>${m.sizes[0].dims}</span>
       </a>
       <div class="dots" role="group" aria-label="${m.name} colours">${dots}<span class="card__color">${colorName(id)}</span></div>
@@ -171,7 +179,7 @@
       const ml = -i.bb[0] * iw + gap / 2, mr = -(1 - i.bb[2]) * iw + gap / 2;
       return `<a class="lu" href="#bag-${i.m.id}" style="width:${iw.toFixed(1)}px;margin-left:${ml.toFixed(1)}px;margin-right:${mr.toFixed(1)}px">
         <span class="lu__pic" style="height:${(i.bb[3] * ih).toFixed(1)}px"><img src="${img(i.id)}" srcset="${ss(i.id)}" sizes="${Math.ceil(iw)}px" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px" loading="lazy" decoding="async"></span>
-        <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide</span><span class="lu__price">${lei(i.m.price)}</span></span></a>`;
+        <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide</span><span class="lu__price">${price(i.m.price)}</span></span></a>`;
     }).join('');
     el.classList.toggle('is-scroll', el.scrollWidth > el.clientWidth + 2);
     if (G && !reduce) G.from($$('.lu__pic img', el), { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' });
@@ -210,7 +218,7 @@
       setName(m.name);
       now.setAttribute('href', `#bag-${m.id}`);
       $('.hero__now-model', now).textContent = m.name;
-      $('.hero__now-sub', now).textContent = `${colorName(id)} · ${lei(m.price)}`;
+      $('.hero__now-sub', now).textContent = `${colorName(id)} · ${price(m.price)}`;
       cnt.textContent = String(i + 1).padStart(2, '0');
       bar.style.transform = `scaleX(${(i + 1) / N})`;
     }
@@ -283,7 +291,7 @@
       ui.type.textContent = m.type;
       ui.title.textContent = m.name;
       ui.spec.textContent = [m.leather, m.sizes[0].dims, m.lead ? 'Made to order in ' + m.lead.toLowerCase() : 'Made to order'].join(' · ');
-      ui.price.textContent = lei(m.price);
+      ui.price.textContent = price(m.price);
       ui.color.textContent = colorName(id);
       ui.view.setAttribute('href', `#bag-${m.id}`);
       ui.colors.innerHTML = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c};background-image:url(${PAL[BAGS[cid].main].img});background-size:cover" aria-label="${colorName(cid)}" aria-pressed="${k === s.c}" data-k="${k}"></button>`).join('');
@@ -373,8 +381,47 @@
   };
   const ESIZES = [['s', 'Small', 0.75], ['m', 'Medium', 0.95], ['l', 'Large', 1.2]];
   const LIGHT_ON = ['black', 'chocolate', 'navy', 'green', 'wine', 'denim', 'olive'];
-  const EXAMPLES = [3, 4, 5, 6, 7, 8];
   let preLeather = null;
+
+  // перекраска сумки на фото под выбранные цвета (recolor.js), результаты кэшируются
+  const RC = { prep: new Map(), out: new Map() };
+  const loadPixels = src => new Promise((res, rej) => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(im, 0, 0);
+        res({ w: c.width, h: c.height, data: x.getImageData(0, 0, c.width, c.height).data });
+      } catch (e) { rej(e); }
+    };
+    im.onerror = rej;
+    im.src = src;
+  });
+  // null — подходит исходное фото; иначе ссылка на перекрашенную картинку
+  function painted(cut, main, second) {
+    const b = BAGS[cut], R = window.Recolor;
+    const tm = main !== b.main ? PAL[main].lab : null;
+    const want2 = second || main; // «без доп. цвета» = вся сумка в основном цвете
+    const ts = b.split && want2 !== b.second ? PAL[want2].lab : null;
+    if (!tm && !ts) return Promise.resolve(null);
+    if (!R) return Promise.reject(new Error('no recolor'));
+    const src = small() ? `img/m/${cut}.webp` : img(cut);
+    const key = `${src}|${main}|${b.split ? want2 : '-'}`;
+    if (RC.out.has(key)) return RC.out.get(key);
+    if (!RC.prep.has(src)) RC.prep.set(src, loadPixels(src).then(o => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null))));
+    const job = RC.prep.get(src).then(o => new Promise((res, rej) => {
+      const c = document.createElement('canvas');
+      c.width = o.w; c.height = o.h;
+      c.getContext('2d').putImageData(new ImageData(R.paint(o.data, o.lab, o.mask, o.src, [tm, ts]), o.w, o.h), 0, 0);
+      c.toBlob(bl => bl ? res(URL.createObjectURL(bl)) : rej(new Error('toBlob')), 'image/webp', 0.9);
+    }));
+    job.catch(() => RC.out.delete(key));
+    RC.out.set(key, job);
+    return job;
+  }
   const radio = (name, value, checked, inner, cls = 'row', aria = '') => `<label class="choice"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${aria ? ` aria-label="${aria}"` : ''}><span class="${cls}">${inner}</span></label>`;
   const swatch = (name, p, sel, lbl) => radio(name, p.k, sel === p.k, '', 'sw', `${lbl}: ${p.n}`).replace('class="sw"', `class="sw" style="--c:${p.c};background-image:url(${p.img})" title="${p.n}"`);
 
@@ -383,7 +430,9 @@
     loadFonts();
     const box = $('#pdp');
     const leatherDefault = preLeather || (first.leather ? first.leather.toLowerCase() : 'crazy-horse');
-    const sizeAdd = s => s.add === null ? '<em>Price on request</em>' : s.add ? `<em>+${lei(m.price * s.add)}</em>` : '<em>Included</em>';
+    const sizeAdd = s => s.add === null ? '<em>Ask us</em>' : s.add ? `<em>+${lei(m.price * s.add)}</em>` : '<em>Included</em>';
+    const defSize = Math.max(0, m.sizes.findIndex(x => x.base));
+    const vids = VIDEOS[m.id] || [];
     const catModels = MODELS.filter(x => x.cat === m.cat);
     box.innerHTML = `
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#catalogue">Catalogue</a><span aria-hidden="true">/</span><a href="#${CATS[m.cat].route}">${CATS[m.cat].name}</a><span aria-hidden="true">/</span><span>${m.name}</span></nav>
@@ -391,6 +440,7 @@
         <div class="pdp__media">
           <div class="pdp__stage" id="pdp-stage">
             <img class="is-cut" id="pdp-img" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067">
+            <video class="pdp__vid" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
             <p class="engr" id="pdp-engr" hidden></p>
             <img class="engr-logo" id="pdp-logo" alt="" hidden>
             <div class="spots" id="pdp-spots" hidden>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="spot" data-spot="${n}" aria-label="Engraving spot ${n}">${n}</button>`).join('')}</div>
@@ -400,19 +450,21 @@
           <div class="thumbs" role="group" aria-label="Photos">
             <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="img/m/${m.colors[0]}.webp" alt="Product view"></button>
             ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.id}-${k}.webp"><img src="img/g/${m.id}-${k}.webp" alt="Photo ${k}" loading="lazy"></button>`).join('')}
+            ${vids.map((v, k) => `<button type="button" class="thumb thumb--vid" aria-pressed="false" data-video="${v}" aria-label="Video ${k + 1}"><video src="${v}#t=0.5" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video></button>`).join('')}
           </div>
         </div>
         <form class="pdp__panel" id="pdp-form" novalidate>
           <div class="pdp__title">
             <p class="lab">${m.type}</p>
             <h1>${m.name}</h1>
-            <div class="pdp__price"><p class="price" id="pdp-price">${lei(m.price)}</p><p class="pdp__lead">Made to order${m.lead ? ' · ' + m.lead : ''}</p></div>
+            <div class="pdp__price"><p class="price" id="pdp-price">${price(m.price)}</p><p class="pdp__lead">Made to order in ${m.lead} · Free delivery</p></div>
           </div>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>1</i>Bag type</span><span class="opt__val">${m.name}</span></span></legend>
             <div class="types">${catModels.map(x => `<a class="type" href="#bag-${x.id}"${x.id === m.id ? ' aria-current="page"' : ''}><img src="img/m/${x.colors[0]}.webp" alt="" loading="lazy">${x.name}</a>`).join('')}</div>
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>2</i>Size</span><span class="opt__val" id="v-size">${m.sizes[0].label}</span></span></legend>
-            <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === 0, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}</div>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>2</i>Size</span><span class="opt__val" id="v-size">${m.sizes[defSize].label}</span></span></legend>
+            <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === defSize, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}${radio('size', 'custom', false, '<span><b>Custom size</b><small>Tell us the dimensions you need</small></span><em>Ask us</em>')}</div>
+            <div class="talk" id="size-custom" hidden><p>Send us the size you need, and we will reply with the price and timing before you order.</p><button class="btn btn--line" type="button" data-contact="size">Discuss a custom size <span class="ar" aria-hidden="true"></span></button></div>
             ${m.extra ? `<label class="choice"><input type="checkbox" name="extra" value="1"><span class="row"><span><b>${m.extra.label}</b><small>Optional</small></span><em>+${eur(m.extra.eur)}</em></span></label>` : ''}
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>3</i>Leather</span><span class="opt__val" id="v-leather"></span></span></legend>
@@ -425,7 +477,8 @@
             <div class="sws">${radio('second', '', !first.second, '', 'sw sw--none', 'Secondary colour: none').replace('class="sw sw--none"', 'class="sw sw--none" title="None"')}${PALETTE.map(p => swatch('second', p, first.second, 'Secondary colour')).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>6</i>Laser engraving</span><span class="opt__val">from ${eur(ENGRAVE.s)}</span></span></legend>
-            <div class="seg seg--3">${radio('engr', 'no', true, '<b>None</b>')}${radio('engr', 'text', false, '<b>Text</b>')}${radio('engr', 'logo', false, '<b>Logo</b>')}</div>
+            <div class="seg seg--3">${radio('engr', 'no', true, '<b>None</b>')}${radio('engr', 'text', false, '<b>Text</b>')}${radio('engr', 'logo', false, '<b>Logo or drawing</b>')}</div>
+            <div class="talk talk--engr"><p>Any spot, any size, your own drawing: we agree every engraving with you before the laser starts.</p><button class="btn" type="button" data-contact="engraving">Talk to us about engraving <span class="ar" aria-hidden="true"></span></button></div>
             <div class="sub" id="engr-sub" hidden>
               <div><p class="sub__label">Where <span class="sub__hint">Pick a numbered spot on the photo or below</span></p>
                 <div class="minirows">${[1, 2, 3, 4, 5, 6].map(n => radio('place', n, n === 1, `<b>Spot ${n}</b>`)).join('')}${radio('place', 'other', false, '<b>Another place</b>')}</div>
@@ -436,7 +489,7 @@
                 <div style="margin-top:18px"><p class="sub__label">Font</p><div class="fonts10">${FONTS.map((f, k) => radio('font', k, k === 0, `<b style="font-family:${f.f.replace(/"/g, '')}${f.u ? ';text-transform:uppercase' : ''}">Ab</b><span>Font ${f.n}</span>`, 'fopt', `Font ${f.n}`)).join('')}</div></div>
               </div>
               <div id="engr-logo-opts" hidden>
-                <div class="field"><label for="engr-file">Your logo or image</label><input id="engr-file" name="efile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"><small>PNG, JPG or SVG. A dark logo on a light background works best. ${eur(ENGRAVE.logo)}</small></div>
+                <div class="field"><label for="engr-file">Your logo or image</label><input id="engr-file" name="efile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"><small>Logo, coat of arms, a drawing or a photo to engrave. PNG, JPG or SVG; a dark image on a light background works best. ${eur(ENGRAVE.logo)}</small></div>
               </div>
             </div>
           </fieldset>
@@ -467,20 +520,57 @@
       </section>
       <section class="sec tb" aria-labelledby="h-eg">
         <h2 id="h-eg">Engravings we have made</h2>
-        <div class="eg">${EXAMPLES.map(k => `<figure class="frame"><img src="img/eg/${k}.webp" alt="Laser engraving on a finished leather bag" loading="lazy"></figure>`).join('')}</div>
+        <div class="eg">${EXAMPLES.map(x => `<figure class="frame"><img src="img/eg/${x.f}.webp" alt="${esc(x.alt)}" loading="lazy"></figure>`).join('')}</div>
       </section>
       <section class="sec sec--line" aria-labelledby="h-more">
         <div class="listing__head"><h2 id="h-more" class="listing__title">More ${CATS[m.cat].name.toLowerCase()}</h2><a class="btn btn--line" href="#${CATS[m.cat].route}">All ${CATS[m.cat].name.toLowerCase()} <span class="ar" aria-hidden="true"></span></a></div>
         <div class="grid">${catModels.filter(x => x.id !== m.id).slice(0, 3).map(cardHTML).join('')}</div>
       </section>`;
 
-    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note');
-    let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null;
+    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note');
+    let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, paintSeq = 0, lastLook = '';
     const read = () => {
-      const fd = new FormData(form);
-      return { size: +fd.get('size'), extra: fd.get('extra') === '1', leather: fd.get('leather'), main: fd.get('main'), second: fd.get('second') || null, engr: fd.get('engr'), place: fd.get('place'), esize: fd.get('esize'), text: (fd.get('etext') || '').trim(), font: +fd.get('font') };
+      const fd = new FormData(form), sz = fd.get('size');
+      return { size: sz === 'custom' ? 'custom' : +sz, extra: fd.get('extra') === '1', leather: fd.get('leather'), main: fd.get('main'), second: fd.get('second') || null, engr: fd.get('engr'), place: fd.get('place'), esize: fd.get('esize'), text: (fd.get('etext') || '').trim(), font: +fd.get('font') };
     };
-    const pickCut = s => m.colors.find(id => BAGS[id].main === s.main && BAGS[id].second === s.second) || m.colors.find(id => BAGS[id].main === s.main) || null;
+    // какое фото взять за основу: точное совпадение цветов, иначе кадр, который проще перекрасить
+    const pickSrc = s => {
+      const exact = m.colors.find(id => BAGS[id].main === s.main && BAGS[id].second === s.second);
+      if (exact) return exact;
+      if (s.second) { const sp = m.colors.find(id => BAGS[id].split); if (sp) return sp; }
+      const same = m.colors.find(id => BAGS[id].main === s.main && !BAGS[id].second);
+      if (same) return same;
+      const L = PAL[s.main].lab[0];
+      return [...m.colors].sort((a, b) => Math.abs(PAL[BAGS[a].main].lab[0] - L) - Math.abs(PAL[BAGS[b].main].lab[0] - L))[0];
+    };
+    const hasSplit = m.colors.some(id => BAGS[id].split);
+    function showLook(s) {
+      const src = pickSrc(s), look = `${src}|${s.main}|${s.second}`;
+      stage.style.setProperty('--tint', `color-mix(in oklab, ${PAL[s.main].c} 22%, #ECEAE4)`);
+      if (look === lastLook) return;
+      lastLook = look;
+      const token = ++paintSeq;
+      const exact = BAGS[src].main === s.main && BAGS[src].second === s.second;
+      const secondHidden = s.second && !BAGS[src].split && BAGS[src].second !== s.second;
+      painted(src, s.main, s.second).then(url => {
+        if (token !== paintSeq || view !== 'cut') return;
+        shownCut = src;
+        if (url) {
+          pimg.removeAttribute('srcset'); pimg.src = url;
+          if (G && !reduce) G.fromTo(pimg, { opacity: 0.55 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+        } else if (pimg.getAttribute('src') !== img(src) || pimg.srcset.indexOf(src) < 0) swapImg(pimg, src);
+        $('.thumb[data-src="cut"] img', box).src = url || `img/m/${src}.webp`;
+        pimg.alt = `${m.name} in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}`;
+        note.textContent = (exact && !url ? '' : 'Colour preview. The finished bag may look slightly different: every hide is unique.')
+          + (secondHidden ? ` The secondary colour (handles, straps, trims) is not shown on this photo${hasSplit ? '' : ' yet'}.` : '');
+        placeEngraving(read());
+      }, () => {
+        if (token !== paintSeq) return;
+        // перекраска недоступна — показываем ближайшее фото и подпись, как раньше
+        if (src !== shownCut) { shownCut = src; swapImg(pimg, src); }
+        note.textContent = exact ? '' : `Photo shows ${colorName(src).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}.`;
+      });
+    }
     // точка гравировки в пикселях сцены: габарит сумки на кадре + доля из схемы
     function spotXY(n) {
       const W = stage.clientWidth, H = stage.clientHeight, bw = W * 0.94, bh = H * 0.94;
@@ -509,11 +599,11 @@
         engr.style.textTransform = f.u ? 'uppercase' : 'none';
         engr.style.fontSize = `calc(clamp(30px, 3.4vw, 64px) * ${f.k * fac})`;
         engr.style.left = x + 'px'; engr.style.top = y + 'px';
-        engr.classList.toggle('engr--light', LIGHT_ON.includes(BAGS[shownCut].main));
+        engr.classList.toggle('engr--light', LIGHT_ON.includes(s.main));
       } else if (logoUrl) {
         logo.src = logoUrl;
         logo.style.left = x + 'px'; logo.style.top = y + 'px';
-        logo.classList.toggle('engr-logo--light', LIGHT_ON.includes(BAGS[shownCut].main));
+        logo.classList.toggle('engr-logo--light', LIGHT_ON.includes(s.main));
       }
       return true;
     }
@@ -530,39 +620,34 @@
     }
     function update(e) {
       const s = read();
-      const cut = pickCut(s);
-      if (view === 'cut') {
-        const want = cut || shownCut;
-        if (want !== shownCut) { shownCut = want; swapImg(pimg, want); }
-        stage.style.setProperty('--tint', cut ? BAGS[cut].tint : `color-mix(in oklab, ${PAL[s.main].c} 24%, #ECEAE4)`);
-        const differs = !cut || BAGS[cut].second !== s.second;
-        note.textContent = differs ? `Photo shows ${colorName(shownCut).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}.` : '';
-      }
+      if (view === 'cut') showLook(s);
       const fresh = placeEngraving(s);
       if (fresh && e && /^(engr|place|esize|font)$/.test(e.target.name)) burn();
       $('#engr-sub').hidden = s.engr === 'no';
       $('#engr-text-opts').hidden = s.engr !== 'text';
       $('#engr-logo-opts').hidden = s.engr !== 'logo';
       $('#place-other').hidden = s.place !== 'other';
-      $('#v-size').textContent = m.sizes[s.size].label;
+      const sz = s.size === 'custom' ? { label: 'Custom size', add: null } : m.sizes[s.size];
+      $('#size-custom').hidden = s.size !== 'custom';
+      $('#v-size').textContent = sz.label;
       $('#v-leather').textContent = LEATHERS.find(l => l[0] === s.leather)[1];
       $('#v-main').textContent = PAL[s.main].n;
       $('#v-second').textContent = s.second ? PAL[s.second].n : 'None';
-      // цена в валюте покупателя
-      const sz = m.sizes[s.size];
-      const base = cv(m.price), sizeCost = sz.add ? cv(m.price * sz.add) : 0;
+      // цена в валюте покупателя; доставка уже в базовой цене
+      const base = bp(m.price), sizeCost = sz.add ? cv(m.price * sz.add) : 0;
       const extraCost = s.extra && m.extra ? ce(m.extra.eur) : 0;
       const engrEur = s.engr === 'text' ? ENGRAVE[s.esize] : s.engr === 'logo' ? ENGRAVE.logo : 0;
       const engrCost = ce(engrEur);
       const total = base + sizeCost + extraCost + engrCost;
       $('#pdp-price').textContent = fmt(total);
-      const engrLine = s.engr === 'no' ? 'none' : (s.engr === 'text' ? (s.text ? '“' + esc(s.text) + '”' : 'text to add') + ', font ' + FONTS[s.font].n : 'logo') + ', ' + (s.place === 'other' ? 'another place' : 'spot ' + s.place);
+      const engrLine = s.engr === 'no' ? 'none' : (s.engr === 'text' ? (s.text ? '“' + esc(s.text) + '”' : 'text to add') + ', font ' + FONTS[s.font].n : 'logo or drawing') + ', ' + (s.place === 'other' ? 'another place' : 'spot ' + s.place);
       $('#pdp-sum').innerHTML = `
         <div class="sum__row"><span>${m.name} · ${LEATHERS.find(l => l[0] === s.leather)[1]} · ${PAL[s.main].n}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}</span><span>${fmt(base)}</span></div>
         <div class="sum__row"><span>Size: ${sz.label}</span><span>${sz.add === null ? 'on request' : sizeCost ? '+' + fmt(sizeCost) : 'included'}</span></div>
         ${m.extra && s.extra ? `<div class="sum__row"><span>${m.extra.label}</span><span>+${fmt(extraCost)}</span></div>` : ''}
         <div class="sum__row"><span>Engraving: ${engrLine}</span><span>${engrCost ? '+' + fmt(engrCost) : ''}</span></div>
-        <div class="sum__total"><span>Total</span><b>${fmt(total)}</b></div>`;
+        <div class="sum__row"><span>Delivery</span><span>Free</span></div>
+        <div class="sum__total"><span>Total${sz.add === null ? ' <small>+ size price on request</small>' : ''}</span><b>${fmt(total)}</b></div>`;
     }
     form.addEventListener('change', update);
     $('#engr-text').addEventListener('input', () => { clearTimeout(burnT); burnT = setTimeout(() => { update(); burn(); }, 350); });
@@ -582,9 +667,16 @@
     });
     $$('.thumb', box).forEach(t => t.addEventListener('click', () => {
       $$('.thumb', box).forEach(x => x.setAttribute('aria-pressed', String(x === t)));
-      view = t.dataset.src === 'cut' ? 'cut' : 'photo';
-      if (view === 'cut') { pimg.classList.add('is-cut'); pimg.srcset = ss(shownCut); pimg.src = img(shownCut); pimg.alt = altOf(shownCut); }
-      else { pimg.classList.remove('is-cut'); pimg.removeAttribute('srcset'); pimg.src = t.dataset.src; pimg.alt = `${m.name}, ${$('img', t).alt.toLowerCase()}`; note.textContent = ''; }
+      view = t.dataset.video ? 'video' : t.dataset.src === 'cut' ? 'cut' : 'photo';
+      pimg.hidden = view === 'video';
+      vid.hidden = view !== 'video';
+      if (view === 'video') {
+        if (vid.getAttribute('src') !== t.dataset.video) vid.src = t.dataset.video;
+        note.textContent = '';
+        const p = vid.play(); if (p && p.catch) p.catch(() => { /* автоплей заблокирован — есть кнопки управления */ });
+      } else vid.pause();
+      if (view === 'cut') { pimg.classList.add('is-cut'); lastLook = ''; }
+      else if (view === 'photo') { pimg.classList.remove('is-cut'); pimg.removeAttribute('srcset'); pimg.src = t.dataset.src; pimg.alt = `${m.name}, ${$('img', t).alt.toLowerCase()}`; note.textContent = ''; }
       update();
     }));
     form.addEventListener('submit', e => {
@@ -597,7 +689,7 @@
         return;
       }
       const s = read();
-      out.innerHTML = `<div class="ordered"><b>Order summary is ready</b><span>${m.name}, ${PAL[s.main].n.toLowerCase()}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}, ${m.sizes[s.size].label}${s.engr !== 'no' ? ', engraving' : ''}. Total ${$('#pdp-price').textContent}.</span><span>Concept page: orders are not sent anywhere yet.</span></div>`;
+      out.innerHTML = `<div class="ordered"><b>Order summary is ready</b><span>${m.name}, ${PAL[s.main].n.toLowerCase()}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}, ${s.size === 'custom' ? 'custom size' : m.sizes[s.size].label}${s.engr !== 'no' ? ', engraving' : ''}. Total ${$('#pdp-price').textContent}.</span><span>Concept page: orders are not sent anywhere yet.</span></div>`;
     });
     const country = $('#a-country');
     if (!country.value) country.value = CUR === 'RON' ? 'Romania' : '';
@@ -613,6 +705,12 @@
 
   /* ---------- router: pages per the brief ---------- */
   const views = Object.fromEntries($$('.view').map(v => [v.dataset.view, v]));
+  const LEGAL = {
+    privacy: ['Privacy Policy | A.B. & Sons', 'How A.B. & Sons collects, uses and protects your personal data.'],
+    terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
+    cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
+    impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
+  };
   const rendered = new Set();
   const metaDesc = document.querySelector('meta[name="description"]');
   function parse(hash) {
@@ -634,7 +732,7 @@
       current = route.view;
       if (route.view === 'product') { renderProduct(route.id); lastProduct = route.id; }
       else {
-        const meta = META[route.view];
+        const meta = META[route.view] || LEGAL[route.view];
         if (meta) { document.title = meta[0]; metaDesc.setAttribute('content', meta[1]); }
         if (!rendered.has(route.view)) { $$('[data-lineup]', views[route.view]).forEach(renderLineup); rendered.add(route.view); }
       }
@@ -663,6 +761,7 @@
     const href = a.getAttribute('href');
     if (href.length < 2) return;
     if (!mnav.hidden) setMenu(false);
+    dialogs.forEach(o => o.close(true));
     const route = parse(href);
     if (a.dataset.scroll) route.scroll = a.dataset.scroll;
     if (location.hash !== href) history.pushState(null, '', href);
@@ -690,37 +789,80 @@
   });
 
   /* ---------- pop-up: name, email, phone → free engraving ---------- */
+  // общие модальные окна: подписка и «Contact us»
+  function makeDialog(el, focusSel) {
+    let last = null;
+    const d = {
+      el,
+      open() {
+        if (!el.hidden) return;
+        if (!mnav.hidden) setMenu(false);
+        dialogs.forEach(o => { if (o !== d) o.close(true); });
+        last = document.activeElement;
+        el.hidden = false;
+        document.documentElement.classList.add('is-locked');
+        if (lenis) lenis.stop();
+        if (G && !reduce) G.fromTo($('.pop__box', el), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
+        setTimeout(() => { const f = $(focusSel, el); if (f) f.focus(); }, 50);
+      },
+      close(silent) {
+        if (el.hidden) return;
+        el.hidden = true;
+        document.documentElement.classList.remove('is-locked');
+        if (lenis) lenis.start();
+        if (!silent && last && last.focus) last.focus();
+      },
+    };
+    $$('[data-pop-close]', el).forEach(b => b.addEventListener('click', () => d.close()));
+    dialogs.push(d);
+    return d;
+  }
+  addEventListener('keydown', e => {
+    const d = dialogs.find(o => !o.el.hidden);
+    if (!d) return;
+    if (e.key === 'Escape') d.close();
+    if (e.key === 'Tab') { // фокус не уходит за пределы окна
+      const f = $$('input, button, select, textarea, a[href]', d.el).filter(x => !x.disabled && x.offsetParent);
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  /* ---------- contact us: engraving, custom size, corporate orders ---------- */
+  const contact = makeDialog($('#contact'), '#ct-name');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-contact]');
+    if (!b) return;
+    const topic = b.dataset.contact || (current === 'product' ? 'engraving' : 'other');
+    $('#ct-topic').value = topic;
+    const msg = $('#ct-msg');
+    if (!msg.value.trim() && current === 'product' && lastProduct) msg.value = `About the ${byId[lastProduct].name}: `;
+    $('#ct-note').textContent = '';
+    contact.open();
+  });
+  $('#ct-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const form = e.target, note = $('#ct-note');
+    if (!form.checkValidity()) {
+      const bad = $$('input, textarea', form).find(x => !x.checkValidity());
+      note.textContent = `Check the field: ${$(`label[for="${bad.id}"]`).textContent.toLowerCase()}.`;
+      bad.focus();
+      return;
+    }
+    note.textContent = 'Concept page: messages are not sent anywhere yet. On the live site this goes to our inbox and messengers.';
+  });
+
   (function initPop() {
     const pop = $('#pop'), form = $('#pop-form'), note = $('#pop-note');
-    let seen = false, last = null;
+    const dlg = makeDialog(pop, '#pop-name');
+    let seen = false;
     try { seen = !!localStorage.getItem('abs-pop'); } catch (e) { /* без хранилища покажем один раз за визит */ }
     const open = () => {
-      if (seen || !mnav.hidden || !pop.hidden) return;
+      if (seen || !mnav.hidden || dialogs.some(o => !o.el.hidden)) return;
       seen = true;
       try { localStorage.setItem('abs-pop', 'shown'); } catch (e) { /* ok */ }
-      last = document.activeElement;
-      pop.hidden = false;
-      document.documentElement.classList.add('is-locked');
-      if (lenis) lenis.stop();
-      if (G && !reduce) G.fromTo('.pop__box', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
-      setTimeout(() => $('#pop-name').focus(), 50);
+      dlg.open();
     };
-    const close = () => {
-      pop.hidden = true;
-      document.documentElement.classList.remove('is-locked');
-      if (lenis) lenis.start();
-      if (last && last.focus) last.focus();
-    };
-    $$('[data-pop-close]', pop).forEach(b => b.addEventListener('click', close));
-    addEventListener('keydown', e => {
-      if (pop.hidden) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'Tab') { // фокус не уходит за пределы окна
-        const f = $$('input, button', pop).filter(x => !x.disabled && x.offsetParent);
-        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-      }
-    });
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (!form.checkValidity()) {
@@ -753,9 +895,9 @@
     fit($('.foot__mark span'), f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), 9999);
   };
   // цены в статичной разметке и переключатель валюты
-  $$('[data-from]').forEach(el => { el.textContent = `${el.dataset.n} models · from ${lei(+el.dataset.from)}`; });
+  $$('[data-from]').forEach(el => { el.textContent = `${el.dataset.n} models · from ${price(+el.dataset.from)}`; });
   $$('[data-eur]').forEach(el => { el.textContent = (el.dataset.pre || '') + eur(+el.dataset.eur); });
-  $('.hero__now-sub').textContent = `${colorName('bison-green')} · ${lei(1200)}`;
+  $('.hero__now-sub').textContent = `${colorName('bison-green')} · ${price(1200)}`;
   const curBtn = $('.hdr__cur');
   curBtn.textContent = CUR === 'RON' ? 'Lei' : '€ EUR';
   curBtn.setAttribute('aria-label', `Currency: ${CUR === 'RON' ? 'Romanian lei' : 'euro'}. Switch to ${CUR === 'RON' ? 'euro' : 'lei'}`);

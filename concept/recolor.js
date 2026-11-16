@@ -1,0 +1,93 @@
+// Перекраска вырезанной сумки в выбранный основной / дополнительный цвет.
+// Работает в браузере (canvas) и в node (для проверки). Пиксели переводятся в Lab,
+// у области кожи заменяется средний цвет на цвет из палитры, а светлота и фактура сохраняются.
+(function (root) {
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const gam = c => { c = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return c <= 0 ? 0 : c >= 1 ? 255 : Math.round(c * 255); };
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const fi = t => { const c = t * t * t; return c > 0.008856 ? c : (t - 16 / 116) / 7.787; };
+
+  // data: RGBA пиксели → Lab (Float32Array, NaN для прозрачных)
+  function toLab(data) {
+    const n = data.length / 4, out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      if (data[i * 4 + 3] < 40) { out[i * 3] = NaN; continue; }
+      const r = lin(data[i * 4]), g = lin(data[i * 4 + 1]), b = lin(data[i * 4 + 2]);
+      const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047), y = f(r * 0.2126 + g * 0.7152 + b * 0.0722), z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+      out[i * 3] = 116 * y - 16; out[i * 3 + 1] = 500 * (x - y); out[i * 3 + 2] = 200 * (y - z);
+    }
+    return out;
+  }
+
+  // Делит сумку на две области по цвету (основная кожа / вторая кожа или ткань).
+  // seeds — примерные Lab двух цветов из палитры; для однотонной сумки маска вся = 0.
+  function segment(lab, seeds) {
+    const n = lab.length / 3, mask = new Uint8Array(n);
+    if (!seeds || seeds.length < 2) return mask;
+    let c = seeds.map(s => [s[0], s[1], s[2]]);
+    for (let it = 0; it < 10; it++) {
+      const acc = [[0, 0, 0, 0], [0, 0, 0, 0]];
+      for (let i = 0; i < n; i++) {
+        const L = lab[i * 3]; if (L !== L) continue;
+        const a = lab[i * 3 + 1], b = lab[i * 3 + 2];
+        const d0 = 0.25 * (L - c[0][0]) ** 2 + (a - c[0][1]) ** 2 + (b - c[0][2]) ** 2;
+        const d1 = 0.25 * (L - c[1][0]) ** 2 + (a - c[1][1]) ** 2 + (b - c[1][2]) ** 2;
+        const k = d1 < d0 ? 1 : 0; mask[i] = k;
+        acc[k][0] += L; acc[k][1] += a; acc[k][2] += b; acc[k][3]++;
+      }
+      c = acc.map((s, k) => s[3] ? [s[0] / s[3], s[1] / s[3], s[2] / s[3]] : c[k]);
+    }
+    return mask;
+  }
+
+  function stats(lab, mask, want) {
+    let n = 0; const s = [0, 0, 0], q = [0, 0, 0];
+    for (let i = 0; i < lab.length / 3; i++) {
+      const L = lab[i * 3]; if (L !== L || mask[i] !== want) continue;
+      n++;
+      for (let k = 0; k < 3; k++) { const v = lab[i * 3 + k]; s[k] += v; q[k] += v * v; }
+    }
+    if (!n) return null;
+    const m = s.map(v => v / n);
+    return { m, sd: q.map((v, k) => Math.sqrt(Math.max(1, v / n - m[k] * m[k]))), n };
+  }
+
+  // targets: [Lab основного или null (не менять), Lab дополнительного или null]
+  function paint(data, lab, mask, src, targets) {
+    const out = new Uint8ClampedArray(data);
+    const prm = [0, 1].map(k => {
+      const t = targets[k], s = src[k];
+      if (!t || !s) return null;
+      const tsd = Math.max(t[3] || 12, 11);
+      return { t, s, kL: Math.min(1.35, Math.max(0.55, tsd / s.sd[0])), hue: Math.atan2(s.m[2], s.m[1]), chroma: Math.hypot(s.m[1], s.m[2]) };
+    });
+    for (let i = 0; i < lab.length / 3; i++) {
+      const L = lab[i * 3]; if (L !== L) continue;
+      const p = prm[mask[i]]; if (!p) continue;
+      const a = lab[i * 3 + 1], b = lab[i * 3 + 2];
+      // латунная фурнитура и блики: яркие, насыщенные и другого оттенка — не трогаем
+      const ch = Math.hypot(a, b);
+      if (L > 48 && ch > 22) {
+        let dh = Math.abs(Math.atan2(b, a) - p.hue); if (dh > Math.PI) dh = 2 * Math.PI - dh;
+        if (p.chroma < 12 || dh > 0.45) continue;
+      }
+      let nL = p.t[0] + (L - p.s.m[0]) * p.kL;
+      nL = nL < 1 ? 1 : nL > 96 ? 96 : nL;
+      const na = p.t[1] + (a - p.s.m[1]) * 0.45, nb = p.t[2] + (b - p.s.m[2]) * 0.45;
+      let y = (nL + 16) / 116, x = na / 500 + y, z = y - nb / 200;
+      x = fi(x) * 0.95047; y = fi(y); z = fi(z) * 1.08883;
+      out[i * 4] = gam(x * 3.2406 - y * 1.5372 - z * 0.4986);
+      out[i * 4 + 1] = gam(-x * 0.9689 + y * 1.8758 + z * 0.0415);
+      out[i * 4 + 2] = gam(x * 0.0557 - y * 0.2040 + z * 1.0570);
+    }
+    return out;
+  }
+
+  function prepare(data, seeds) {
+    const lab = toLab(data), mask = segment(lab, seeds);
+    return { lab, mask, src: [stats(lab, mask, 0), stats(lab, mask, 1)] };
+  }
+
+  root.Recolor = { toLab, segment, stats, paint, prepare };
+  if (typeof module !== 'undefined') module.exports = root.Recolor;
+})(typeof window !== 'undefined' ? window : globalThis);
