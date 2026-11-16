@@ -75,6 +75,7 @@
   const syncHeader = () => hdr.classList.toggle('is-solid', current !== 'home' || window.scrollY > hero.offsetHeight - 90);
   addEventListener('scroll', syncHeader, { passive: true });
   const setMenu = open => {
+    if (open) { const mi = $('.mnav__pic img'); if (mi && !mi.getAttribute('src')) mi.src = mi.dataset.src; } // картинка меню — только при первом открытии
     mnav.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
     $('.hdr__menu-label', menuBtn).textContent = open ? 'Close' : 'Menu';
@@ -98,6 +99,19 @@
   }));
 
   /* ---------- cards & grids ---------- */
+  // наведение или касание ссылки на сумку — заранее подтягиваем её фото, страница товара открывается сразу
+  const warmed = new Set();
+  const warmBag = id => {
+    const m = byId[id];
+    if (!m || warmed.has(id)) return;
+    warmed.add(id);
+    const list = [...m.colors.map(c => small() ? `img/m/${c}.webp` : img(c)), ...[1, 2, 3].map(k => `img/g/${m.id}-${k}.webp`)];
+    list.forEach((src, k) => setTimeout(() => { const im = new Image(); im.decoding = 'async'; im.src = src; }, k * 60));
+  };
+  const warmFrom = e => { const a = e.target.closest && e.target.closest('a[href^="#bag-"]'); if (a) warmBag(a.getAttribute('href').slice(5)); };
+  document.addEventListener('pointerover', warmFrom, { passive: true });
+  document.addEventListener('touchstart', warmFrom, { passive: true });
+  document.addEventListener('focusin', warmFrom);
   function cardHTML(m) {
     const id = m.colors[0], b = BAGS[id];
     const dots = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c};background-image:url(${PAL[BAGS[cid].main].img});background-size:cover" aria-label="${colorName(cid)}" aria-pressed="${k === 0}" data-id="${cid}"></button>`).join('');
@@ -192,7 +206,18 @@
     const imgs = $$('.hero__bag'), cnt = $('.hero__count b'), bar = $('.hero__progress i'), tgl = $('.hero__toggle'), now = $('.hero__now');
     const N = HERO.length, STEP = 950;
     $('.hero__count span').textContent = String(N).padStart(2, '0');
-    const pre = HERO.map(id => { const im = new Image(); im.decoding = 'async'; im.src = small() ? `img/m/${id}.webp` : img(id); return im; });
+    // кадры грузятся по одному, следующий — после предыдущего, чтобы не мешать первому экрану
+    const pre = HERO.map((id, k) => ({ src: k === 0 ? $('.hero__bag').currentSrc || $('.hero__bag').src : small() ? `img/m/${id}.webp` : img(id), ok: k === 0 }));
+    let fed = 0;
+    const feed = () => {
+      if (++fed >= N) return;
+      const it = pre[fed], im = new Image();
+      im.decoding = 'async';
+      im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { it.ok = true; feed(); }); };
+      im.onerror = () => { it.ok = true; feed(); };
+      im.src = it.src;
+    };
+    if (document.readyState === 'complete') feed(); else addEventListener('load', feed, { once: true });
     let i = 0, on = 0, playing = !reduce, inView = true, timer = 0;
     function setName(txt) {
       heroLine.innerHTML = [...txt.toUpperCase()].map(c => `<span>${c}</span>`).join('');
@@ -227,7 +252,7 @@
       if (!playing || !inView) return;
       timer = setTimeout(() => {
         const n = (i + 1) % N;
-        if (!pre[n].complete) { schedule(); return; }
+        if (!pre[n].ok) { schedule(); return; }
         step(n);
         schedule();
       }, STEP);
@@ -272,11 +297,20 @@
       const el = document.createElement('div');
       el.className = 'slide';
       const im = document.createElement('img');
-      im.src = img(m.colors[0]); im.srcset = ss(m.colors[0]); im.sizes = '(max-width: 760px) 90vw, 58vw'; im.alt = altOf(m.colors[0]); im.width = 1600; im.height = 1067; im.draggable = false; im.decoding = 'async';
+      im.sizes = '(max-width: 760px) 90vw, 58vw'; im.alt = altOf(m.colors[0]); im.width = 1600; im.height = 1067; im.draggable = false; im.decoding = 'async';
       el.appendChild(im);
       track.appendChild(el);
       return { el, im, c: 0 };
     });
+    const showLoad = () => {
+      const order = slides.map((s, k) => k).sort((x, y) => Math.min(x, n - x) - Math.min(y, n - y));
+      order.forEach((k, j) => setTimeout(() => {
+        const s = slides[k], id = MODELS[k].colors[s.c];
+        if (!s.im.getAttribute('src')) { s.im.srcset = ss(id); s.im.src = img(id); }
+      }, j < 3 ? 0 : 120 * (j - 2)));
+    };
+    const showIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { showIO.disconnect(); showLoad(); } }, { rootMargin: '900px 0px' });
+    showIO.observe(sec);
     let cur = 0, target = 0, idx = -1, drag = null, running = false;
     const sp = () => innerWidth < 760 ? innerWidth * 0.92 : Math.min(innerWidth * 0.43, 1000);
     const wrapD = d => { const r = ((d % n) + n) % n; return r > n / 2 ? r - n : r; };
@@ -400,6 +434,17 @@
     im.onerror = rej;
     im.src = src;
   });
+  const cutSrc = cut => small() ? `img/m/${cut}.webp` : img(cut);
+  function prep(cut) {
+    const b = BAGS[cut], src = cutSrc(cut), R = window.Recolor;
+    if (!RC.prep.has(src)) {
+      const job = loadPixels(src).then(o => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null)));
+      job.catch(() => RC.prep.delete(src));
+      RC.prep.set(src, job);
+    }
+    return RC.prep.get(src);
+  }
+  const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
   // null — подходит исходное фото; иначе ссылка на перекрашенную картинку
   function painted(cut, main, second) {
     const b = BAGS[cut], R = window.Recolor;
@@ -408,11 +453,10 @@
     const ts = b.split && want2 !== b.second ? PAL[want2].lab : null;
     if (!tm && !ts) return Promise.resolve(null);
     if (!R) return Promise.reject(new Error('no recolor'));
-    const src = small() ? `img/m/${cut}.webp` : img(cut);
+    const src = cutSrc(cut);
     const key = `${src}|${main}|${b.split ? want2 : '-'}`;
     if (RC.out.has(key)) return RC.out.get(key);
-    if (!RC.prep.has(src)) RC.prep.set(src, loadPixels(src).then(o => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null))));
-    const job = RC.prep.get(src).then(o => new Promise((res, rej) => {
+    const job = prep(cut).then(o => new Promise((res, rej) => {
       const c = document.createElement('canvas');
       c.width = o.w; c.height = o.h;
       c.getContext('2d').putImageData(new ImageData(R.paint(o.data, o.lab, o.mask, o.src, [tm, ts]), o.w, o.h), 0, 0);
@@ -439,7 +483,7 @@
       <div class="pdp__grid">
         <div class="pdp__media">
           <div class="pdp__stage" id="pdp-stage">
-            <img class="is-cut" id="pdp-img" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067">
+            <img class="is-cut" id="pdp-img" fetchpriority="high" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067">
             <video class="pdp__vid" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
             <p class="engr" id="pdp-engr" hidden></p>
             <img class="engr-logo" id="pdp-logo" alt="" hidden>
@@ -544,6 +588,8 @@
       return [...m.colors].sort((a, b) => Math.abs(PAL[BAGS[a].main].lab[0] - L) - Math.abs(PAL[BAGS[b].main].lab[0] - L))[0];
     };
     const hasSplit = m.colors.some(id => BAGS[id].split);
+    // пока покупатель смотрит страницу, заранее готовим перекраску — первый клик по цвету без ожидания
+    if (window.Recolor) idle(() => { if (current !== 'product') return; const sp = m.colors.find(id => BAGS[id].split); prep(m.colors[0]).then(() => sp && sp !== m.colors[0] && idle(() => prep(sp))).catch(() => {}); });
     function showLook(s) {
       const src = pickSrc(s), look = `${src}|${s.main}|${s.second}`;
       stage.style.setProperty('--tint', `color-mix(in oklab, ${PAL[s.main].c} 22%, #ECEAE4)`);
