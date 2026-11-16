@@ -108,7 +108,13 @@
     const list = [...m.colors.map(c => small() ? `img/m/${c}.webp` : img(c)), ...[1, 2, 3].map(k => `img/g/${m.id}-${k}.webp`)];
     list.forEach((src, k) => setTimeout(() => { const im = new Image(); im.decoding = 'async'; im.src = src; }, k * 60));
   };
-  const warmFrom = e => { const a = e.target.closest && e.target.closest('a[href^="#bag-"]'); if (a) warmBag(a.getAttribute('href').slice(5)); };
+  const warmFrom = e => {
+    const a = e.target.closest && e.target.closest('a[href^="#bag-"]');
+    if (!a) return;
+    warmBag(a.getAttribute('href').slice(5));
+    const alt = e.type === 'pointerover' && e.pointerType === 'mouse' && a.querySelector('.card__alt[data-src]'); // фото при наведении — только если наводят мышью
+    if (alt) { alt.src = alt.dataset.src; alt.removeAttribute('data-src'); }
+  };
   document.addEventListener('pointerover', warmFrom, { passive: true });
   document.addEventListener('touchstart', warmFrom, { passive: true });
   document.addEventListener('focusin', warmFrom);
@@ -117,7 +123,7 @@
     const dots = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c};background-image:url(${PAL[BAGS[cid].main].img});background-size:cover" aria-label="${colorName(cid)}" aria-pressed="${k === 0}" data-id="${cid}"></button>`).join('');
     return `<article class="card" data-cat="${m.cat}" data-lk="${m.lk.join(' ')}" style="--tint:${b.tint};--deep:${b.dark}">
       <a class="card__link" href="#bag-${m.id}">
-        <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" src="img/g/${m.id}-1.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" data-src="img/g/${m.id}-1.webp" alt="" decoding="async"></span>
         <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${price(m.price)}</span></span>
         <span class="card__spec">${m.type} · ${m.leather}<br>${m.sizes[0].dims}</span>
       </a>
@@ -176,7 +182,12 @@
   });
 
   /* ---------- category line-ups: bags shown side by side, scaled to real width ---------- */
-  function renderLineup(el) {
+  // ширина блока меняется после появления полосы прокрутки страницы — пересчитываем раскладку
+  const lineupRO = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => {
+    const el = e.target, w = Math.round(e.contentRect.width);
+    if (el._w && Math.abs(el._w - w) > 1 && !el.closest('.view').hidden) renderLineup(el, true);
+  })) : null;
+  function renderLineup(el, quiet) {
     const cat = el.dataset.lineup;
     const list = cat === 'catalogue' ? ['bison', 'cambridge', 'jacob', 'rome', 'buffett', 'bronx', 'praktik'].map(id => byId[id]) : MODELS.filter(m => m.cat === cat);
     const cs = getComputedStyle(el);
@@ -184,7 +195,7 @@
     const small = innerWidth < 760, gap = small ? 10 : 34;
     const items = list.map(m => { const id = m.colors[0], bb = BBOX[id] || [0.1, 0.1, 0.9, 0.94]; return { m, id, bb, fw: bb[2] - bb[0], fh: bb[3] - bb[1] }; });
     const sumW = items.reduce((s, i) => s + i.m.w, 0);
-    let k = (W - gap * (items.length - 1)) / sumW;
+    let k = (W - gap * items.length) / sumW; // по краям каждой сумки — половина зазора
     const maxH = Math.min(innerHeight * 0.42, 440);
     items.forEach(i => { const per = (i.m.w / i.fw) / 1.5 * i.fh; if (per * k > maxH) k = maxH / per; });
     if (small) k = Math.max(k, 3.4);
@@ -195,8 +206,11 @@
         <span class="lu__pic" style="height:${(i.bb[3] * ih).toFixed(1)}px"><img src="${img(i.id)}" srcset="${ss(i.id)}" sizes="${Math.ceil(iw)}px" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px" loading="lazy" decoding="async"></span>
         <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide</span><span class="lu__price">${price(i.m.price)}</span></span></a>`;
     }).join('');
-    el.classList.toggle('is-scroll', el.scrollWidth > el.clientWidth + 2);
-    if (G && !reduce) G.from($$('.lu__pic img', el), { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' });
+    el._w = Math.round(W);
+    if (lineupRO && !el._ro) { el._ro = true; lineupRO.observe(el); }
+    // прокрутка нужна, только если сами сумки (без прозрачных полей картинок) не помещаются
+    el.classList.toggle('is-scroll', k * sumW + gap * items.length > W + 2);
+    if (G && !reduce && !quiet) G.from($('.lu__pic img', el), { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' });
   }
 
   /* ---------- hero "video": bags and colours change fast ---------- */
@@ -217,7 +231,11 @@
       im.onerror = () => { it.ok = true; feed(); };
       im.src = it.src;
     };
-    if (document.readyState === 'complete') feed(); else addEventListener('load', feed, { once: true });
+    // очередь стартует, только когда открыта главная: на других страницах эти кадры не нужны
+    let fedStarted = false;
+    const startFeed = () => { if (fedStarted || current !== 'home') return; fedStarted = true; feed(); };
+    window.__heroFeed = startFeed;
+    if (document.readyState === 'complete') setTimeout(startFeed); else addEventListener('load', () => startFeed(), { once: true });
     let i = 0, on = 0, playing = !reduce, inView = true, timer = 0;
     function setName(txt) {
       heroLine.innerHTML = [...txt.toUpperCase()].map(c => `<span>${c}</span>`).join('');
@@ -434,6 +452,8 @@
     im.onerror = rej;
     im.src = src;
   });
+  // кадр-обложка видео (сохранён заранее): превью не качает сам ролик
+  const poster = (v, thumb) => v.replace(/^video\//, 'img/v/').replace(/\.mp4$/, thumb ? '-t.webp' : '.webp');
   const cutSrc = cut => small() ? `img/m/${cut}.webp` : img(cut);
   function prep(cut) {
     const b = BAGS[cut], src = cutSrc(cut), R = window.Recolor;
@@ -456,14 +476,15 @@
     const src = cutSrc(cut);
     const key = `${src}|${main}|${b.split ? want2 : '-'}`;
     if (RC.out.has(key)) return RC.out.get(key);
-    const job = prep(cut).then(o => new Promise((res, rej) => {
+    const job = prep(cut).then(o => {
       const c = document.createElement('canvas');
       c.width = o.w; c.height = o.h;
       c.getContext('2d').putImageData(new ImageData(R.paint(o.data, o.lab, o.mask, o.src, [tm, ts]), o.w, o.h), 0, 0);
-      c.toBlob(bl => bl ? res(URL.createObjectURL(bl)) : rej(new Error('toBlob')), 'image/webp', 0.9);
-    }));
+      return c;
+    });
     job.catch(() => RC.out.delete(key));
     RC.out.set(key, job);
+    if (RC.out.size > 12) RC.out.delete(RC.out.keys().next().value); // держим в памяти только последние варианты
     return job;
   }
   const radio = (name, value, checked, inner, cls = 'row', aria = '') => `<label class="choice"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${aria ? ` aria-label="${aria}"` : ''}><span class="${cls}">${inner}</span></label>`;
@@ -484,6 +505,7 @@
         <div class="pdp__media">
           <div class="pdp__stage" id="pdp-stage">
             <img class="is-cut" id="pdp-img" fetchpriority="high" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067">
+            <canvas class="pdp__cv" id="pdp-cv" role="img" hidden></canvas>
             <video class="pdp__vid" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
             <p class="engr" id="pdp-engr" hidden></p>
             <img class="engr-logo" id="pdp-logo" alt="" hidden>
@@ -492,9 +514,9 @@
             <p class="pdp__note" id="pdp-note"></p>
           </div>
           <div class="thumbs" role="group" aria-label="Photos">
-            <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="img/m/${m.colors[0]}.webp" alt="Product view"></button>
-            ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.id}-${k}.webp"><img src="img/g/${m.id}-${k}.webp" alt="Photo ${k}" loading="lazy"></button>`).join('')}
-            ${vids.map((v, k) => `<button type="button" class="thumb thumb--vid" aria-pressed="false" data-video="${v}" aria-label="Video ${k + 1}"><video src="${v}#t=0.5" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video></button>`).join('')}
+            <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="img/m/${m.colors[0]}.webp" alt="Product view"><canvas class="thumb__cv" aria-hidden="true" hidden></canvas></button>
+            ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.id}-${k}.webp"><img src="img/t/${m.id}-${k}.webp" alt="Photo ${k}" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
+            ${vids.map((v, k) => `<button type="button" class="thumb thumb--vid" aria-pressed="false" data-video="${v}" aria-label="Video ${k + 1}"><img src="${poster(v, true)}" alt="" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
           </div>
         </div>
         <form class="pdp__panel" id="pdp-form" novalidate>
@@ -571,7 +593,7 @@
         <div class="grid">${catModels.filter(x => x.id !== m.id).slice(0, 3).map(cardHTML).join('')}</div>
       </section>`;
 
-    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note');
+    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note');
     let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, paintSeq = 0, lastLook = '';
     const read = () => {
       const fd = new FormData(form), sz = fd.get('size');
@@ -592,7 +614,6 @@
     if (window.Recolor) idle(() => { if (current !== 'product') return; const sp = m.colors.find(id => BAGS[id].split); prep(m.colors[0]).then(() => sp && sp !== m.colors[0] && idle(() => prep(sp))).catch(() => {}); });
     function showLook(s) {
       const src = pickSrc(s), look = `${src}|${s.main}|${s.second}`;
-      stage.style.setProperty('--tint', `color-mix(in oklab, ${PAL[s.main].c} 22%, #ECEAE4)`);
       if (look === lastLook) return;
       lastLook = look;
       const token = ++paintSeq;
@@ -601,18 +622,30 @@
       painted(src, s.main, s.second).then(url => {
         if (token !== paintSeq || view !== 'cut') return;
         shownCut = src;
+        const label = `${m.name} in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}`;
         if (url) {
-          pimg.removeAttribute('srcset'); pimg.src = url;
-          if (G && !reduce) G.fromTo(pimg, { opacity: 0.55 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
-        } else if (pimg.getAttribute('src') !== img(src) || pimg.srcset.indexOf(src) < 0) swapImg(pimg, src);
-        $('.thumb[data-src="cut"] img', box).src = url || `img/m/${src}.webp`;
-        pimg.alt = `${m.name} in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}`;
+          // перекрашенная сумка рисуется прямо на холсте сцены и в превью
+          cv.width = url.width; cv.height = url.height;
+          cv.getContext('2d').drawImage(url, 0, 0);
+          cv.setAttribute('aria-label', label);
+          cv.hidden = false; pimg.hidden = true;
+          tcv.width = 240; tcv.height = 160;
+          tcv.getContext('2d').drawImage(url, 0, 0, 240, 160);
+          tcv.hidden = false; timg.hidden = true;
+          if (G && !reduce) G.fromTo(cv, { opacity: 0.55 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+        } else {
+          cv.hidden = true; pimg.hidden = false; tcv.hidden = true; timg.hidden = false;
+          if (pimg.getAttribute('src') !== img(src) || pimg.srcset.indexOf(src) < 0) swapImg(pimg, src);
+          timg.src = `img/m/${src}.webp`;
+        }
+        pimg.alt = label;
         note.textContent = (exact && !url ? '' : 'Colour preview. The finished bag may look slightly different: every hide is unique.')
           + (secondHidden ? ` The secondary colour (handles, straps, trims) is not shown on this photo${hasSplit ? '' : ' yet'}.` : '');
         placeEngraving(read());
       }, () => {
         if (token !== paintSeq) return;
         // перекраска недоступна — показываем ближайшее фото и подпись, как раньше
+        cv.hidden = true; pimg.hidden = false; tcv.hidden = true; timg.hidden = false;
         if (src !== shownCut) { shownCut = src; swapImg(pimg, src); }
         note.textContent = exact ? '' : `Photo shows ${colorName(src).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}.`;
       });
@@ -715,9 +748,10 @@
       $$('.thumb', box).forEach(x => x.setAttribute('aria-pressed', String(x === t)));
       view = t.dataset.video ? 'video' : t.dataset.src === 'cut' ? 'cut' : 'photo';
       pimg.hidden = view === 'video';
+      cv.hidden = true;
       vid.hidden = view !== 'video';
       if (view === 'video') {
-        if (vid.getAttribute('src') !== t.dataset.video) vid.src = t.dataset.video;
+        if (vid.getAttribute('src') !== t.dataset.video) { vid.poster = poster(t.dataset.video); vid.src = t.dataset.video; }
         note.textContent = '';
         const p = vid.play(); if (p && p.catch) p.catch(() => { /* автоплей заблокирован — есть кнопки управления */ });
       } else vid.pause();
@@ -756,6 +790,7 @@
     terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
     cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
     impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
+    about: ['About Us | A.B. & Sons', 'The family workshop behind A.B. & Sons handmade leather bags.'],
   };
   const rendered = new Set();
   const metaDesc = document.querySelector('meta[name="description"]');
@@ -785,9 +820,12 @@
       $$('.mnav__list > a').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === route.view || (route.view === 'product' && CATS[byId[route.id].cat].route === a.dataset.nav)));
       $$('.mnav__list > a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
       if (!route.keep) jumpTop();
-      if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); }
+      if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); if (document.readyState === 'complete' && window.__heroFeed) window.__heroFeed(); }
       syncHeader();
       if (ST) requestAnimationFrame(() => ST.refresh());
+    }
+    if (!change && route.view === 'home' && !route.scroll) {
+      if (lenis) lenis.scrollTo(0, { duration: 1.1, force: true }); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     }
     if (route.view === 'catalogue') {
       preLeather = route.leather || null;
@@ -880,7 +918,8 @@
     const b = e.target.closest('[data-contact]');
     if (!b) return;
     const topic = b.dataset.contact || (current === 'product' ? 'engraving' : 'other');
-    $('#ct-topic').value = topic;
+    const tr = $(`#ct-form input[name="topic"][value="${topic}"]`);
+    if (tr) tr.checked = true;
     const msg = $('#ct-msg');
     if (!msg.value.trim() && current === 'product' && lastProduct) msg.value = `About the ${byId[lastProduct].name}: `;
     $('#ct-note').textContent = '';
