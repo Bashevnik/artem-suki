@@ -2,8 +2,13 @@
 // Работает в браузере (canvas) и в node (для проверки). Пиксели переводятся в Lab,
 // у области кожи заменяется средний цвет на цвет из палитры, а светлота и фактура сохраняются.
 (function (root) {
-  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-  const gam = c => { c = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return c <= 0 ? 0 : c >= 1 ? 255 : Math.round(c * 255); };
+  // таблицы вместо Math.pow на каждый пиксель: sRGB → линейный (точно, 256 значений) и обратно (8192 шага, ошибка < 1/255)
+  const LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  const GN = 8191, GAM = new Uint8Array(GN + 1);
+  for (let i = 0; i <= GN; i++) { const c = i / GN, v = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; GAM[i] = Math.round(Math.min(1, Math.max(0, v)) * 255); }
+  const lin = c => LIN[c];
+  const gam = c => c <= 0 ? 0 : c >= 1 ? 255 : GAM[(c * GN + 0.5) | 0];
   const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
   const fi = t => { const c = t * t * t; return c > 0.008856 ? c : (t - 16 / 116) / 7.787; };
 
@@ -25,18 +30,18 @@
     const n = lab.length / 3, mask = new Uint8Array(n);
     if (!seeds || seeds.length < 2) return mask;
     let c = seeds.map(s => [s[0], s[1], s[2]]);
+    const near = (L, a, b) => (0.25 * (L - c[1][0]) ** 2 + (a - c[1][1]) ** 2 + (b - c[1][2]) ** 2 < 0.25 * (L - c[0][0]) ** 2 + (a - c[0][1]) ** 2 + (b - c[0][2]) ** 2 ? 1 : 0);
     for (let it = 0; it < 10; it++) {
       const acc = [[0, 0, 0, 0], [0, 0, 0, 0]];
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n; i += 4) {
         const L = lab[i * 3]; if (L !== L) continue;
         const a = lab[i * 3 + 1], b = lab[i * 3 + 2];
-        const d0 = 0.25 * (L - c[0][0]) ** 2 + (a - c[0][1]) ** 2 + (b - c[0][2]) ** 2;
-        const d1 = 0.25 * (L - c[1][0]) ** 2 + (a - c[1][1]) ** 2 + (b - c[1][2]) ** 2;
-        const k = d1 < d0 ? 1 : 0; mask[i] = k;
+        const k = near(L, a, b);
         acc[k][0] += L; acc[k][1] += a; acc[k][2] += b; acc[k][3]++;
       }
       c = acc.map((s, k) => s[3] ? [s[0] / s[3], s[1] / s[3], s[2] / s[3]] : c[k]);
     }
+    for (let i = 0; i < n; i++) { const L = lab[i * 3]; if (L === L) mask[i] = near(L, lab[i * 3 + 1], lab[i * 3 + 2]); }
     return mask;
   }
 
