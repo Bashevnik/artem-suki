@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
 <title>A.B. &amp; Sons Homepage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Shop premium genuine leather bags, including handmade leather duffle bags for men. Explore Crazy Horse &amp; Saffiano styles. Find your perfect travel bag and shop today!">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Archivo:wdth,wght@62..125,800..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Archivo:wdth,wght@62,800..900&amp;display=swap">
+<link rel="preload" as="image" href="img/bison-green.webp" imagesrcset="img/m/bison-green.webp 800w, img/bison-green.webp 1600w" imagesizes="(max-width: 760px) 100vw, 60vw" fetchpriority="high">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -22,7 +26,7 @@
       <a href="#catalogue" data-nav="catalogue">Catalogue</a>
     </nav>
     <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav"><span class="hdr__burger" aria-hidden="true"></span><span class="hdr__menu-label">Menu</span></button>
-    <a class="hdr__logo" href="#home">A.B. &amp; Sons</a>
+    <a class="hdr__logo" href="#home"><span class="hdr__logo-name">A.B. &amp; Sons</span><span class="hdr__logo-sub">Leather</span></a>
     <div class="hdr__tools">
       <a class="hdr__about" href="#about">About us</a>
       <button class="hdr__contact" type="button" data-contact>Contact us</button>
@@ -37,12 +41,13 @@
       <a href="#backpacks" data-pic="jacob-olive" data-c="#34331E" data-nav="backpacks">Backpacks</a>
       <a href="#messenger-bags" data-pic="stylemen-whiskey" data-c="#4C2616" data-nav="messenger-bags">Messenger bags</a>
       <a href="#catalogue" data-photo="menu-catalogue" data-c="#2A2620" data-nav="catalogue">Catalogue</a>
-      <a href="#about" data-photo="menu-about" data-c="#2A2620">About us</a>
+      <a href="#about" data-photo="menu-about" data-c="#2A2620" data-nav="about">About us</a>
       <div class="mnav__sub">
-        <a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a><button type="button" data-contact="corporate">Corporate orders</button><button type="button" data-contact>Contact us</button>
+        <div class="mnav__grp"><p class="mnav__lab">Leather</p><div class="mnav__row"><a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a></div></div>
+        <div class="mnav__grp"><p class="mnav__lab">Talk to us</p><div class="mnav__row"><button type="button" data-contact="corporate">Corporate orders</button><button type="button" data-contact>Contact us</button></div></div>
       </div>
     </nav>
-    <div class="mnav__pic" aria-hidden="true"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067"></div>
+    <div class="mnav__pic" aria-hidden="true"><img data-src="img/bison-tobacco.webp" alt="" width="1600" height="1067" decoding="async"></div>
   </div>
 </header>
 
@@ -54,8 +59,8 @@
       <div class="hero__scroll">
         <div class="hero__tilt">
           <div class="hero__shadow"></div>
-          <img class="hero__bag is-on" src="img/bison-green.webp" alt="Bison leather bag in dark green" width="1600" height="1067" fetchpriority="high">
-          <img class="hero__bag" src="img/california-navy.webp" alt="" aria-hidden="true" width="1600" height="1067">
+          <img class="hero__bag is-on" src="img/bison-green.webp" srcset="img/m/bison-green.webp 800w, img/bison-green.webp 1600w" sizes="(max-width: 760px) 100vw, 60vw" alt="Bison leather bag in dark green" width="1600" height="1067" fetchpriority="high" decoding="async">
+          <img class="hero__bag" alt="" aria-hidden="true" width="1600" height="1067">
         </div>
       </div>
     </div>
@@ -89,17 +94,17 @@
   <section class="cats wrap" aria-label="Shop by category">
     <a class="tile" href="#travel-bags" style="--tint:#DFCDBA;--deep:#5A3218">
       <span class="tile__name">Travel bags</span>
-      <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span>
+      <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="travel" aria-hidden="true"></span>
       <span class="tile__meta"><span data-from="900" data-n="5">5 models · from 900 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
     <a class="tile" href="#backpacks" style="--tint:#D4D2C1;--deep:#34331E">
       <span class="tile__name">Backpacks</span>
-      <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span>
+      <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="backpack" aria-hidden="true"></span>
       <span class="tile__meta"><span data-from="750" data-n="4">4 models · from 750 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
     <a class="tile" href="#messenger-bags" style="--tint:#DECCBE;--deep:#4C2616">
       <span class="tile__name">Messenger bags</span>
-      <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span>
+      <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="messenger" aria-hidden="true"></span>
       <span class="tile__meta"><span data-from="500" data-n="6">6 models · from 500 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
   </section>
@@ -676,6 +681,64 @@
 </main>
 
 <!-- ===================== LEGAL (шаблоны: данные продавца в [скобках] заполнить, тексты проверить юристом) ===================== -->
+<main class="view about" data-view="about" hidden>
+  <!-- Страница About: черновик текста от разработчика. Артём заменит на свой, фактов сверх известных здесь нет. -->
+  <section class="ab-hero">
+    <div class="wrap ab-hero__top">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><span>About us</span></nav>
+      <p class="lab">A.B. &amp; Sons · Handmade leather</p>
+    </div>
+    <h1 class="ab-hero__title wrap"><span>About</span> <span>us</span></h1>
+    <figure class="ab-hero__img"><img class="par" src="img/menu-about.webp" alt="Handmade leather bag at a wooden door" width="1200" height="800" loading="lazy" decoding="async"></figure>
+  </section>
+
+  <section class="sec wrap ab-intro">
+    <p class="lab ab-num">01 · Story</p>
+    <div class="ab-intro__lede"><p class="ab-lede">Every bag that leaves us was cut, stitched and finished by hand. Not assembled on a line, not ordered from a catalogue: made to order, one at a time, by people who have spent years learning how a hide behaves.</p></div>
+    <div class="ab-intro__cols"><div class="prose"><p>We are a family workshop. The bags are made by the father; the sons run the shop, answer your messages and make sure the bag that arrives is the bag you asked for. That is the whole company, and it is the reason we can take a request for a different size or a different colour combination and simply make it.</p>
+        <p>Nothing here is kept in stock. You choose the model, the leather, the main and the secondary colour, and the work starts after that. It takes 10&ndash;14 days.</p></div>
+      <div class="prose"><p>We work with three leathers. Crazy Horse is waxed and lives a visible life: it takes on marks and a patina, and looks better for it. Saffiano keeps a crisp, structured shape for people who want a bag that stays formal. Kentucky sits between the two, with a texture of its own.</p>
+        <p>Every bag can carry a laser engraving: initials, a monogram, a logo or a drawing. We agree the spot and the size with you before the laser is switched on.</p></div></div>
+  </section>
+
+  <section class="wrap ab-gal" aria-label="Workshop photos">
+    <figure class="frame ab-gal__a"><img class="par" src="img/tex-crazyhorse.webp" alt="Crazy Horse leather close-up" loading="lazy" decoding="async"></figure>
+    <figure class="frame ab-gal__b"><img class="par" src="img/tex-engrave.webp" alt="Laser engraving on leather" loading="lazy" decoding="async"></figure>
+    <figure class="frame ab-gal__c"><img class="par" src="img/g/bp-strap.webp" alt="Hand-stitched leather strap" loading="lazy" decoding="async"></figure>
+  </section>
+
+  <section class="sec wrap ab-facts" aria-label="In numbers">
+    <div class="ab-fact"><b>10–14</b><span>days to make your bag</span></div>
+    <div class="ab-fact"><b>3</b><span>types of leather</span></div>
+    <div class="ab-fact"><b>15</b><span>models in the collection</span></div>
+    <div class="ab-fact"><b>0 €</b><span>for delivery</span></div>
+  </section>
+
+  <section class="ab-band">
+    <img class="ab-band__bg par" src="img/life-everyday.webp" alt="" loading="lazy" decoding="async">
+    <div class="wrap ab-band__in">
+      <p class="lab ab-num">02 · Workshop</p>
+      <blockquote class="ab-quote"><p>A bag is honest work. You can see every stitch, so every stitch has to be right.</p></blockquote>
+      <p class="ab-sign">The workshop behind A.B. &amp; Sons</p>
+    </div>
+  </section>
+
+  <section class="sec wrap ab-split">
+    <figure class="frame"><img class="par" src="img/life-sheffield-shoes.webp" alt="Leather bag ready for travel" loading="lazy" decoding="async"></figure>
+    <div class="ab-split__text">
+      <p class="lab ab-num">03 · Family</p>
+      <h2 class="ab-h">Made by a family, not a factory</h2>
+      <div class="prose"><p>Small workshops do not survive on volume, they survive on repeat customers. That shapes how we work: thick leather instead of thin, solid brass instead of plated, reinforced corners and edges finished by hand, because those are the places a bag gives up first.</p>
+      <p>If something goes wrong with your bag, write to us. The person who reads the message knows the person who made it.</p></div>
+    </div>
+  </section>
+
+  <section class="sec wrap ab-cta">
+    <h2 class="ab-cta__title">Your bag, made by hand</h2>
+    <div class="ab-cta__btns"><a class="btn" href="#catalogue">See the catalogue <span class="ar" aria-hidden="true"></span></a><button class="btn btn--line" type="button" data-contact>Contact us <span class="ar" aria-hidden="true"></span></button></div>
+  </section>
+</main>
+
 <main class="view legal wrap" data-view="privacy" hidden>
   <p class="lab">Legal</p>
   <h1>Privacy policy</h1>
@@ -768,7 +831,7 @@
   </form>
 </section>
 
-<footer class="foot wrap" id="about">
+<footer class="foot wrap" id="site-foot">
   <div class="foot__cols">
     <div class="foot__col"><p class="lab">Shop</p><a href="#travel-bags">Travel Bags</a><a href="#backpacks">Backpacks</a><a href="#messenger-bags">Messenger Bags</a><a href="#catalogue">Catalogue</a></div>
     <div class="foot__col"><p class="lab">Leather</p><a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a></div>
@@ -790,8 +853,8 @@
       <p class="pop__title" id="pop-title">Your first engraving is free</p>
       <p class="pop__text">Subscribe for new bags and offers. We send a code for a free laser engraving on your first order.</p>
       <div class="field"><label for="pop-name">Full name</label><input id="pop-name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="pop-email">Email</label><input id="pop-email" name="email" type="email" autocomplete="email" required></div>
-      <div class="field"><label for="pop-phone">Phone</label><input id="pop-phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="pop__row"><div class="field"><label for="pop-email">Email</label><input id="pop-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="pop-phone">Phone</label><input id="pop-phone" name="phone" type="tel" autocomplete="tel" required></div></div>
       <label class="pop__ok"><input type="checkbox" name="consent" required> <span>I agree to receive emails and messages and accept the <a href="#privacy">privacy policy</a>.</span></label>
       <button class="btn btn--block" type="submit">Get my free engraving <span class="ar" aria-hidden="true"></span></button>
       <p class="pop__note" id="pop-note" aria-live="polite"></p>
@@ -808,16 +871,15 @@
       <p class="lab">Contact us</p>
       <p class="pop__title" id="ct-title">Let’s talk about your bag</p>
       <p class="pop__text">Engraving spot and size, a drawing or logo, a custom size, a corporate order: tell us what you need and we will reply with options and a price.</p>
-      <div class="field"><label for="ct-topic">Topic</label>
-        <select id="ct-topic" name="topic">
-          <option value="engraving">Engraving: spot, size, drawing or logo</option>
-          <option value="size">Custom size</option>
-          <option value="corporate">Corporate order</option>
-          <option value="other">Something else</option>
-        </select></div>
-      <div class="field"><label for="ct-name">Full name</label><input id="ct-name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="ct-email">Email or phone</label><input id="ct-email" name="contact" autocomplete="email" required></div>
-      <div class="field"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" rows="4" required></textarea></div>
+      <fieldset class="topics"><legend>Topic</legend>
+        <label class="topic"><input type="radio" name="topic" value="engraving" checked><span>Engraving</span></label>
+        <label class="topic"><input type="radio" name="topic" value="size"><span>Custom size</span></label>
+        <label class="topic"><input type="radio" name="topic" value="corporate"><span>Corporate order</span></label>
+        <label class="topic"><input type="radio" name="topic" value="other"><span>Something else</span></label>
+      </fieldset>
+      <div class="pop__row"><div class="field"><label for="ct-name">Full name</label><input id="ct-name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="ct-email">Email or phone</label><input id="ct-email" name="contact" autocomplete="email" required></div></div>
+      <div class="field"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" rows="3" required></textarea></div>
       <button class="btn btn--block" type="submit">Send message <span class="ar" aria-hidden="true"></span></button>
       <p class="pop__note" id="ct-note" aria-live="polite"></p>
     </form>

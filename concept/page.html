@@ -19,7 +19,7 @@
       <a href="#catalogue" data-nav="catalogue">Catalogue</a>
     </nav>
     <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav"><span class="hdr__burger" aria-hidden="true"></span><span class="hdr__menu-label">Menu</span></button>
-    <a class="hdr__logo" href="#home">A.B. &amp; Sons</a>
+    <a class="hdr__logo" href="#home"><span class="hdr__logo-name">A.B. &amp; Sons</span><span class="hdr__logo-sub">Leather</span></a>
     <div class="hdr__tools">
       <a class="hdr__about" href="#about">About us</a>
       <button class="hdr__contact" type="button" data-contact>Contact us</button>
@@ -87,17 +87,17 @@
   <section class="cats wrap" aria-label="Shop by category">
     <a class="tile" href="#travel-bags" style="--tint:#DFCDBA;--deep:#5A3218">
       <span class="tile__name">Travel bags</span>
-      <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span>
+      <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="travel" aria-hidden="true"></span>
       <span class="tile__meta"><span data-from="900" data-n="5">5 models · from 900 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
     <a class="tile" href="#backpacks" style="--tint:#D4D2C1;--deep:#34331E">
       <span class="tile__name">Backpacks</span>
-      <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span>
+      <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="backpack" aria-hidden="true"></span>
       <span class="tile__meta"><span data-from="750" data-n="4">4 models · from 750 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
     <a class="tile" href="#messenger-bags" style="--tint:#DECCBE;--deep:#4C2616">
       <span class="tile__name">Messenger bags</span>
-      <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span>
+      <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="messenger" aria-hidden="true"></span>
       <span class="tile__meta"><span data-from="500" data-n="6">6 models · from 500 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
     </a>
   </section>
@@ -675,7 +675,7 @@
 
 <!-- ===================== LEGAL (шаблоны: данные продавца в [скобках] заполнить, тексты проверить юристом) ===================== -->
 <main class="view about" data-view="about" hidden>
-  <!-- Страница About: оформление готово, тексты пришлёт Артём. Серые полосы .ph — места под текст. -->
+  <!-- Страница About: черновик текста от разработчика. Артём заменит на свой, фактов сверх известных здесь нет. -->
   <section class="ab-hero">
     <div class="wrap ab-hero__top">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><span>About us</span></nav>
@@ -687,8 +687,11 @@
 
   <section class="sec wrap ab-intro">
     <p class="lab ab-num">01 · Story</p>
-    <div class="ab-intro__lede"><div class="ph ph--lede" aria-hidden="true"><i></i><i></i><i></i></div></div>
-    <div class="ab-intro__cols"><div class="ph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="ab-intro__lede"><p class="ab-lede">Every bag that leaves us was cut, stitched and finished by hand. Not assembled on a line, not ordered from a catalogue: made to order, one at a time, by people who have spent years learning how a hide behaves.</p></div>
+    <div class="ab-intro__cols"><div class="prose"><p>We are a family workshop. The bags are made by the father; the sons run the shop, answer your messages and make sure the bag that arrives is the bag you asked for. That is the whole company, and it is the reason we can take a request for a different size or a different colour combination and simply make it.</p>
+        <p>Nothing here is kept in stock. You choose the model, the leather, the main and the secondary colour, and the work starts after that. It takes 10&ndash;14 days.</p></div>
+      <div class="prose"><p>We work with three leathers. Crazy Horse is waxed and lives a visible life: it takes on marks and a patina, and looks better for it. Saffiano keeps a crisp, structured shape for people who want a bag that stays formal. Kentucky sits between the two, with a texture of its own.</p>
+        <p>Every bag can carry a laser engraving: initials, a monogram, a logo or a drawing. We agree the spot and the size with you before the laser is switched on.</p></div></div>
   </section>
 
   <section class="wrap ab-gal" aria-label="Workshop photos">
@@ -708,8 +711,8 @@
     <img class="ab-band__bg par" src="img/life-everyday.webp" alt="" loading="lazy" decoding="async">
     <div class="wrap ab-band__in">
       <p class="lab ab-num">02 · Workshop</p>
-      <div class="ph ph--quote" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="ph ph--sign" aria-hidden="true"><i></i></div>
+      <blockquote class="ab-quote"><p>A bag is honest work. You can see every stitch, so every stitch has to be right.</p></blockquote>
+      <p class="ab-sign">The workshop behind A.B. &amp; Sons</p>
     </div>
   </section>
 
@@ -717,8 +720,9 @@
     <figure class="frame"><img class="par" src="img/life-sheffield-shoes.webp" alt="Leather bag ready for travel" loading="lazy" decoding="async"></figure>
     <div class="ab-split__text">
       <p class="lab ab-num">03 · Family</p>
-      <div class="ph ph--h" aria-hidden="true"><i></i><i></i></div>
-      <div class="ph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h2 class="ab-h">Made by a family, not a factory</h2>
+      <div class="prose"><p>Small workshops do not survive on volume, they survive on repeat customers. That shapes how we work: thick leather instead of thin, solid brass instead of plated, reinforced corners and edges finished by hand, because those are the places a bag gives up first.</p>
+      <p>If something goes wrong with your bag, write to us. The person who reads the message knows the person who made it.</p></div>
     </div>
   </section>
 
