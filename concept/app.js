@@ -263,6 +263,7 @@
       i = (k + N) % N;
       const id = HERO[i], b = BAGS[id], m = byId[b.model];
       const next = imgs[1 - on], prev = imgs[on];
+      next.removeAttribute('srcset');   // иначе srcset первого кадра перебивает src и слайд не меняется
       next.src = pre[i].src;
       next.alt = altOf(id);
       next.removeAttribute('aria-hidden');
