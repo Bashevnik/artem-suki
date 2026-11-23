@@ -181,6 +181,23 @@
     if (chip.dataset.leather) applyFilter(grid, { leather: grid.dataset.flk === chip.dataset.leather ? '' : chip.dataset.leather });
   });
 
+  // при наведении на плитку категории раскрываются все её модели (таска 3)
+  function fillTiles() {
+    $$('[data-all]').forEach(box => {
+      if (box.dataset.ready) return;
+      const list = MODELS.filter(m => m.cat === box.dataset.all);
+      box.innerHTML = list.map((m, i) => {
+        const id = m.colors[0];
+        return '<span class="tall" style="--d:' + (i * 0.04).toFixed(2) + 's">'
+          + '<span class="tall__pic"><img src="img/m/' + id + '.webp" alt="" loading="lazy" decoding="async"></span>'
+          + '<span class="tall__n">' + m.name + '</span></span>';
+      }).join('');
+      box.dataset.ready = '1';
+    });
+  }
+
+  fillTiles();
+
   /* ---------- category line-ups: bags shown side by side, scaled to real width ---------- */
   // ширина блока меняется после появления полосы прокрутки страницы — пересчитываем раскладку
   const lineupRO = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => {
