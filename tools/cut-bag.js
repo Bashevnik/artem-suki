@@ -29,6 +29,7 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
    if(y<c.band[0]||y>c.band[1])kill=true;
    else{const r=data[i],g=data[i+1],b=data[i+2];const Y=0.299*r+0.587*g+0.114*b;if(!(r>b+d||g>b+d))kill=true;if(c.maxY&&Y>c.maxY)kill=true;}
    if(!kill&&c.cut)for(const R of c.cut)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]){kill=true;break;}
+   if(!kill&&c.warm)for(const R of c.warm)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]&&!(data[i]-data[i+2]>R[4])){kill=true;break;}
    if(!kill&&c.blue)for(const R of c.blue)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]&&(data[i+2]-data[i])>R[4]){kill=true;break;}
    if(!kill&&c.skin)for(const R of c.skin)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]&&(data[i]-data[i+2])>R[4]){kill=true;break;}
    if(kill){killed[p]=1;data[i+3]=0;}
@@ -48,11 +49,11 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
     for(let dy=-R;dy<=R&&!near;dy++)for(let dx=-R;dx<=R;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(data[(ny*W+nx)*4+3]>242){near=true;break;}}
     if(!near)kl.push(i);}
    kl.forEach(i=>data[i+3]=0);console.log("  дымка снята:",kl.length);}
-  if(c.smooth){const sx0=c.smooth[0],sy0=c.smooth[1],sx1=c.smooth[2],sy1=c.smooth[3];const src=new Uint8Array(N);
+  if(c.smooth){const sx0=c.smooth[0],sy0=c.smooth[1],sx1=c.smooth[2],sy1=c.smooth[3],R=c.smooth[4]||2,TH=c.smooth[5]||13;const src=new Uint8Array(N);
    for(let p=0;p<N;p++)src[p]=data[p*4+3]>120?1:0;
    for(let y=sy0;y<sy1;y++)for(let x=sx0;x<sx1;x++){let cnt=0;
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;cnt+=src[ny*W+nx];}
-    data[(y*W+x)*4+3]=cnt>=13?255:0;}}
+    for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;cnt+=src[ny*W+nx];}
+    data[(y*W+x)*4+3]=cnt>=TH?255:0;}}
   const cleaned=await sharp(data,{raw:{width:W,height:H,channels:4}}).png().toBuffer();
   const r=await norm(c.id,cleaned);
   console.log(c.id,'возвращено дырок',back,'частей',C.areas.length-1,r.b,r.kb+'KB');
