@@ -808,7 +808,7 @@
     terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
     cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
     impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
-    about: ['About Us | A.B. & Sons', 'The family workshop behind A.B. & Sons handmade leather bags.'],
+    about: ['Handmade Leather Bags | Our Story in Premium Genuine Leather', 'Discover the story behind our handmade leather bags. We craft premium genuine leather goods, from Crazy Horse to Saffiano. Explore our commitment to quality today!'],
   };
   const rendered = new Set();
   const metaDesc = document.querySelector('meta[name="description"]');
