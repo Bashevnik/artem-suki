@@ -235,14 +235,15 @@
   const fitHero = () => { if (current === 'home') fit(heroLine, innerWidth * 0.96, hero.clientHeight * 0.62); };
   (function initHero() {
     const imgs = $$('.hero__bag'), cnt = $('.hero__count b'), bar = $('.hero__progress i'), tgl = $('.hero__toggle'), now = $('.hero__now');
-    const N = HERO.length, STEP = 950;
+    const N = HERO.length, STEP = 1000;
     $('.hero__count span').textContent = String(N).padStart(2, '0');
-    // кадры грузятся по одному, следующий — после предыдущего, чтобы не мешать первому экрану
+    // кадры грузятся очередями: следующий — после предыдущего, чтобы не мешать первому экрану
     const pre = HERO.map((id, k) => ({ src: k === 0 ? $('.hero__bag').currentSrc || $('.hero__bag').src : small() ? `img/m/${id}.webp` : img(id), ok: k === 0 }));
     let fed = 0;
+    const LANES = 3;   // три кадра за раз: лента идёт раз в секунду и с одной очередью не успевает
     const feed = () => {
-      if (++fed >= N) return;
-      const it = pre[fed], im = new Image();
+      if (fed >= N - 1) return;
+      const it = pre[++fed], im = new Image();
       im.decoding = 'async';
       im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { it.ok = true; feed(); }); };
       im.onerror = () => { it.ok = true; feed(); };
@@ -250,7 +251,7 @@
     };
     // очередь стартует, только когда открыта главная: на других страницах эти кадры не нужны
     let fedStarted = false;
-    const startFeed = () => { if (fedStarted || current !== 'home') return; fedStarted = true; feed(); };
+    const startFeed = () => { if (fedStarted || current !== 'home') return; fedStarted = true; for (let k = 0; k < LANES; k++) feed(); };
     window.__heroFeed = startFeed;
     if (document.readyState === 'complete') setTimeout(startFeed); else addEventListener('load', () => startFeed(), { once: true });
     let i = 0, on = 0, playing = !reduce, inView = true, timer = 0;
