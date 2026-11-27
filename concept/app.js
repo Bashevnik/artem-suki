@@ -258,7 +258,8 @@
     function setName(txt) {
       heroLine.innerHTML = [...txt.toUpperCase()].map(c => `<span>${c}</span>`).join('');
       fitHero();
-      if (G && !reduce) G.fromTo(heroLine.children, { yPercent: 108 }, { yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.028 });
+      // имя должно успеть выехать до следующего кадра: 0.4 с + разбег не длиннее 0.12 с на слово
+      if (G && !reduce) G.fromTo(heroLine.children, { yPercent: 108 }, { yPercent: 0, duration: 0.4, ease: 'power3.out', stagger: Math.min(0.016, 0.12 / Math.max(1, txt.length)) });
     }
     function step(k) {
       i = (k + N) % N;
@@ -271,9 +272,11 @@
       prev.setAttribute('aria-hidden', 'true');
       prev.alt = '';
       if (G && !reduce) {
+        // шаг ленты — секунда, поэтому переход укладываем в 0.42 с и гасим прежний кадр
+        // ровно с той же скоростью: иначе один кадр ещё виден, а второй уже всплыл — рябит
         G.killTweensOf([next, prev]);
-        G.fromTo(next, { opacity: 0, scale: 0.92, yPercent: 3 }, { opacity: 1, scale: 1, yPercent: 0, duration: 0.6, ease: 'expo.out' });
-        G.to(prev, { opacity: 0, scale: 1.04, duration: 0.25, ease: 'power2.in' });
+        G.fromTo(next, { opacity: 0, scale: 0.975 }, { opacity: 1, scale: 1, duration: 0.42, ease: 'power2.out' });
+        G.to(prev, { opacity: 0, scale: 1.012, duration: 0.42, ease: 'power2.out' });
       } else { next.style.opacity = 1; prev.style.opacity = 0; }
       on = 1 - on;
       hero.style.setProperty('--stage', b.dark);
@@ -804,6 +807,30 @@
 
   /* ---------- router: pages per the brief ---------- */
   const views = Object.fromEntries($$('.view').map(v => [v.dataset.view, v]));
+
+  // Прогрев картинок открытой страницы. Браузерный loading="lazy" тянет файл, только когда
+  // картинка почти въехала в экран, и при прокрутке видно пустое место. Поэтому через полсекунды
+  // после перехода тихо дотягиваем все отложенные кадры этой страницы в три потока: к моменту
+  // прокрутки они уже в кэше и появляются мгновенно. Первый экран при этом не задерживается.
+  let warmT = 0;
+  function warmView() {
+    clearTimeout(warmT);
+    warmT = setTimeout(() => idle(() => {
+      const v = views[current];
+      if (!v) return;
+      const els = $$('img[loading="lazy"]', v).filter(el => !el.complete && (el.getAttribute('src') || el.srcset));
+      let k = 0;
+      const next = () => {
+        if (k >= els.length || current !== v.dataset.view) return;
+        const el = els[k++], im = new Image();
+        im.decoding = 'async';
+        im.onload = im.onerror = next;
+        if (el.srcset) { im.sizes = el.sizes; im.srcset = el.srcset; }
+        im.src = el.getAttribute('src') || '';
+      };
+      for (let j = 0; j < 3; j++) next();
+    }), 500);
+  }
   const LEGAL = {
     privacy: ['Privacy Policy | A.B. & Sons', 'How A.B. & Sons collects, uses and protects your personal data.'],
     terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
@@ -840,6 +867,7 @@
       $$('.mnav__list > a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
       if (!route.keep) jumpTop();
       if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); if (document.readyState === 'complete' && window.__heroFeed) window.__heroFeed(); }
+      warmView();
       syncHeader();
       if (ST) requestAnimationFrame(() => ST.refresh());
     }
