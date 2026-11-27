@@ -26,7 +26,9 @@ window.SITE = (() => {
     'bison-wine':       { model: 'bison',      main: 'wine',     second: null,        dark: '#381622', tint: '#D8C8CE' },
     'bison-chocolate':  { model: 'bison',      main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'cambridge-black':  { model: 'cambridge',  main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Saffiano' },
+    'cambridge-chocolate': { model: 'cambridge', main: 'chocolate', second: null,     dark: '#2A1C16', tint: '#D5CCC6' },
     'ds-black':         { model: 'ds',         main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Saffiano' },
+    'ds-green':         { model: 'ds',         main: 'green',    second: 'chocolate', dark: '#1C3226', tint: '#C9D3C7', split: true },
     'safari-tobacco':   { model: 'safari',     main: 'tobacco',  second: 'navy',      dark: '#232B3B', tint: '#D5D2CA', split: true },
     'sheffield-navy':   { model: 'sheffield',  main: 'navy',     second: null,        dark: '#182436', tint: '#CAD0DA' },
     'jacob-olive':      { model: 'jacob',      main: 'olive',    second: null,        dark: '#34331E', tint: '#D4D2C1' },
@@ -40,6 +42,7 @@ window.SITE = (() => {
     'salvador-caramel': { model: 'salvador',   main: 'caramel',  second: null,        dark: '#653A17', tint: '#E2D0BB' },
     'salvador-chocolate': { model: 'salvador', main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'buffett-whiskey':  { model: 'buffett',    main: 'whiskey',  second: null,        dark: '#482513', tint: '#DDCBBC' },
+    'buffett-chocolate':{ model: 'buffett',    main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'bronx-green':      { model: 'bronx',      main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'bronx-navy':       { model: 'bronx',      main: 'navy',     second: null,        dark: '#182134', tint: '#CBD0D8' },
     'bronx-caramel':    { model: 'bronx',      main: 'caramel',  second: null,        dark: '#5A3315', tint: '#E0CEBA' },
@@ -47,6 +50,7 @@ window.SITE = (() => {
     'practic-wine':     { model: 'praktik',    main: 'wine',     second: null,        dark: '#361426', tint: '#D8C8D1' },
     'satchel-whiskey':  { model: 'satchel',    main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE', split: true },
     'stylemen-whiskey': { model: 'stylemen',   main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE', split: true },
+    'stylemen-chocolate': { model: 'stylemen', main: 'chocolate', second: null,       dark: '#2A1C16', tint: '#D5CCC6' },
     'everyday-green':   { model: 'everyday',   main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'everyday-tobacco': { model: 'everyday',   main: 'tobacco',  second: null,        dark: '#5A3218', tint: '#DFCDBA' },
   };
@@ -78,11 +82,11 @@ window.SITE = (() => {
     { id: 'cambridge', name: 'Cambridge', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1100, lead: LEAD, w: 48,
       sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Dimensions meet international carry-on standards', 'Vintage leather, 1.5–1.7 mm thick', 'Ergonomic, adjustable handles', 'Adjustable shoulder strap with a double-layer leather overlay', 'Strap for securing the bag to a rolling suitcase', 'External open pocket for quick access', 'Internal leather zippered pocket for documents and valuables', 'Corners reinforced with additional patches', 'Rigid bottom with metal feet'],
-      colors: ['cambridge-black'] },
+      colors: ['cambridge-chocolate', 'cambridge-black'] },
     { id: 'ds', name: 'DS', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: LEAD, w: 48,
       sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Handles sewn around the circumference of the bag', 'Internal pocket for tickets, phone, documents or a gym pass', 'Adjustable shoulder strap made of two layers of leather', 'Metal hardware in matching colours', 'Metal feet protect the bottom from wear', 'Closes along its entire length with a metal zipper'],
-      colors: ['ds-black'] },
+      colors: ['ds-green', 'ds-black'] },
     { id: 'safari', name: 'Safari', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse leather and canvas', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 900, lead: LEAD, w: 50,
       sizes: SZ('50 × 28 × 25 cm · 2.5 kg'),
       features: ['Genuine Crazy Horse leather combined with heavy canvas', 'Full-size travel bag', 'Adjustable double-layer leather strap with a shoulder pad', 'External zippered pocket for quick access', 'Internal zippered pocket', 'Corners reinforced with leather patches', 'Thick, soft-touch lining', 'Solid bottom'],
@@ -111,7 +115,7 @@ window.SITE = (() => {
     { id: 'buffett', name: 'Buffett', cat: 'messenger', type: 'Laptop bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 40,
       sizes: SZ('40 × 27 cm · bottom 18 cm, top 10 cm'),
       features: ['Calfskin with a vintage effect', 'Size meets carry-on standards', 'Main compartment, laptop pocket and two small pockets', 'Two front pockets with mini briefcase locks under the buckles', 'Large zippered section above the pockets and a zippered pocket on the back', 'Strap to fix the bag on a suitcase handle', 'All-leather adjustable shoulder strap', 'Antique bronze hardware, full-length metal zipper'],
-      colors: ['buffett-whiskey'] },
+      colors: ['buffett-chocolate', 'buffett-whiskey'] },
     { id: 'bronx', name: 'Bronx', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 38,
       sizes: MSG_SIZES(33, 11),
       features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Two zippered pockets on the front, a wide zippered pocket on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
@@ -127,7 +131,7 @@ window.SITE = (() => {
     { id: 'stylemen', name: 'StyleMen', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 700, lead: LEAD, w: 38,
       sizes: MSG_SIZES(32, 10),
       features: ['Vintage Crazy Horse leather, 1.5 mm and thicker', 'Large capacity, rigid bottom', 'Adjustable shoulder strap made of two layers of leather', 'Zipper area reinforced with extra strips', 'Inside: double pocket for passport and phone', 'Antique bronze hardware, full-length metal zipper'],
-      colors: ['stylemen-whiskey'] },
+      colors: ['stylemen-chocolate', 'stylemen-whiskey'] },
     { id: 'everyday', name: 'EveryDay', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 38,
       sizes: MSG_SIZES(35, 10, null),
       features: ['Genuine vintage Crazy Horse leather', 'Stitched with an external seam', 'Two front pockets with faux buckles over mini briefcase locks', 'Soft divider splits the inside into two compartments', 'Internal phone pocket, zippered pocket on the back', 'Rigid bottom, antique bronze hardware', 'Lining in calico, a natural cotton fabric'],
@@ -175,7 +179,7 @@ window.SITE = (() => {
   const LEATHERS = [['crazy-horse', 'Crazy Horse'], ['saffiano', 'Saffiano'], ['kentucky', 'Kentucky']];
 
   // Порядок кадров «видео» на первом экране главной
-  const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-black', 'everyday-tobacco', 'rome-wine', 'bronx-caramel', 'stylemen-whiskey', 'safari-tobacco', 'cambridge-black', 'salvador-chocolate', 'sheffield-navy', 'buffett-whiskey', 'satchel-whiskey'];
+  const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-green', 'everyday-tobacco', 'rome-wine', 'bronx-caramel', 'stylemen-chocolate', 'safari-tobacco', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Какая шапка по умолчанию: 'menu' (новая, тестируем первой) или 'classic' (старая)
   const HEADER = 'menu';
