@@ -2,6 +2,10 @@
 const sharp=require('sharp');sharp.cache(false);const fs=require('fs');
 const norm=require('./canvas.js');
 const cfg=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+// точка внутри многоугольника (луч вправо)
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){
+ const xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];
+ if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
 function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),areas=[0];let next=1;
  for(let i=0;i<N;i++){if(lab[i]||!mask[i])continue;let h=0,t=0;q[t++]=i;lab[i]=next;let a=0;
   while(h<t){const p=q[h++];a++;const px=p%W,py=(p/W)|0;
@@ -29,6 +33,7 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
    if(y<c.band[0]||y>c.band[1])kill=true;
    else{const r=data[i],g=data[i+1],b=data[i+2];const Y=0.299*r+0.587*g+0.114*b;if(!(r>b+d||g>b+d))kill=true;if(c.maxY&&Y>c.maxY)kill=true;}
    if(!kill&&c.cut)for(const R of c.cut)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]){kill=true;break;}
+   if(!kill&&c.cutPoly)for(const P of c.cutPoly)if(inPoly(x,y,P)){kill=true;break;}
    if(!kill&&c.warm)for(const R of c.warm)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]&&!(data[i]-data[i+2]>R[4])){kill=true;break;}
    if(!kill&&c.blue)for(const R of c.blue)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]&&(data[i+2]-data[i])>R[4]){kill=true;break;}
    if(!kill&&c.skin)for(const R of c.skin)if(x>=R[0]&&x<R[2]&&y>=R[1]&&y<R[3]&&(data[i]-data[i+2])>R[4]){kill=true;break;}
@@ -44,6 +49,12 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
   const keepMask=new Uint8Array(N);for(let p=0;p<N;p++)keepMask[p]=data[p*4+3]>60?1:0;
   const C=comps(keepMask,W,H);const mx=Math.max(...C.areas);
   for(let p=0;p<N;p++){if(data[p*4+3]<25){data[p*4+3]=0;continue;}if(C.lab[p]&&C.areas[C.lab[p]]<mx*(c.keep||0.05))data[p*4+3]=0;}
+  if(c.erode){ // сжать маску внутрь: убирает смешанную кромку на границе с тёмной одеждой
+   for(const R of c.erode){const n=R[4]||1;
+    for(let k=0;k<n;k++){const snap=new Uint8Array(N);for(let p2=0;p2<N;p2++)snap[p2]=data[p2*4+3]>60?1:0;
+     for(let y=R[1];y<R[3];y++)for(let x=R[0];x<R[2];x++){if(!snap[y*W+x])continue;let edge=false;
+      for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!snap[ny*W+nx]){edge=true;break;}}
+      if(edge)data[(y*W+x)*4+3]=0;}}}}
   if(c.haze){const R=2;const kl=[];
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;const a=data[i+3];if(!a||a>235)continue;let near=false;
     for(let dy=-R;dy<=R&&!near;dy++)for(let dx=-R;dx<=R;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(data[(ny*W+nx)*4+3]>242){near=true;break;}}
