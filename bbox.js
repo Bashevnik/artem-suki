@@ -29,7 +29,7 @@ const BBOX = {
   "salvador-caramel":[0.2612,0.1,0.7392,0.9375],
   "salvador-chocolate":[0.2762,0.1,0.7238,0.9375],
   "satchel-whiskey":[0.1954,0.1,0.805,0.9375],
-  "sheffield-navy":[0.075,0.1837,0.925,0.9375],
+  "sheffield-navy":[0.1483,0.1,0.8521,0.9375],
   "stylemen-chocolate":[0.2308,0.1,0.7696,0.9375],
   "stylemen-whiskey":[0.1737,0.1,0.8263,0.9375]
 };
