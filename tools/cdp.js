@@ -1,0 +1,90 @@
+// Минимальный драйвер браузера по протоколу CDP.
+// Нужен, потому что agent-browser в этой системе виснет на запуске (и даже при --cdp),
+// а расширение Chrome не подключается. Chromium из ms-playwright при этом работает:
+// поднимаем его с --remote-debugging-port и говорим с ним напрямую.
+//
+//   node cdp.js <порт> <скрипт-сценария.js>
+// Сценарий получает объект page с методами: goto, eval, click, screenshot, wait, size.
+const http = require('http');
+const WebSocket = require('ws');
+
+const PORT = +process.argv[2] || 9333;
+const PLAN = process.argv[3];
+
+const get = p => new Promise((res, rej) => {
+  http.get({ host: '127.0.0.1', port: PORT, path: p }, r => {
+    let b = ''; r.on('data', c => b += c); r.on('end', () => res(b));
+  }).on('error', rej);
+});
+
+async function connect() {
+  const targets = JSON.parse(await get('/json/list'));
+  let t = targets.find(x => x.type === 'page');
+  if (!t) t = JSON.parse(await get('/json/new?about:blank'));
+  const ws = new WebSocket(t.webSocketDebuggerUrl, { perMessageDeflate: false, maxPayload: 256 * 1024 * 1024 });
+  await new Promise((res, rej) => { ws.once('open', res); ws.once('error', rej); });
+  let id = 0; const waiting = new Map(); const events = [];
+  ws.on('message', raw => {
+    const m = JSON.parse(raw);
+    if (m.id && waiting.has(m.id)) { const { res, rej } = waiting.get(m.id); waiting.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result); }
+    else if (m.method) events.push(m);
+  });
+  const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; waiting.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Page.enable'); await send('Runtime.enable'); await send('Console.enable');
+  return { send, events, ws };
+}
+
+(async () => {
+  const { send, events, ws } = await connect();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  const page = {
+    async size(w, h) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 }); },
+    // переход только по якорю страницу не перезагружает, поэтому всегда добиваем reload:
+    // иначе приложение остаётся проинициализированным под прежнюю ширину окна
+    async goto(url, waitMs = 1800) {
+      await send('Page.navigate', { url });
+      await sleep(250);
+      await send('Page.reload', { ignoreCache: false });
+      await sleep(waitMs);
+    },
+    async eval(expr) {
+      const r = await send('Runtime.evaluate', { expression: `(() => { ${expr} })()`, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ' ' + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || ''));
+      return r.result.value;
+    },
+    async click(x, y) {
+      for (const type of ['mousePressed', 'mouseReleased'])
+        await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      await sleep(600);
+    },
+    async clickSel(sel) {
+      // сначала доводим элемент до центра и ждём, пока плавная прокрутка встанет,
+      // и только потом снимаем координаты — иначе клик уходит мимо
+      const found = await page.eval(`const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return false; e.scrollIntoView({block:'center'}); return true;`);
+      if (!found) throw new Error('нет элемента ' + sel);
+      await sleep(1200);
+      const box = await page.eval(`const e=document.querySelector(${JSON.stringify(sel)}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};`);
+      await page.click(box.x, box.y);
+      return box;
+    },
+    async shot(file, full = false) {
+      const p = { format: 'jpeg', quality: 80 };
+      if (full) p.captureBeyondViewport = true;
+      const r = await send('Page.captureScreenshot', p);
+      require('fs').writeFileSync(file, Buffer.from(r.data, 'base64'));
+      return file;
+    },
+    async wait(ms) { await sleep(ms); },
+    errors() { return events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails.text + ' ' + (e.params.exceptionDetails.exception?.description || '')); },
+    logs() { return events.filter(e => e.method === 'Console.messageAdded' && e.params.message.level === 'error').map(e => e.params.message.text); },
+  };
+
+  try {
+    await require(PLAN)(page);
+  } catch (e) {
+    console.error('СЦЕНАРИЙ УПАЛ:', e.message);
+    process.exitCode = 1;
+  }
+  ws.close();
+})();

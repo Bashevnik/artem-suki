@@ -59,10 +59,38 @@ curl -sL "https://docs.google.com/document/d/<DOC_ID>/export?format=txt" -o abou
 ```bash
 node tools/build-index.js
 node "<scratchpad>/serve.js"            # сервер на 8765; нужен, т.к. canvas не читает пиксели с file://
-agent-browser open "http://localhost:8765/index.html#about"
 ```
 `serve.js` в скрэтчпаде между сессиями пропадает — пересоздать (статика + Range для видео,
 `root` обязательно через `path.resolve`, иначе на Windows проверка пути даёт 403).
+
+### Браузер: agent-browser и расширение не работают, ходим по CDP
+
+На этой машине **`agent-browser` виснет** на любой команде, которая поднимает браузер,
+даже с `--cdp` к уже запущенному. Расширение Claude in Chrome не подключается.
+Сам Chromium при этом исправен. Поэтому проверка кликами идёт своим драйвером:
+
+```bash
+# 1. поднять Chromium с отладочным портом (путь — из ms-playwright)
+"$LOCALAPPDATA/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64/chrome-headless-shell.exe" \
+  --remote-debugging-address=127.0.0.1 --remote-debugging-port=9333 \
+  --user-data-dir=<scratchpad>/cdp-prof --window-size=1440,900 --disable-gpu about:blank &
+
+# 2. прогнать сценарий
+cd tools && node cdp.js 9333 ./check-site.js
+```
+
+- `tools/cdp.js` — минимальный драйвер по протоколу CDP (нужен пакет `ws`).
+  Даёт `goto`, `eval`, `click`, `clickSel`, `shot`, `size`, чтение ошибок консоли.
+- `tools/check-site.js` — 16 проверок витрины: битые картинки на всех страницах,
+  смена кадров в ленте и совпадение имени с файлом, клик по карточке, смена цвета,
+  переходы по меню, логотип, форма контакта, телефон 390 px.
+
+Грабли драйвера, уже вылеченные:
+- `--remote-debugging-port` при занятом порту молча уходит на `[::1]`, а не на `127.0.0.1`;
+  если подключение отваливается — добить старые `chrome-headless-shell` и задать адрес явно.
+- переход на другой якорь той же страницы **не перезагружает** приложение: `goto` делает
+  `Page.navigate` и следом `Page.reload`, иначе проверка телефона мерит десктопную инициализацию;
+- координаты для клика снимать **после** того, как встанет плавная прокрутка Lenis, иначе мимо.
 
 ## Сделано недавно
 
