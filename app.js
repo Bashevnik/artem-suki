@@ -254,7 +254,7 @@
     const startFeed = () => { if (fedStarted || current !== 'home') return; fedStarted = true; for (let k = 0; k < LANES; k++) feed(); };
     window.__heroFeed = startFeed;
     if (document.readyState === 'complete') setTimeout(startFeed); else addEventListener('load', () => startFeed(), { once: true });
-    let i = 0, on = 0, playing = !reduce, inView = true, timer = 0;
+    let i = 0, on = 0, playing = !reduce, inView = true, timer = 0, nameT = 0;
     function setName(txt) {
       heroLine.innerHTML = [...txt.toUpperCase()].map(c => `<span>${c}</span>`).join('');
       fitHero();
@@ -280,12 +280,18 @@
       } else { next.style.opacity = 1; prev.style.opacity = 0; }
       on = 1 - on;
       hero.style.setProperty('--stage', b.dark);
-      setName(m.name);
-      now.setAttribute('href', `#bag-${m.id}`);
-      $('.hero__now-model', now).textContent = m.name;
-      $('.hero__now-sub', now).textContent = `${colorName(id)} · ${price(m.price)}`;
-      cnt.textContent = String(i + 1).padStart(2, '0');
-      bar.style.transform = `scaleX(${(i + 1) / N})`;
+      // подпись и счётчик — чуть позже начала перехода: иначе на долю секунды имя уже новое,
+      // а в кадре ещё полностью виден прежний кадр
+      clearTimeout(nameT);
+      const label = () => {
+        setName(m.name);
+        now.setAttribute('href', `#bag-${m.id}`);
+        $('.hero__now-model', now).textContent = m.name;
+        $('.hero__now-sub', now).textContent = `${colorName(id)} · ${price(m.price)}`;
+        cnt.textContent = String(i + 1).padStart(2, '0');
+        bar.style.transform = `scaleX(${(i + 1) / N})`;
+      };
+      if (G && !reduce) nameT = setTimeout(label, 170); else label();
     }
     function schedule() {
       clearTimeout(timer);
