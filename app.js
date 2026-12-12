@@ -319,37 +319,48 @@
       // имя должно успеть выехать до следующего кадра: 0.4 с + разбег не длиннее 0.12 с на слово
       if (G && !reduce) G.fromTo(heroLine.children, { yPercent: 108 }, { yPercent: 0, duration: 0.4, ease: 'power3.out', stagger: Math.min(0.016, 0.12 / Math.max(1, txt.length)) });
     }
+    let seq = 0;
     function step(k) {
       i = (k + N) % N;
       const id = HERO[i], b = BAGS[id], m = byId[b.model];
       const next = imgs[1 - on], prev = imgs[on];
+      const my = ++seq;
       next.removeAttribute('srcset');   // иначе srcset первого кадра перебивает src и слайд не меняется
+      // кадр гасим ДО смены src: иначе в этом же <img> на миг виден прежний снимок,
+      // и только потом появляется новый — Артём видел это как «рвёт картинки»
+      if (G && !reduce) G.set(next, { opacity: 0 }); else next.style.opacity = 0;
       next.src = pre[i].src;
       next.alt = altOf(id);
-      next.removeAttribute('aria-hidden');
-      prev.setAttribute('aria-hidden', 'true');
-      prev.alt = '';
-      if (G && !reduce) {
-        // шаг ленты — секунда, поэтому переход укладываем в 0.42 с и гасим прежний кадр
-        // ровно с той же скоростью: иначе один кадр ещё виден, а второй уже всплыл — рябит
-        G.killTweensOf([next, prev]);
-        G.fromTo(next, { opacity: 0, scale: 0.975 }, { opacity: 1, scale: 1, duration: 0.42, ease: 'power2.out' });
-        G.to(prev, { opacity: 0, scale: 1.012, duration: 0.42, ease: 'power2.out' });
-      } else { next.style.opacity = 1; prev.style.opacity = 0; }
-      on = 1 - on;
-      hero.style.setProperty('--stage', b.dark);
-      // подпись и счётчик — чуть позже начала перехода: иначе на долю секунды имя уже новое,
-      // а в кадре ещё полностью виден прежний кадр
-      clearTimeout(nameT);
-      const label = () => {
-        setName(m.name);
-        now.setAttribute('href', `#bag-${m.id}`);
-        $('.hero__now-model', now).textContent = m.name;
-        $('.hero__now-sub', now).textContent = `${colorName(id)} · ${price(m.price)}`;
-        cnt.textContent = String(i + 1).padStart(2, '0');
-        bar.style.transform = `scaleX(${(i + 1) / N})`;
-      };
-      if (G && !reduce) nameT = setTimeout(label, 170); else label();
+      // показываем только раскодированный кадр: пока браузер не разобрал файл,
+      // <img> рисует то, что в нём лежало раньше
+      const ready = next.decode ? next.decode().catch(() => {}) : Promise.resolve();
+      ready.then(() => { if (my === seq) paint(); });
+      function paint() {
+        next.removeAttribute('aria-hidden');
+        prev.setAttribute('aria-hidden', 'true');
+        prev.alt = '';
+        if (G && !reduce) {
+          // шаг ленты — секунда, поэтому переход укладываем в 0.42 с и гасим прежний кадр
+          // ровно с той же скоростью: иначе один кадр ещё виден, а второй уже всплыл — рябит
+          G.killTweensOf([next, prev]);
+          G.fromTo(next, { opacity: 0, scale: 0.975 }, { opacity: 1, scale: 1, duration: 0.42, ease: 'power2.out' });
+          G.to(prev, { opacity: 0, scale: 1.012, duration: 0.42, ease: 'power2.out' });
+        } else { next.style.opacity = 1; prev.style.opacity = 0; }
+        on = 1 - on;
+        hero.style.setProperty('--stage', b.dark);
+        // подпись и счётчик — чуть позже начала перехода: иначе на долю секунды имя уже новое,
+        // а в кадре ещё полностью виден прежний кадр
+        clearTimeout(nameT);
+        const label = () => {
+          setName(m.name);
+          now.setAttribute('href', `#bag-${m.id}`);
+          $('.hero__now-model', now).textContent = m.name;
+          $('.hero__now-sub', now).textContent = `${colorName(id)} · ${price(m.price)}`;
+          cnt.textContent = String(i + 1).padStart(2, '0');
+          bar.style.transform = `scaleX(${(i + 1) / N})`;
+        };
+        if (G && !reduce) nameT = setTimeout(label, 170); else label();
+      }
     }
     function schedule() {
       clearTimeout(timer);

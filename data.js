@@ -44,7 +44,7 @@ window.SITE = (() => {
     'salvador-chocolate': { model: 'salvador', main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'buffett-whiskey':  { model: 'buffett',    main: 'whiskey',  second: null,        dark: '#482513', tint: '#DDCBBC' },
     'buffett-chocolate':{ model: 'buffett',    main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
-    'bronx-green':      { model: 'bronx',      main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
+    'bronx-green':      { model: 'bronx',      main: 'green',    second: 'chocolate', dark: '#1C3226', tint: '#C9D3C7', split: true },
     'bronx-navy':       { model: 'bronx',      main: 'navy',     second: null,        dark: '#182134', tint: '#CBD0D8' },
     'bronx-caramel':    { model: 'bronx',      main: 'caramel',  second: null,        dark: '#5A3315', tint: '#E0CEBA' },
     'bronx-whiskey':    { model: 'bronx',      main: 'whiskey',  second: 'navy',      dark: '#24304A', tint: '#DCCDBC', split: true },
