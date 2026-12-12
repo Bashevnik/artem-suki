@@ -10,3 +10,4 @@ assets/*.png
 # документы ТЗ работодателя (лежат в Google Docs)
 tz/
 tools/_*.js
+tools/_*
