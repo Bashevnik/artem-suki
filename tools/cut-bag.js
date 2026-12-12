@@ -16,6 +16,7 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
  for(const c of cfg){
   const {data,info}=await sharp('../assets/raw-cut/'+c.id+'.png').ensureAlpha().raw().toBuffer({resolveWithObject:true});
   const W=info.width,H=info.height,N=W*H,d=c.d||6;
+  const rawA=new Uint8Array(N);for(let p=0;p<N;p++)rawA[p]=data[p*4+3];
   if(c.fill){ // замкнутые прозрачные дыры внутри силуэта, если их цвет похож на кожу, возвращаем
    const hole=new Uint8Array(N);for(let p2=0;p2<N;p2++)hole[p2]=data[p2*4+3]<=60?1:0;
    const lab=new Int32Array(N),q=new Int32Array(N);let next=1;const info2=[null];
@@ -24,7 +25,10 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
      const i2=pp*4;sy+=0.299*data[i2]+0.587*data[i2+1]+0.114*data[i2+2];
      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=px+dx,ny=py+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const nn=ny*W+nx;if(!lab[nn]&&hole[nn]){lab[nn]=next;q[t++]=nn;}}}
     info2.push({a,my:sy/a,edge});next++;}
-   let f=0;for(let p2=0;p2<N;p2++){const L=lab[p2];if(!L)continue;const o=info2[L];if(o.edge)continue;if(o.my>(c.fillY||190))continue;data[p2*4+3]=255;f++;}
+   const FR=c.fillRect;
+   let f=0;for(let p2=0;p2<N;p2++){const L=lab[p2];if(!L)continue;const o=info2[L];if(o.edge)continue;if(o.my>(c.fillY||190))continue;
+    if(FR){const px=p2%W,py=(p2/W)|0;let ok=false;for(const R of FR)if(px>=R[0]&&px<R[2]&&py>=R[1]&&py<R[3]){ok=true;break;}if(!ok)continue;}
+    data[p2*4+3]=255;f++;}
    console.log("  дыр залито:",f);}
   const was=new Uint8Array(N),killed=new Uint8Array(N);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -73,10 +77,14 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
    for(let y=sy0;y<sy1;y++)for(let x=sx0;x<sx1;x++){let cnt=0;
     for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;cnt+=src[ny*W+nx];}
     data[(y*W+x)*4+3]=cnt>=TH?255:0;}}
+  if(c.srcRGB){ // пиксели, которым вернули плотность, берут цвет из исходного кадра: в raw-cut он смешан с фоном
+   const o=await sharp('../assets/src-png/'+c.id+'.png').ensureAlpha().raw().toBuffer({resolveWithObject:true});
+   let n=0;for(let p=0;p<N;p++){if(data[p*4+3]<250||rawA[p]>=250)continue;const i=p*4;data[i]=o.data[i];data[i+1]=o.data[i+1];data[i+2]=o.data[i+2];n++;}
+   console.log("  цвет из исходника:",n);}
   const cleaned=await sharp(data,{raw:{width:W,height:H,channels:4}}).png().toBuffer();
   const r=await norm(c.id,cleaned);
   console.log(c.id,'возвращено дырок',back,'частей',C.areas.length-1,r.b,r.kb+'KB');
-  const O='C:/Users/ALEXBA~1/AppData/Local/Temp/claude/3cbd6531112fd0df/5f41baa2-5e05-4145-86ba-2ac348c6759d/scratchpad/';
+  const O=(process.env.SP||require('os').tmpdir())+'/';
   await sharp('../assets/cutouts/'+c.id+'.webp').flatten({background:'#f2ece3'}).resize({width:820,fit:'inside'}).jpeg({quality:85}).toFile(O+'bag2-'+c.id+'.jpg');
  }
 })();

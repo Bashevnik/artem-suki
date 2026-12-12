@@ -20,7 +20,7 @@ const C = p => path.join(__dirname, '..', 'concept', p);
 const CFG = path.join(__dirname, 'trim.json');
 const cfg = fs.existsSync(CFG) ? JSON.parse(fs.readFileSync(CFG, 'utf8')) : {};
 const SHEET = process.argv.includes('--sheet');
-const OUT = 'C:/Users/alexbashevnik/AppData/Local/Temp/claude/3cbd6531112fd0df/5f41baa2-5e05-4145-86ba-2ac348c6759d/scratchpad/trim/';
+const OUT = (process.env.SP || require('os').tmpdir()) + '/trim/';
 
 /* ---------- цвет ---------- */
 const LIN = new Float32Array(256);

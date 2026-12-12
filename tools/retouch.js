@@ -59,6 +59,7 @@ async function patch(id, { x, y, w, h, fromX, fromY, feather = 14 }) {
 
 (async () => {
   const job = process.argv[2];
+  if (job === 'patch') { const [,,,id,x,y,w,h,fx,fy,fe] = process.argv; await patch(id,{x:+x,y:+y,w:+w,h:+h,fromX:+fx,fromY:+fy,feather:fe?+fe:14}); return; }
   // ВНИМАНИЕ: cleanAbove режет по абсолютной координате холста. После пересборки сумки
   // (upscale2) она стоит иначе, и прежний рез уничтожал верх сумки. Сейчас не нужен:
   // clean-cut бизона чистый. Запускать только осознанно: node retouch.js bison-above
