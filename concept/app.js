@@ -607,6 +607,7 @@
     const sizeAdd = s => s.add === null ? '<em>Ask us</em>' : s.add ? `<em>+${lei(m.price * s.add)}</em>` : '<em>Included</em>';
     const defSize = Math.max(0, m.sizes.findIndex(x => x.base));
     const vids = VIDEOS[m.id] || [];
+    const catModels = MODELS.filter(x => x.cat === m.cat);
     box.innerHTML = `
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#catalogue">Catalogue</a><span aria-hidden="true">/</span><a href="#${CATS[m.cat].route}">${CATS[m.cat].name}</a><span aria-hidden="true">/</span><span>${m.name}</span></nav>
       <div class="pdp__grid">
@@ -701,7 +702,10 @@
           <details><summary>Which leather and colours can I choose?</summary><p>This model is made in ${m.leather.toLowerCase()}. In the configurator above you pick the leather, the main colour of the body and a secondary colour for the handles, straps and trims, so the bag is assembled exactly as you want it.</p></details>
         </div>
       </section>
-`;
+      <section class="sec sec--line" aria-labelledby="h-more">
+        <div class="listing__head"><h2 id="h-more" class="listing__title">More ${CATS[m.cat].name.toLowerCase()}</h2><a class="btn btn--line" href="#${CATS[m.cat].route}">All ${CATS[m.cat].name.toLowerCase()} <span class="ar" aria-hidden="true"></span></a></div>
+        <div class="grid">${catModels.filter(x => x.id !== m.id).slice(0, 3).map(cardHTML).join('')}</div>
+      </section>`;
 
     // вопросы категории — тот же текст из ТЗ, что и на странице раздела
     const faqBox = $('#pdp-faq'), catFaq = $$('.view[data-view="' + CATS[m.cat].route + '"] .faq details');
