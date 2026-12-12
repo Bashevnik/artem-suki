@@ -98,6 +98,64 @@
     else swap();
   }));
 
+  /* ---------- выпадающая витрина раздела (обычное меню на десктопе) ---------- */
+  const dd = $('#dd'), ddBox = dd && $('.dd__in', dd), ddLinks = $$('.hdr__nav > a[data-dd]');
+  let ddKey = null, ddT = 0;
+  const ddList = key => key === 'catalogue'
+    ? ['bison', 'cambridge', 'jacob', 'california', 'buffett', 'bronx'].map(id => byId[id])
+    : MODELS.filter(m => m.cat === key);
+  const ddFill = key => {
+    const list = ddList(key), cat = CATS[key];
+    const cards = list.map(m => {
+      const id = m.colors[0];
+      return `<a class="dd__card" href="#bag-${m.id}">
+        <span class="dd__pic"><img src="img/m/${id}.webp" alt="${altOf(id)}" loading="lazy" decoding="async"></span>
+        <span class="dd__n"><span>${m.name}</span><span>${price(m.price)}</span></span>
+        <span class="dd__s">${m.type}</span></a>`;
+    }).join('');
+    ddBox.innerHTML = `<div class="dd__row" style="--n:${Math.min(list.length, 6)}">${cards}</div>
+      <div class="dd__side">
+        <p class="dd__lab">Leather</p>
+        <a href="#leather-crazy-horse">Crazy Horse</a>
+        <a href="#leather-saffiano">Saffiano</a>
+        <a href="#leather-kentucky">Kentucky</a>
+        <a class="dd__all" href="#${cat ? cat.route : 'catalogue'}">${cat ? 'All ' + cat.name.toLowerCase() : 'Whole catalogue'} &rarr;</a>
+      </div>`;
+  };
+  const ddShow = key => {
+    if (!dd || ddKey === key) return;
+    ddKey = key;
+    dd._y = scrollY;
+    ddFill(key);
+    dd.hidden = false;
+    hdr.classList.add('is-solid');
+    ddLinks.forEach(a => { const on = a.dataset.dd === key; a.classList.toggle('is-dd', on); a.setAttribute('aria-expanded', String(on)); });
+    if (G && !reduce) G.fromTo($$('.dd__card, .dd__side', dd), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'expo.out', stagger: 0.03 });
+  };
+  const ddHide = () => {
+    if (!dd || ddKey === null) return;
+    ddKey = null;
+    dd.hidden = true;
+    syncHeader();
+    ddLinks.forEach(a => { a.classList.remove('is-dd'); a.setAttribute('aria-expanded', 'false'); });
+  };
+  if (dd) {
+    const later = fn => { clearTimeout(ddT); ddT = setTimeout(fn, 120); };
+    const now = fn => { clearTimeout(ddT); fn(); };
+    ddLinks.forEach(a => {
+      a.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; now(() => ddShow(a.dataset.dd)); });
+      a.addEventListener('focus', () => now(() => ddShow(a.dataset.dd)));
+      a.addEventListener('click', ddHide);
+    });
+    $('.hdr__nav').addEventListener('pointerleave', () => later(ddHide));
+    dd.addEventListener('pointerenter', () => clearTimeout(ddT));
+    dd.addEventListener('pointerleave', () => later(ddHide));
+    dd.addEventListener('click', e => { if (e.target.closest('a')) ddHide(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') ddHide(); });
+    addEventListener('scroll', () => { if (ddKey !== null && Math.abs(scrollY - (dd._y || 0)) > 160) ddHide(); }, { passive: true });
+    addEventListener('hashchange', ddHide);
+  }
+
   /* ---------- cards & grids ---------- */
   // наведение или касание ссылки на сумку — заранее подтягиваем её фото, страница товара открывается сразу
   const warmed = new Set();

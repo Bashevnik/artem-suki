@@ -22,7 +22,9 @@ const level = s => s < 5 ? { sigma: 1.1, m1: 0.35, m2: 1.4 } : s < 9 ? { sigma: 
 
 (async () => {
   let total = 0;
+  const only = process.argv.slice(2); // без аргументов — все сумки
   for (const f of fs.readdirSync(A('cutouts')).sort()) {
+    if (only.length && !only.includes(f.replace(/.webp$/, ''))) continue;
     const id = f.replace(/\.webp$/, ''), src = A('cutouts/' + f);
     const s = await sharpness(src), k = level(s);
     const big = await sharp(src).resize(1600, 1067, { kernel: 'lanczos3' }).sharpen(k).webp({ quality: 88, alphaQuality: 92, effort: 6 }).toBuffer();

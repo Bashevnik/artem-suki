@@ -58,6 +58,7 @@ async function connect() {
         await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
       await sleep(600);
     },
+    async hover(x, y) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' }); await sleep(200); },
     async clickSel(sel) {
       // сначала доводим элемент до центра и ждём, пока плавная прокрутка встанет,
       // и только потом снимаем координаты — иначе клик уходит мимо

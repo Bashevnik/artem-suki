@@ -183,7 +183,7 @@ window.SITE = (() => {
   const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-green', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Какая шапка по умолчанию: 'menu' (новая, тестируем первой) или 'classic' (старая)
-  const HEADER = 'menu';
+  const HEADER = 'classic'; // 12.12: на десктопе обычное меню, бургер остаётся ниже 1180px
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
   const VIDEOS = { jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'] };
