@@ -659,3 +659,18 @@ html.is-locked .fab{display:none}
 
 .about .prose p+p{margin-top:1em}
 .hdr .hdr__logo-sub{font-size:max(9px,.56em)}
+
+/* Правки 11.12 (лист «Таски Саня») */
+
+/* 6. выбор кожи с фотографией: человек видит фактуру, а не только название */
+.lts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lt{display:block;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;transition:border-color .2s}
+.lt img{display:block;width:100%;height:clamp(64px,9vw,96px);object-fit:cover}
+.lt b{display:block;padding:9px 10px;font-size:13px;font-weight:600;text-align:center}
+.choice input:focus-visible+.lt{outline:2px solid var(--ink);outline-offset:2px}
+.choice input:checked+.lt{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (hover:hover){.lt:hover{border-color:var(--ink-soft)}}
+
+/* 4. баннер вместо удалённого списка товаров в каталоге */
+.catban{margin:clamp(40px,6vw,96px) 0}
+.catban .frame{aspect-ratio:auto;height:clamp(320px,56vh,640px)}

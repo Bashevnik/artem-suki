@@ -486,7 +486,7 @@
   function prep(cut) {
     const b = BAGS[cut], src = cutSrc(cut), R = window.Recolor;
     if (!RC.prep.has(src)) {
-      const job = loadPixels(src).then(o => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null)));
+      const job = loadPixels(src).then(o => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null, o.w, o.h)));
       job.catch(() => RC.prep.delete(src));
       RC.prep.set(src, job);
     }
@@ -497,12 +497,16 @@
   function painted(cut, main, second) {
     const b = BAGS[cut], R = window.Recolor;
     const tm = main !== b.main ? PAL[main].lab : null;
-    const want2 = second || main; // «без доп. цвета» = вся сумка в основном цвете
-    const ts = b.split && want2 !== b.second ? PAL[want2].lab : null;
+    // «без доп. цвета» = отделка того же цвета, что и корпус
+    const want2 = second || main;
+    // доп. цвет работает на любой сумке: на двухцветном фото область берётся по цвету,
+    // на однотонном — по геометрии (ручки, ремень, кант)
+    const base2 = b.split ? b.second : b.main;
+    const ts = want2 !== base2 ? PAL[want2].lab : null;
     if (!tm && !ts) return Promise.resolve(null);
     if (!R) return Promise.reject(new Error('no recolor'));
     const src = cutSrc(cut);
-    const key = `${src}|${main}|${b.split ? want2 : '-'}`;
+    const key = `${src}|${main}|${want2}`;
     if (RC.out.has(key)) return RC.out.get(key);
     const job = prep(cut).then(o => {
       const c = document.createElement('canvas');
@@ -553,24 +557,21 @@
             <h1>${m.name}</h1>
             <div class="pdp__price"><p class="price" id="pdp-price">${price(m.price)}</p><p class="pdp__lead">Made to order in ${m.lead} · Free delivery</p></div>
           </div>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>1</i>Bag type</span><span class="opt__val">${m.name}</span></span></legend>
-            <div class="types">${catModels.map(x => `<a class="type" href="#bag-${x.id}"${x.id === m.id ? ' aria-current="page"' : ''}><img src="img/m/${x.colors[0]}.webp" alt="" loading="lazy">${x.name}</a>`).join('')}</div>
-          </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>2</i>Size</span><span class="opt__val" id="v-size">${m.sizes[defSize].label}</span></span></legend>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>1</i>Size</span><span class="opt__val" id="v-size">${m.sizes[defSize].label}</span></span></legend>
             <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === defSize, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}${radio('size', 'custom', false, '<span><b>Custom size</b><small>Tell us the dimensions you need</small></span><em>Ask us</em>')}</div>
             <div class="talk" id="size-custom" hidden><p>Send us the size you need, and we will reply with the price and timing before you order.</p><button class="btn btn--line" type="button" data-contact="size">Discuss a custom size <span class="ar" aria-hidden="true"></span></button></div>
             ${m.extra ? `<label class="choice"><input type="checkbox" name="extra" value="1"><span class="row"><span><b>${m.extra.label}</b><small>Optional</small></span><em>+${eur(m.extra.eur)}</em></span></label>` : ''}
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>3</i>Leather</span><span class="opt__val" id="v-leather"></span></span></legend>
-            <div class="minirows">${LEATHERS.map(([v, l]) => radio('leather', v, v === leatherDefault, `<b>${l}</b>`)).join('')}</div>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>2</i>Leather</span><span class="opt__val" id="v-leather"></span></span></legend>
+            <div class="lts">${LEATHERS.map(([v, l]) => radio('leather', v, v === leatherDefault, `<img src="img/lt/${v}.webp" alt="" width="360" height="240" loading="lazy" decoding="async"><b>${l}</b>`, 'lt')).join('')}</div>
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>4</i>Main colour</span><span class="opt__val" id="v-main">${PAL[first.main].n}</span></span></legend>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>3</i>Main colour</span><span class="opt__val" id="v-main">${PAL[first.main].n}</span></span></legend>
             <div class="sws">${PALETTE.map(p => swatch('main', p, first.main, 'Main colour')).join('')}</div>
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>5</i>Secondary colour</span><span class="opt__val" id="v-second">${first.second ? PAL[first.second].n : 'None'}</span></span></legend>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>4</i>Secondary colour</span><span class="opt__val" id="v-second">${first.second ? PAL[first.second].n : 'None'}</span></span></legend>
             <div class="sws">${radio('second', '', !first.second, '', 'sw sw--none', 'Secondary colour: none').replace('class="sw sw--none"', 'class="sw sw--none" title="None"')}${PALETTE.map(p => swatch('second', p, first.second, 'Secondary colour')).join('')}</div>
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>6</i>Laser engraving</span><span class="opt__val">from ${eur(ENGRAVE.s)}</span></span></legend>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>5</i>Laser engraving</span><span class="opt__val">from ${eur(ENGRAVE.s)}</span></span></legend>
             <div class="seg seg--3">${radio('engr', 'no', true, '<b>None</b>')}${radio('engr', 'text', false, '<b>Text</b>')}${radio('engr', 'logo', false, '<b>Logo or drawing</b>')}</div>
             <div class="talk talk--engr"><p>Any spot, any size, your own drawing: we agree every engraving with you before the laser starts.</p><button class="btn" type="button" data-contact="engraving">Talk to us about engraving <span class="ar" aria-hidden="true"></span></button></div>
             <div class="sub" id="engr-sub" hidden>
@@ -587,7 +588,7 @@
               </div>
             </div>
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>7</i>Delivery address</span></span></legend>
+          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>6</i>Delivery address</span></span></legend>
             <div class="addr">
               <div class="field full"><label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" required></div>
               <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required></div>
@@ -616,11 +617,22 @@
         <h2 id="h-eg">Engravings we have made</h2>
         <div class="eg">${EXAMPLES.map(x => `<figure class="frame"><img src="img/eg/${x.f}.webp" alt="${esc(x.alt)}" loading="lazy"></figure>`).join('')}</div>
       </section>
+      <section class="sec tb" aria-labelledby="h-faq-pdp">
+        <h2 id="h-faq-pdp">Frequently Asked Questions</h2>
+        <div class="faq" id="pdp-faq">
+          <details open><summary>How long does it take to make this ${m.name}?</summary><p>Every bag is made to order in ${m.lead}. Delivery across the EU is free and included in the price.</p></details>
+          <details><summary>Can I order it in a different size?</summary><p>Yes. Besides ${m.sizes.map(x => x.label).join(", ")} we make custom sizes: tell us the dimensions you need and we will reply with the price and timing before you order.</p></details>
+          <details><summary>Which leather and colours can I choose?</summary><p>This model is made in ${m.leather.toLowerCase()}. In the configurator above you pick the leather, the main colour of the body and a secondary colour for the handles, straps and trims, so the bag is assembled exactly as you want it.</p></details>
+        </div>
+      </section>
       <section class="sec sec--line" aria-labelledby="h-more">
         <div class="listing__head"><h2 id="h-more" class="listing__title">More ${CATS[m.cat].name.toLowerCase()}</h2><a class="btn btn--line" href="#${CATS[m.cat].route}">All ${CATS[m.cat].name.toLowerCase()} <span class="ar" aria-hidden="true"></span></a></div>
         <div class="grid">${catModels.filter(x => x.id !== m.id).slice(0, 3).map(cardHTML).join('')}</div>
       </section>`;
 
+    // вопросы категории — тот же текст из ТЗ, что и на странице раздела
+    const faqBox = $('#pdp-faq'), catFaq = $$('.view[data-view="' + CATS[m.cat].route + '"] .faq details');
+    if (faqBox) catFaq.slice(0, 3).forEach(d => { const c = d.cloneNode(true); c.removeAttribute('open'); faqBox.appendChild(c); });
     const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note');
     let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, paintSeq = 0, lastLook = '';
     const read = () => {
@@ -637,7 +649,6 @@
       const L = PAL[s.main].lab[0];
       return [...m.colors].sort((a, b) => Math.abs(PAL[BAGS[a].main].lab[0] - L) - Math.abs(PAL[BAGS[b].main].lab[0] - L))[0];
     };
-    const hasSplit = m.colors.some(id => BAGS[id].split);
     // пока покупатель смотрит страницу, заранее готовим перекраску — первый клик по цвету без ожидания
     if (window.Recolor) idle(() => { if (current !== 'product') return; const sp = m.colors.find(id => BAGS[id].split); prep(m.colors[0]).then(() => sp && sp !== m.colors[0] && idle(() => prep(sp))).catch(() => {}); });
     function showLook(s) {
@@ -646,7 +657,6 @@
       lastLook = look;
       const token = ++paintSeq;
       const exact = BAGS[src].main === s.main && BAGS[src].second === s.second;
-      const secondHidden = s.second && !BAGS[src].split && BAGS[src].second !== s.second;
       painted(src, s.main, s.second).then(url => {
         if (token !== paintSeq || view !== 'cut') return;
         shownCut = src;
@@ -667,8 +677,7 @@
           timg.src = `img/m/${src}.webp`;
         }
         pimg.alt = label;
-        note.textContent = (exact && !url ? '' : 'Colour preview. The finished bag may look slightly different: every hide is unique.')
-          + (secondHidden ? ` The secondary colour (handles, straps, trims) is not shown on this photo${hasSplit ? '' : ' yet'}.` : '');
+        note.textContent = exact && !url ? '' : 'Colour preview. The secondary colour is applied to the handles, straps and trims. The finished bag may look slightly different: every hide is unique.';
         placeEngraving(read());
       }, () => {
         if (token !== paintSeq) return;
@@ -851,7 +860,7 @@
     if (!h || h === 'home' || h === 'top') return { view: 'home' };
     if (views[h] && h !== 'product') return { view: h };
     if (h.startsWith('bag-') && byId[h.slice(4)]) return { view: 'product', id: h.slice(4) };
-    if (h.startsWith('leather-')) return { view: 'catalogue', leather: h.slice(8), scroll: '#cat-listing' };
+    if (h.startsWith('leather-')) return { view: 'catalogue', leather: h.slice(8), scroll: '#cat-cats' };
     const el = document.getElementById(h);
     if (el) { const v = el.closest('.view'); return { view: v ? v.dataset.view : (current || 'home'), scroll: '#' + h, keep: !v }; }
     return { view: 'home' };
@@ -883,8 +892,8 @@
     if (route.view === 'catalogue') {
       preLeather = route.leather || null;
       const ln = $('#leather-note');
-      ln.hidden = !route.leather;
-      if (route.leather) ln.textContent = `Every bag below can be made in ${LEATHERS.find(l => l[0] === route.leather)[1]} leather: it is preselected on each bag's page.`;
+      if (ln) ln.hidden = !route.leather;
+      if (ln && route.leather) ln.textContent = `Every bag below can be made in ${LEATHERS.find(l => l[0] === route.leather)[1]} leather: it is preselected on each bag's page.`;
     }
     if (route.scroll) {
       const t = document.querySelector(route.scroll);

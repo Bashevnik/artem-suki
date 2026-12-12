@@ -84,23 +84,6 @@
     </div>
   </section>
 
-  <section class="cats wrap" aria-label="Shop by category">
-    <a class="tile" href="#travel-bags" style="--tint:#DFCDBA;--deep:#5A3218">
-      <span class="tile__name">Travel bags</span>
-      <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="travel" aria-hidden="true"></span>
-      <span class="tile__meta"><span data-from="900" data-n="5">5 models · from 900 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
-    </a>
-    <a class="tile" href="#backpacks" style="--tint:#D4D2C1;--deep:#34331E">
-      <span class="tile__name">Backpacks</span>
-      <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="backpack" aria-hidden="true"></span>
-      <span class="tile__meta"><span data-from="750" data-n="4">4 models · from 750 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
-    </a>
-    <a class="tile" href="#messenger-bags" style="--tint:#DECCBE;--deep:#4C2616">
-      <span class="tile__name">Messenger bags</span>
-      <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="messenger" aria-hidden="true"></span>
-      <span class="tile__meta"><span data-from="500" data-n="6">6 models · from 500 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
-    </a>
-  </section>
 
   <section class="show" id="collection" aria-labelledby="h-discover">
     <div class="wrap tb">
@@ -269,25 +252,31 @@
         <p>We believe that a well-crafted bag should seamlessly integrate into your lifestyle, offering both practical utility and timeless style. Below, you will find our collections organized by function and design, making it easy to discover the perfect piece for your needs.</p>
       </div>
     </div>
-    <div class="lineup wrap" data-lineup="catalogue"></div>
     <div class="floor"></div>
   </section>
 
-  <section class="sec wrap" id="cat-listing" aria-label="All bags">
-    <div class="listing__head">
-      <p class="listing__title">All bags<sup class="listing__count">15</sup></p>
-      <div class="chips">
-        <div class="chips__group" role="group" aria-label="Category">
-          <button class="chip" type="button" data-cat="all" aria-pressed="true">All</button>
-          <button class="chip" type="button" data-cat="travel" aria-pressed="false">Travel bags</button>
-          <button class="chip" type="button" data-cat="backpack" aria-pressed="false">Backpacks</button>
-          <button class="chip" type="button" data-cat="messenger" aria-pressed="false">Messenger bags</button>
-        </div>
-        
-      </div>
-    </div>
-    <p class="note" id="leather-note" hidden></p>
-    <div class="grid" data-grid="catalogue"></div>
+  <p class="note wrap" id="leather-note" hidden></p>
+
+  <section class="cats wrap" id="cat-cats" aria-label="Shop by category">
+    <a class="tile" href="#travel-bags" style="--tint:#DFCDBA;--deep:#5A3218">
+      <span class="tile__name">Travel bags</span>
+      <span class="tile__img"><img src="img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="travel" aria-hidden="true"></span>
+      <span class="tile__meta"><span data-from="900" data-n="5">5 models · from 900 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+    <a class="tile" href="#backpacks" style="--tint:#D4D2C1;--deep:#34331E">
+      <span class="tile__name">Backpacks</span>
+      <span class="tile__img"><img src="img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="backpack" aria-hidden="true"></span>
+      <span class="tile__meta"><span data-from="750" data-n="4">4 models · from 750 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+    <a class="tile" href="#messenger-bags" style="--tint:#DECCBE;--deep:#4C2616">
+      <span class="tile__name">Messenger bags</span>
+      <span class="tile__img"><img src="img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" data-all="messenger" aria-hidden="true"></span>
+      <span class="tile__meta"><span data-from="500" data-n="6">6 models · from 500 lei</span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+  </section>
+
+  <section class="catban" aria-label="Handmade leather bags in use">
+    <figure class="frame"><img class="par" src="img/life-everyday.webp" alt="Whiskey EveryDay leather briefcase carried through the city" loading="lazy"></figure>
   </section>
 
   <section class="sec sec--line wrap tb">
@@ -346,7 +335,7 @@
       <p>Navigating a large catalogue can be overwhelming, but our commitment to handmade craftsmanship ensures that every item you find here meets a high standard of quality.</p>
       <p>Our artisans focus on precise stitching, reinforced stress points, and careful edge finishing. This meticulous construction enhances both the visual appeal and the structural integrity of every bag. Furthermore, by understanding the distinct characteristics of our leather types, you can make an informed decision. Choose Crazy Horse for a rugged, evolving vintage look; Saffiano for a polished, structured, and refined appearance; or Kentucky leather for a unique, premium texture that stands apart.</p>
     </div>
-    <a class="btn" href="#catalogue" data-scroll="#cat-listing">Browse the Full Catalogue &amp; Find Your Match <span class="ar" aria-hidden="true"></span></a>
+    <a class="btn" href="#catalogue" data-scroll="#cat-cats">Browse the Full Catalogue &amp; Find Your Match <span class="ar" aria-hidden="true"></span></a>
   </section>
 
   <section class="sec sec--line wrap tb">
@@ -371,7 +360,6 @@
         <p>We offer a diverse range of variations to suit your specific needs, from sleek weekender bags to robust gym carriers. Each piece is constructed from carefully selected materials, ensuring that your bag not only looks exceptional on day one but continues to develop character and beauty over years of use.</p>
       </div>
     </div>
-    <div class="lineup wrap" data-lineup="travel"></div>
     <div class="floor"></div>
   </section>
 
@@ -472,7 +460,6 @@
         <p>We offer a diverse range of urban and laptop-focused designs to suit your specific needs. Each piece is constructed from carefully selected materials, ensuring that your bag not only looks exceptional on day one but continues to develop character and beauty over years of use.</p>
       </div>
     </div>
-    <div class="lineup wrap" data-lineup="backpack"></div>
     <div class="floor"></div>
   </section>
 
@@ -581,7 +568,6 @@
         <p>We offer a diverse range of designs to suit your specific needs, from classic flap-over messengers to structured briefcases and agile crossbody styles. Each piece is constructed from carefully selected materials, ensuring that your bag not only looks exceptional on day one but continues to develop character and beauty over years of use.</p>
       </div>
     </div>
-    <div class="lineup wrap" data-lineup="messenger"></div>
     <div class="floor"></div>
   </section>
 
