@@ -59,7 +59,10 @@ async function patch(id, { x, y, w, h, fromX, fromY, feather = 14 }) {
 
 (async () => {
   const job = process.argv[2];
-  if (!job || job === 'bison') await cleanAbove('bison-chocolate', { below: 760, maxL: 120 });
+  // ВНИМАНИЕ: cleanAbove режет по абсолютной координате холста. После пересборки сумки
+  // (upscale2) она стоит иначе, и прежний рез уничтожал верх сумки. Сейчас не нужен:
+  // clean-cut бизона чистый. Запускать только осознанно: node retouch.js bison-above
+  if (job === 'bison-above') await cleanAbove('bison-chocolate', { below: 760, maxL: 120 });
   if (job === 'bison-tobacco') await patch('bison-tobacco', { x: 1050, y: 1105, w: 165, h: 150, fromX: 1050, fromY: 1020 });
   if (!job || job === 'practic') await patch('practic-wine', { x: 795, y: 850, w: 150, h: 150, fromX: 795, fromY: 660 });
 })().catch(e => { console.error(e); process.exit(1); });
