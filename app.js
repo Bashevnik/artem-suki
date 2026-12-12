@@ -538,13 +538,32 @@
     im.onerror = rej;
     im.src = src;
   });
+  // заранее посчитанная маска отделки: какие части красятся дополнительным цветом
+  const loadMask = (cut, w, h) => new Promise((res, rej) => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(im, 0, 0, w, h);
+        const d = x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) m[i] = d[i * 4] > 127 ? 1 : 0;
+        res(m);
+      } catch (e) { rej(e); }
+    };
+    im.onerror = rej;
+    im.src = `img/k/${cut}.webp`;
+  });
   // кадр-обложка видео (сохранён заранее): превью не качает сам ролик
   const poster = (v, thumb) => v.replace(/^video\//, 'img/v/').replace(/\.mp4$/, thumb ? '-t.webp' : '.webp');
   const cutSrc = cut => small() ? `img/m/${cut}.webp` : img(cut);
   function prep(cut) {
     const b = BAGS[cut], src = cutSrc(cut), R = window.Recolor;
     if (!RC.prep.has(src)) {
-      const job = loadPixels(src).then(o => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null, o.w, o.h)));
+      const job = loadPixels(src).then(o => loadMask(cut, o.w, o.h).catch(() => null)
+        .then(mk => Object.assign(o, R.prepare(o.data, b.split ? [PAL[b.main].lab, PAL[b.second].lab] : null, o.w, o.h, mk))));
       job.catch(() => RC.prep.delete(src));
       RC.prep.set(src, job);
     }

@@ -141,10 +141,11 @@
     return out;
   }
 
-  // seeds заданы — делим по цвету (двухцветное фото); нет — по геометрии отделки
-  function prepare(data, seeds, W, H) {
+  // Маска отделки посчитана заранее (tools/trim-mask2.js) и лежит в img/k/<id>.webp:
+  // край там ровный, по шву. Старые segment/trim остаются запасным путём, если маска не загрузилась.
+  function prepare(data, seeds, W, H, ready) {
     const lab = toLab(data);
-    const mask = seeds && seeds.length > 1 ? segment(lab, seeds) : trim(data, W, H);
+    const mask = ready || (seeds && seeds.length > 1 ? segment(lab, seeds) : trim(data, W, H));
     return { lab, mask, src: [stats(lab, mask, 0), stats(lab, mask, 1)] };
   }
 
