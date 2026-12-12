@@ -55,6 +55,14 @@ function comps(mask,W,H){const N=W*H,lab=new Int32Array(N),q=new Int32Array(N),a
      for(let y=R[1];y<R[3];y++)for(let x=R[0];x<R[2];x++){if(!snap[y*W+x])continue;let edge=false;
       for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(!snap[ny*W+nx]){edge=true;break;}}
       if(edge)data[(y*W+x)*4+3]=0;}}}}
+  if(c.solid){ // полупрозрачные места внутри силуэта делаем плотными: иначе сквозь сумку просвечивает подложка
+   const R=3,op=new Uint8Array(N);for(let p2=0;p2<N;p2++)op[p2]=data[p2*4+3]>40?1:0;
+   let n=0;
+   for(let y=R;y<H-R;y++)for(let x=R;x<W-R;x++){const i=(y*W+x)*4;const a=data[i+3];if(a<=40||a>=250)continue;
+    let inner=true;
+    for(let dy=-R;dy<=R&&inner;dy++)for(let dx=-R;dx<=R;dx++){if(!op[(y+dy)*W+(x+dx)]){inner=false;break;}}
+    if(inner){data[i+3]=255;n++;}}
+   console.log("  уплотнено:",n);}
   if(c.haze){const R=2;const kl=[];
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;const a=data[i+3];if(!a||a>235)continue;let near=false;
     for(let dy=-R;dy<=R&&!near;dy++)for(let dx=-R;dx<=R;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;if(data[(ny*W+nx)*4+3]>242){near=true;break;}}

@@ -88,11 +88,66 @@
     return out;
   }
 
-  function prepare(data, seeds) {
-    const lab = toLab(data), mask = segment(lab, seeds);
+  // Чамферное расстояние до ближайшего нуля маски (приближение евклидова, ошибка ~2%).
+  function distance(m, W, H) {
+    const BIG = 1e9, D = new Float32Array(W * H), a = 0.95509, b = 1.36930;
+    for (let i = 0; i < W * H; i++) D[i] = m[i] ? BIG : 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (!D[i]) continue;
+      let v = D[i];
+      if (x > 0) v = Math.min(v, D[i - 1] + a);
+      if (y > 0) v = Math.min(v, D[i - W] + a);
+      if (x > 0 && y > 0) v = Math.min(v, D[i - W - 1] + b);
+      if (x < W - 1 && y > 0) v = Math.min(v, D[i - W + 1] + b);
+      D[i] = v;
+    }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+      const i = y * W + x; if (!D[i]) continue;
+      let v = D[i];
+      if (x < W - 1) v = Math.min(v, D[i + 1] + a);
+      if (y < H - 1) v = Math.min(v, D[i + W] + a);
+      if (x < W - 1 && y < H - 1) v = Math.min(v, D[i + W + 1] + b);
+      if (x > 0 && y < H - 1) v = Math.min(v, D[i + W - 1] + b);
+      D[i] = v;
+    }
+    return D;
+  }
+
+  // Отделка на однотонном фото: по цвету её не отделить, поэтому берём геометрию силуэта.
+  // Размыкание диском радиуса r убирает всё тонкое — ручки, плечевой ремень, стяжки;
+  // корпус толстый и остаётся. Если ремень лежит на корпусе и силуэт его не выдаёт,
+  // тонких частей почти нет — тогда вторым цветом идёт кант по краю, это тоже отделка.
+  function trim(data, W, H) {
+    const N = W * H, m = new Uint8Array(N);
+    let y0 = H, y1 = 0, area = 0;
+    for (let i = 0; i < N; i++) {
+      if (data[i * 4 + 3] <= 60) continue;
+      m[i] = 1; area++;
+      const y = (i / W) | 0;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const out = new Uint8Array(N);
+    if (!area) return out;
+    const r = Math.max(4, Math.round((y1 - y0 + 1) * 0.045));
+    const D = distance(m, W, H), core = new Uint8Array(N);
+    for (let i = 0; i < N; i++) core[i] = D[i] >= r ? 0 : 1;
+    const D2 = distance(core, W, H);
+    let n = 0;
+    for (let i = 0; i < N; i++) { out[i] = m[i] && D2[i] > r ? 1 : 0; n += out[i]; }
+    if (n / area < 0.05) {
+      const e = Math.max(2, r * 0.22);
+      for (let i = 0; i < N; i++) if (m[i] && D[i] <= e) out[i] = 1;
+    }
+    return out;
+  }
+
+  // seeds заданы — делим по цвету (двухцветное фото); нет — по геометрии отделки
+  function prepare(data, seeds, W, H) {
+    const lab = toLab(data);
+    const mask = seeds && seeds.length > 1 ? segment(lab, seeds) : trim(data, W, H);
     return { lab, mask, src: [stats(lab, mask, 0), stats(lab, mask, 1)] };
   }
 
-  root.Recolor = { toLab, segment, stats, paint, prepare };
+  root.Recolor = { toLab, segment, stats, paint, prepare, trim };
   if (typeof module !== 'undefined') module.exports = root.Recolor;
 })(typeof window !== 'undefined' ? window : globalThis);
