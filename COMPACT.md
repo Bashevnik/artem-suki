@@ -37,7 +37,7 @@
 | Исходные фото от производителя | `C:\Users\alexbashevnik\OneDrive\Desktop\artem_suki\Кож изделия\` |
 | Материалы из переписки | `...\artem_suki\new-materials\` |
 | Отчёты Артёму | `...\artem_suki\otchet-artemu\` |
-| Превью (артефакт) | https://claude.ai/artifact/7YWHG1ocQxCWLsWdvfnfDa — версия 18, **обновляется только из аккаунта prrincced@gmail.com** |
+| Превью (артефакт) | **https://claude.ai/artifact/7ucpNiwq5B9rkA2Ws8Ht5g** — аккаунт pusatuydama@gmail.com, slug 37ef94b5-1e6e-410f-a56d-05ad9359612b, сайт целиком (217 файлов) |
 
 ### Таблица ТЗ
 https://docs.google.com/spreadsheets/d/1wmRs64fmKXYSVMcGVYvGykVDRvl2t1SwP8ZossL6KX0
@@ -236,9 +236,10 @@ cd tools && node cdp.js 9333 ./check-site.js
 - Тернарник без скобок съедает сравнение: `mx ? (mx-mn)/mx : 0 >= 0.2` — не то, что кажется.
 - Скрипты с `require('sharp')` запускать **из папки `tools`** — модуль стоит там.
 - Push на GitHub отдаёт 403 (нужен `bashevnikwork-jpg` в Collaborators). Пользователь сказал забить.
-- **Превью-артефакт принадлежит аккаунту `prrincced@gmail.com`.** Если в сессии активен другой
-  аккаунт Claude, `get_artifact` отвечает «not found» и обновить ту же ссылку нельзя —
-  надо переключить аккаунт либо публиковать новый артефакт (новая ссылка для Артёма).
+- Старое превью https://claude.ai/artifact/7YWHG1ocQxCWLsWdvfnfDa (версия 18) осталось на аккаунте
+  prrincced@gmail.com и оттуда не обновляется. 12.12 сайт перезалит целиком новым артефактом
+  с аккаунта pusatuydama@gmail.com — ссылка в таблице выше. Артёму нужно дать новую ссылку,
+  и владелец должен открыть к ней доступ через Share на странице артефакта.
 
 ## Последние коммиты
 
