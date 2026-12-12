@@ -1007,7 +1007,11 @@
   if (G && ST && !reduce) {
     $$('main .par').forEach(el => { if (!el.closest('#pdp')) G.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }); });
     $$('.rise').forEach(el => G.from(el, { y: 44, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
-    $$('.tile__img').forEach((el, k) => G.fromTo(el, { yPercent: -44 + k * 3 }, { yPercent: -56 - k * 3, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    // параллакс плиток каталога: двигаем саму картинку в пикселях, а не обёртку в процентах.
+    // yPercent на обёртке GSAP пересчитывал по её высоте в момент создания твина — каталог тогда
+    // ещё скрыт, высота другая, и центрирующий translateY(-50%) улетал на сотни пикселей:
+    // фото уезжало за верх плитки («слетели фото»).
+    $$('.tile__img img').forEach((el, k) => G.fromTo(el, { y: -16 - k * 2 }, { y: 16 + k * 2, ease: 'none', scrollTrigger: { trigger: el.closest('.tile'), start: 'top bottom', end: 'bottom top', scrub: true } }));
   }
   $$('.lp').forEach(p => p.addEventListener('pointermove', e => {
     const r = p.getBoundingClientRect();
