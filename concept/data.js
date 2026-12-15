@@ -13,12 +13,12 @@ window.SITE = (() => {
     { k: 'tobacco', n: 'Tobacco', c: '#8A4E2E', img: 'img/sw/tobacco.webp', lab: [36, 20, 26, 13] },
     { k: 'whiskey', n: 'Whiskey', c: '#9A4430', img: 'img/sw/whiskey.webp', lab: [32, 24, 20, 13] },
     { k: 'caramel', n: 'Caramel', c: '#C8743E', img: 'img/sw/caramel.webp', lab: [46, 25, 34, 13] },
-    { k: 'lightcaramel', n: 'Light caramel', c: '#D39A3E', img: 'img/sw/lightcaramel.webp', lab: [56, 18, 42, 12] },
+    { k: 'lightcaramel', n: 'Light caramel', c: '#C09866', img: 'img/sw/lightcaramel.webp', lab: [60, 11, 30, 12] },
     { k: 'wine', n: 'Wine', c: '#4A2340', img: 'img/sw/wine.webp', lab: [22, 20, -3, 11] },
     { k: 'green', n: 'Dark green', c: '#22423A', img: 'img/sw/green.webp', lab: [27, -14, 3, 11] },
     { k: 'denim', n: 'Denim', c: '#1F3F42', img: 'img/sw/denim.webp', lab: [25, -8, -6, 10] },
     { k: 'navy', n: 'Navy blue', c: '#23283A', img: 'img/sw/navy.webp', lab: [19, 1, -10, 11] },
-    { k: 'red', n: 'Red', c: '#C8241E', img: 'img/sw/red.webp', lab: [38, 52, 36, 10] },
+    { k: 'red', n: 'Red', c: '#8E2F27', img: 'img/sw/red.webp', lab: [30, 36, 24, 10] },
   ];
 
   // Вырезанные кадры: модель, основной/доп. цвет из палитры, тон сцены и светлый тон карточки
