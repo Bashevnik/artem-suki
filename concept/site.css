@@ -703,3 +703,93 @@ html[data-hdr="classic"] .hdr__menu{display:none!important}
 .dd__lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .hdr .dd__side a{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;padding:0}
 .dd__all{margin-top:auto;font-weight:700!important}
+
+/* ===== 15.12.2026 — страница товара: листание фото, место гравировки, кожаные образцы цвета ===== */
+.opt__hint{font-size:14px;color:var(--ink-soft);margin:-2px 0 14px}
+/* образцы кожи: настоящий снимок выделки, зерно, строчка по краю и блик — читаются как кусочки кожи, а не как кружки краски */
+.sws{gap:14px}
+.sw{position:relative;width:54px;height:54px;border-radius:12px;overflow:hidden;background:var(--c);background-image:var(--img);background-size:230%;background-position:88% 30%;
+  box-shadow:0 0 0 1px rgba(22,20,15,.28),0 3px 8px rgba(22,20,15,.22),inset 0 1px 0 rgba(255,255,255,.22);transition:box-shadow .3s,transform .4s var(--ease)}
+.sw::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.55;mix-blend-mode:overlay;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sw::after{content:"";position:absolute;inset:4px;border-radius:8px;border:1px dashed rgba(255,255,255,.4);pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.26) 0,rgba(255,255,255,0) 42%,rgba(0,0,0,.2) 100%)}
+.choice:hover .sw{transform:translateY(-2px)}
+.sw--none{background:linear-gradient(135deg,transparent 46%,rgba(22,20,15,.5) 47%,rgba(22,20,15,.5) 53%,transparent 54%),color-mix(in oklab,var(--paper) 60%,#fff)}
+.sw--none::before,.sw--none::after{display:none}
+.choice input:checked+.sw{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink),0 5px 12px rgba(22,20,15,.3)}
+@media (max-width:760px){.sws{gap:12px}.sw{width:50px;height:50px}}
+
+/* стрелки, счётчик и кнопка «на весь экран» на сцене */
+.pdp__stage{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-3px}
+.pdp__stage.is-drag{cursor:grabbing}
+.pdp__stage img{-webkit-user-drag:none}
+.pdp__arrow{position:absolute;top:50%;z-index:4;display:grid;place-items:center;width:48px;height:48px;margin-top:-24px;padding:0;border:1px solid rgba(22,20,15,.5);background:rgba(236,234,228,.84);color:var(--ink);cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background-color .3s,color .3s,opacity .3s}
+.pdp__arrow--prev{left:14px}.pdp__arrow--next{right:14px}
+.pdp__arrow--prev .ar{transform:scaleX(-1)}
+.pdp__arrow:hover{background:var(--ink);color:var(--paper)}
+.pdp__arrow:focus-visible,.pdp__zoom:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.pdp__zoom{position:absolute;top:14px;right:14px;z-index:4;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(22,20,15,.5);background:rgba(236,234,228,.84);color:var(--ink);cursor:zoom-in;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background-color .3s,color .3s}
+.pdp__zoom svg{width:18px;height:18px}
+.pdp__zoom:hover{background:var(--ink);color:var(--paper)}
+.pdp__count{position:absolute;top:14px;left:16px;z-index:4;font-size:12px;letter-spacing:.14em;color:var(--ink-2);pointer-events:none}
+.thumbs{position:relative}
+#pdp-img,#pdp-cv,#pdp-vid{will-change:transform}
+.pdp__stage.is-slide[data-dir="l"] :is(#pdp-img,#pdp-cv,#pdp-vid){animation:pdpL .5s var(--ease)}
+.pdp__stage.is-slide[data-dir="r"] :is(#pdp-img,#pdp-cv,#pdp-vid){animation:pdpR .5s var(--ease)}
+@keyframes pdpL{from{opacity:.25;translate:46px 0}}
+@keyframes pdpR{from{opacity:.25;translate:-46px 0}}
+.pgal img{cursor:zoom-in}
+@media (max-width:760px){
+  .pdp__arrow{width:40px;height:40px;margin-top:-20px}.pdp__arrow--prev{left:8px}.pdp__arrow--next{right:8px}
+  .pdp__zoom{top:8px;right:8px;width:40px;height:40px}.pdp__count{top:12px;left:12px}
+}
+
+/* выбор своего места гравировки: мишка с шариком */
+.is-picking{cursor:crosshair}
+.pick{position:absolute;left:50%;top:14px;z-index:5;display:flex;align-items:center;gap:14px;max-width:calc(100% - 28px);padding:10px 20px 10px 12px;background:rgba(236,234,228,.94);border:1px solid rgba(22,20,15,.4);box-shadow:0 8px 24px rgba(22,20,15,.16);transform:translateX(-50%);pointer-events:none}
+.pick .bear{flex:none;width:46px;height:auto;animation:bob 2.6s ease-in-out infinite}
+.pick p{margin:0;font-size:15px;line-height:1.3;color:var(--ink-2)}
+.pick b{display:block;font-size:17px;color:var(--ink);letter-spacing:.01em}
+.pick small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-soft)}
+.pick.is-nope{animation:nope .5s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes nope{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
+.ghost{position:absolute;z-index:6;width:44px;transform:translate(-50%,-94%);pointer-events:none;filter:drop-shadow(0 4px 5px rgba(22,20,15,.3));transition:opacity .2s,filter .2s}
+.ghost .bear{display:block;width:100%;height:auto}
+.ghost.is-no{opacity:.4;filter:grayscale(1)}
+.spot--free{width:34px;height:34px;margin:-17px 0 0 -17px;background:rgba(255,255,255,.12);border:2px solid var(--brass);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 12px rgba(0,0,0,.35);cursor:grab;opacity:1;touch-action:none;z-index:5}
+.spot--free::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--brass)}
+.spot--free:active{cursor:grabbing}
+@media (max-width:760px){.pick{top:50px;gap:10px;padding:8px 14px 8px 8px}.pick .bear{width:38px}.pick b{font-size:15px}.pick p{font-size:13.5px}.spot--free{width:40px;height:40px;margin:-20px 0 0 -20px}}
+
+/* фото на весь экран */
+.lb{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(14,12,9,.95);touch-action:pan-y pinch-zoom;animation:lbIn .35s var(--ease);overflow:hidden;-webkit-user-select:none;user-select:none}
+.lb[hidden]{display:none}
+@keyframes lbIn{from{opacity:0}}
+.lb__img{max-width:min(94vw,1900px);max-height:88vh;width:auto;height:auto;object-fit:contain;cursor:zoom-in;transition:transform .5s var(--ease);-webkit-user-drag:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.lb.is-zoom .lb__img{transform:scale(2.3);cursor:zoom-out}
+.lb__x,.lb__nav{position:absolute;display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid rgba(236,234,228,.5);background:rgba(14,12,9,.5);color:#ECEAE4;cursor:pointer;transition:background-color .3s,color .3s;z-index:2}
+.lb__x:hover,.lb__nav:hover{background:#ECEAE4;color:#16140F}
+.lb__x{top:max(18px,env(safe-area-inset-top));right:18px}
+.lb__x i{position:absolute;width:20px;height:1.5px;background:currentColor;rotate:45deg}
+.lb__x i+i{rotate:-45deg}
+.lb__nav{top:50%;margin-top:-26px}
+.lb__nav--prev{left:18px}.lb__nav--next{right:18px}
+.lb__nav--prev .ar{transform:scaleX(-1)}
+.lb__count{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.16em;color:rgba(236,234,228,.78);margin:0;pointer-events:none}
+.lb--one .lb__nav{display:none}
+html.lb-open{overflow:hidden}
+@media (max-width:760px){.lb__nav{width:44px;height:44px;margin-top:-22px;top:auto;bottom:max(12px,env(safe-area-inset-bottom))}.lb__nav--prev{left:14px}.lb__nav--next{right:14px}.lb__x{right:12px;width:46px;height:46px}.lb__img{max-width:100vw;max-height:80vh}}
+
+/* заказ: картинка для менеджера и данные */
+.ordered__img{display:block;width:100%;max-width:420px;margin:12px 0 4px;border:1px solid var(--line)}
+.ordered__data{margin-top:10px;font-size:13px}
+.ordered__data summary{cursor:pointer;font-weight:600}
+.ordered__data pre{max-height:260px;overflow:auto;margin:8px 0 0;padding:12px;background:rgba(22,20,15,.06);font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+
+.choice input[value="black"]+.sw{filter:brightness(.5) contrast(1.15)}
+.pick .bear{width:56px!important}
+
+/* phone: compact hint at the bottom, bag stays visible */
+@media (max-width:760px){.pick{top:auto;bottom:10px;left:10px;right:10px;max-width:none;transform:none;padding:6px 12px 6px 6px;gap:8px}.pick .bear{width:30px!important}.pick p{font-size:13px}.pick b{display:inline;font-size:14px}.pick small{display:none}}

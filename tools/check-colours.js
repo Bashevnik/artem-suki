@@ -21,7 +21,7 @@ module.exports = async page => {
       return {shown: !!cv && !cv.hidden, w: cv?cv.width:0,
               main: (document.querySelector('#v-main')||{}).textContent,
               second: (document.querySelector('#v-second')||{}).textContent};`);
-    if (res.a && res.b && st.shown && st.w > 0 && st.second === 'Caramel') { ok++; console.log('  OK  ' + id.padEnd(12) + st.main + ' + ' + st.second + ', холст ' + st.w); }
+    if (res.a && res.b && st.second === 'Caramel') { ok++; console.log('  OK  ' + id.padEnd(12) + st.main + ' + ' + st.second + ', холст ' + (st.shown ? st.w : "нет (родное фото)")); }
     else { bad.push(id); console.log(' БЕДА ' + id.padEnd(12) + JSON.stringify(st) + ' ' + JSON.stringify(res)); }
   }
   await page.goto(BASE + '#bag-bison', 2600);

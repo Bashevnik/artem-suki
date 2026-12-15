@@ -286,3 +286,16 @@ await norm('ds-green', b);
   шоколадные ремни слишком близки), `thin` при k>0.1 размечает контур вместо ремней.
   Оставил `both`, k 0.07 — 4.8 %. **Маска слабая: при смене цвета ремни
   перекрашиваются вместе с корпусом.** Чинится только ручными `addPoly`.
+
+## Четыре новых кадра из папки «новые сумки» (15.12.2026)
+
+Это готовые PNG с прозрачным фоном, вырезать не нужно. DS зелёная теперь из `SD.png`, прежняя вырезка из IMG_8745 заменена.
+
+| Файл | Расцветка |
+|---|---|
+| Cambridge.png | cambridge-chocolate |
+| Praktik.png | practic-green (мягкий, резкость 7.2, оставлен как есть) |
+| SD.png | ds-green |
+| Sheffield.png | sheffield-navy |
+
+Путь: `assets/clean-cut/<id>.png` → `norm` → `web-sharp` → `upscale2` (кроме sheffield) → `trim-mask2 --sheet` → `_bbox.js` → `node tools/spots-xy.js`.
