@@ -1,6 +1,8 @@
 // Данные каталога. Цены — колонка «продажа РОН» из прайса; размеры, характеристики и сроки — из описаний производителя.
 window.SITE = (() => {
   const RATE = 5.24;            // кросс-курс € → лей из листа «просчет» прайса
+  // Куда отправлять заказы (POST, JSON). Пока пусто: заказ сохраняется в браузере и показывается как «данные для менеджера».
+  const ORDER_URL = '';
   const ENGRAVE = { s: 10, m: 12, l: 15, logo: 15 }; // € — ответ работодателя: «10–15 € в зависимости от гравировки»
 
   // Палитра кожи (из картинки «Choose your color» в материалах)
@@ -200,5 +202,5 @@ window.SITE = (() => {
     { f: '8', alt: 'Initials RC engraved on a brown leather bag' },
   ];
 
-  return { HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
+  return { ORDER_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
 })();

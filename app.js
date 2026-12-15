@@ -1,5 +1,5 @@
 (() => {
-  const { RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
+  const { ORDER_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
   const BBOX = window.BBOX || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -50,6 +50,7 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
+  try { $('#bag-count').textContent = JSON.parse(localStorage.getItem('abs-bag') || '[]').length; } catch (e) { /* ok */ }
   if (!reduce && window.Lenis && !matchMedia('(pointer: coarse)').matches) {
     lenis = new window.Lenis({ lerp: 0.09 });
     if (G && ST) {
@@ -582,19 +583,18 @@
   }
   const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
   // null — подходит исходное фото; иначе ссылка на перекрашенную картинку
-  function painted(cut, main, second) {
+  function painted(cut, main) {
     const b = BAGS[cut], R = window.Recolor;
     const tm = main !== b.main ? PAL[main].lab : null;
-    // «без доп. цвета» = отделка того же цвета, что и корпус
-    const want2 = second || main;
-    // доп. цвет работает на любой сумке: на двухцветном фото область берётся по цвету,
-    // на однотонном — по геометрии (ручки, ремень, кант)
+    // дополнительный цвет фото не красит: на двухцветном снимке отделка остаётся как есть,
+    // на однотонном идёт в тон корпусу (ручки и ремень по геометрии)
+    const want2 = b.split ? b.second : main;
     const base2 = b.split ? b.second : b.main;
     const ts = want2 !== base2 ? PAL[want2].lab : null;
     if (!tm && !ts) return Promise.resolve(null);
     if (!R) return Promise.reject(new Error('no recolor'));
     const src = cutSrc(cut);
-    const key = `${src}|${main}|${want2}`;
+    const key = `${src}|${main}`;
     if (RC.out.has(key)) return RC.out.get(key);
     const job = prep(cut).then(o => {
       const c = document.createElement('canvas');
@@ -608,7 +608,61 @@
     return job;
   }
   const radio = (name, value, checked, inner, cls = 'row', aria = '') => `<label class="choice"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${aria ? ` aria-label="${aria}"` : ''}><span class="${cls}">${inner}</span></label>`;
-  const swatch = (name, p, sel, lbl) => radio(name, p.k, sel === p.k, '', 'sw', `${lbl}: ${p.n}`).replace('class="sw"', `class="sw" style="--c:${p.c};background-image:url(${p.img})" title="${p.n}"`);
+  const swatch = (name, p, sel, lbl) => radio(name, p.k, sel === p.k, '', 'sw', `${lbl}: ${p.n}`).replace('class="sw"', `class="sw" style="--c:${p.c};--img:url(${p.img})" title="${p.n}"`);
+
+  // Мишка с шариком: подсказка и «курсор» при выборе места гравировки. Низ мишки — точка гравировки.
+  const BEAR = `<svg class="bear" viewBox="0 0 72 92" aria-hidden="true" focusable="false"><path d="M50 38c-2 9 1 14-5 22" fill="none" stroke="#16140F" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="51" cy="21" rx="13" ry="16.5" fill="#B88A3C"/><path d="M43 15c1.2-5 5-8 9.5-8.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><path d="M48 37.5l3 3.6 3-3.6z" fill="#B88A3C"/><circle cx="17" cy="60" r="7" fill="#8F6038"/><circle cx="45" cy="60" r="7" fill="#8F6038"/><circle cx="17" cy="60" r="3.2" fill="#D9B98C"/><circle cx="45" cy="60" r="3.2" fill="#D9B98C"/><circle cx="31" cy="72" r="19" fill="#9A6A3F"/><ellipse cx="31" cy="78" rx="8.5" ry="6.5" fill="#E2C79C"/><circle cx="24.5" cy="69" r="2.1" fill="#16140F"/><circle cx="37.5" cy="69" r="2.1" fill="#16140F"/><ellipse cx="31" cy="75" rx="3.2" ry="2.3" fill="#16140F"/><path d="M31 77.2v2.2M27.6 80c1.6 1.5 5.2 1.5 6.8 0" fill="none" stroke="#16140F" stroke-width="1.2" stroke-linecap="round"/><circle cx="46.5" cy="59" r="4.4" fill="#9A6A3F"/></svg>`;
+  // ---- Фото на весь экран: ПКМ по фото, кнопка в углу, клик по фото галереи. Стрелки, свайп, зум по клику ----
+  const LB = { el: null, items: [], i: 0, from: null, show: null };
+  function lightbox(items, i) {
+    let el = LB.el;
+    if (!el) {
+      el = LB.el = document.createElement('div');
+      el.className = 'lb'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Photo viewer');
+      el.innerHTML = `<button type="button" class="lb__x" aria-label="Close"><i></i><i></i></button>
+        <button type="button" class="lb__nav lb__nav--prev" aria-label="Previous photo"><span class="ar" aria-hidden="true"></span></button>
+        <img class="lb__img" alt="" draggable="false">
+        <button type="button" class="lb__nav lb__nav--next" aria-label="Next photo"><span class="ar" aria-hidden="true"></span></button>
+        <p class="lb__count" aria-live="polite"></p>`;
+      document.body.appendChild(el);
+      const im = $('.lb__img', el);
+      const origin = e => { const r = im.getBoundingClientRect(); im.style.transformOrigin = `${Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100))}% ${Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100))}%`; };
+      const show = k => {
+        const n = LB.items.length; LB.i = (k % n + n) % n;
+        const it = LB.items[LB.i];
+        el.classList.remove('is-zoom'); im.style.transformOrigin = '';
+        im.style.background = it.tint || 'none';
+        im.src = it.src; im.alt = it.alt || '';
+        $('.lb__count', el).textContent = `${LB.i + 1} / ${n}`;
+        el.classList.toggle('lb--one', n < 2);
+      };
+      LB.show = show;
+      const close = () => { el.hidden = true; document.documentElement.classList.remove('lb-open'); if (lenis) lenis.start(); if (LB.from && LB.from.focus) LB.from.focus({ preventScroll: true }); };
+      $('.lb__x', el).addEventListener('click', close);
+      $('.lb__nav--prev', el).addEventListener('click', () => show(LB.i - 1));
+      $('.lb__nav--next', el).addEventListener('click', () => show(LB.i + 1));
+      el.addEventListener('click', e => { if (e.target === el) close(); });
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(LB.i - 1); else if (e.key === 'ArrowRight') show(LB.i + 1); });
+      let sx = 0, sy = 0, down = false, moved = false;
+      el.addEventListener('pointerdown', e => { if (e.target.closest('button') || e.button > 0) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; });
+      el.addEventListener('pointermove', e => {
+        if (el.classList.contains('is-zoom') && e.pointerType === 'mouse') origin(e);
+        if (down && Math.abs(e.clientX - sx) > 12) moved = true;
+      });
+      el.addEventListener('pointerup', e => {
+        if (!down) return; down = false;
+        const dx = e.clientX - sx, dy = e.clientY - sy, pinched = window.visualViewport && visualViewport.scale > 1.05;
+        if (moved && !pinched && !el.classList.contains('is-zoom') && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) show(LB.i + (dx < 0 ? 1 : -1));
+        else if (!moved && e.target === im) { origin(e); el.classList.toggle('is-zoom'); }
+      });
+      el.addEventListener('pointercancel', () => { down = false; });
+    }
+    LB.items = items; LB.from = document.activeElement;
+    el.hidden = false; document.documentElement.classList.add('lb-open'); if (lenis) lenis.stop();
+    LB.show(i); $('.lb__x', el).focus({ preventScroll: true });
+  }
 
   function renderProduct(mid) {
     const m = byId[mid], first = BAGS[m.colors[0]];
@@ -623,14 +677,21 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#catalogue">Catalogue</a><span aria-hidden="true">/</span><a href="#${CATS[m.cat].route}">${CATS[m.cat].name}</a><span aria-hidden="true">/</span><span>${m.name}</span></nav>
       <div class="pdp__grid">
         <div class="pdp__media">
-          <div class="pdp__stage" id="pdp-stage">
-            <img class="is-cut" id="pdp-img" fetchpriority="high" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067">
+          <div class="pdp__stage" id="pdp-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Product photos. Arrow keys browse, right-click opens full screen">
+            <img class="is-cut" id="pdp-img" fetchpriority="high" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067" draggable="false">
             <canvas class="pdp__cv" id="pdp-cv" role="img" hidden></canvas>
             <video class="pdp__vid" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
             <p class="engr" id="pdp-engr" hidden></p>
             <img class="engr-logo" id="pdp-logo" alt="" hidden>
             <div class="spots" id="pdp-spots" hidden>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="spot" data-spot="${n}" aria-label="Engraving spot ${n}">${n}</button>`).join('')}</div>
+            <button type="button" class="spot spot--free" id="pdp-free" aria-label="Your engraving spot. Drag to move it" hidden></button>
+            <div class="pick" id="pdp-pick" hidden>${BEAR}<p><b>Click on the bag</b>where you want your engraving<small>Tap on a phone. You can drag the mark afterwards.</small></p></div>
+            <span class="ghost" id="pdp-ghost" hidden>${BEAR}</span>
             <i class="laser" id="pdp-laser" aria-hidden="true"></i>
+            <button type="button" class="pdp__arrow pdp__arrow--prev" id="pdp-prev" aria-label="Previous photo"><span class="ar" aria-hidden="true"></span></button>
+            <button type="button" class="pdp__arrow pdp__arrow--next" id="pdp-next" aria-label="Next photo"><span class="ar" aria-hidden="true"></span></button>
+            <button type="button" class="pdp__zoom" id="pdp-zoom" aria-label="View photo full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+            <span class="pdp__count" id="pdp-count" aria-live="polite"></span>
             <p class="pdp__note" id="pdp-note"></p>
           </div>
           <div class="thumbs" role="group" aria-label="Photos">
@@ -657,6 +718,7 @@
             <div class="sws">${PALETTE.map(p => swatch('main', p, first.main, 'Main colour')).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>4</i>Secondary colour</span><span class="opt__val" id="v-second">${first.second ? PAL[first.second].n : 'None'}</span></span></legend>
+            <p class="opt__hint">Handles, straps and trims. It goes into your order and is not shown on the photo.</p>
             <div class="sws">${radio('second', '', !first.second, '', 'sw sw--none', 'Secondary colour: none').replace('class="sw sw--none"', 'class="sw sw--none" title="None"')}${PALETTE.map(p => swatch('second', p, first.second, 'Secondary colour')).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>5</i>Laser engraving</span><span class="opt__val">from ${eur(ENGRAVE.s)}</span></span></legend>
@@ -665,7 +727,7 @@
             <div class="sub" id="engr-sub" hidden>
               <div><p class="sub__label">Where <span class="sub__hint">Pick a numbered spot on the photo or below</span></p>
                 <div class="minirows">${[1, 2, 3, 4, 5, 6].map(n => radio('place', n, n === 1, `<b>Spot ${n}</b>`)).join('')}${radio('place', 'other', false, '<b>Another place</b>')}</div>
-                <p class="sub__hint" id="place-other" hidden>Tell us where in the order comment, and we will agree the exact spot with you before engraving.</p></div>
+                <p class="sub__hint" id="place-other" hidden>Click on the bag in the photo to mark the exact spot, then drag the ring to fine-tune it. Your spot goes to our sales team with the order.</p></div>
               <div id="engr-text-opts">
                 <div class="field"><label for="engr-text">Text</label><input id="engr-text" name="etext" type="text" maxlength="20" placeholder="Initials or a name" autocomplete="off"><small>Up to 20 characters</small></div>
                 <div style="margin-top:18px"><p class="sub__label">Size</p><div class="minirows">${ESIZES.map(([v, l], k) => radio('esize', v, k === 0, `<b>${l}</b><em>${eur(ENGRAVE[v])}</em>`)).join('')}</div></div>
@@ -698,9 +760,6 @@
         <h2 id="h-details">Details</h2>
         <ul class="feat">${m.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       </section>
-      <section class="pgal" aria-label="More photos">
-        ${[1, 2, 3].map(k => `<figure class="frame"><img class="par" src="img/g/${m.id}-${k}.webp" alt="${m.name}, photo ${k}" loading="lazy"></figure>`).join('')}
-      </section>
       <section class="sec tb" aria-labelledby="h-eg">
         <h2 id="h-eg">Engravings we have made</h2>
         <div class="eg">${EXAMPLES.map(x => `<figure class="frame"><img src="img/eg/${x.f}.webp" alt="${esc(x.alt)}" loading="lazy"></figure>`).join('')}</div>
@@ -721,34 +780,34 @@
     // вопросы категории — тот же текст из ТЗ, что и на странице раздела
     const faqBox = $('#pdp-faq'), catFaq = $$('.view[data-view="' + CATS[m.cat].route + '"] .faq details');
     if (faqBox) catFaq.slice(0, 3).forEach(d => { const c = d.cloneNode(true); c.removeAttribute('open'); faqBox.appendChild(c); });
-    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note');
-    let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, paintSeq = 0, lastLook = '';
+    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note'),
+      free = $('#pdp-free'), pick = $('#pdp-pick'), ghost = $('#pdp-ghost');
+    let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, logoData = null, paintSeq = 0, lastLook = '', cutUrl = false, freeUV = null, curS = null;
     const read = () => {
       const fd = new FormData(form), sz = fd.get('size');
       return { size: sz === 'custom' ? 'custom' : +sz, extra: fd.get('extra') === '1', leather: fd.get('leather'), main: fd.get('main'), second: fd.get('second') || null, engr: fd.get('engr'), place: fd.get('place'), esize: fd.get('esize'), text: (fd.get('etext') || '').trim(), font: +fd.get('font') };
     };
-    // какое фото взять за основу: точное совпадение цветов, иначе кадр, который проще перекрасить
+    // какое фото взять за основу: тот же основной цвет на снимке, иначе кадр, который проще перекрасить.
+    // Дополнительный цвет фото не меняет: он только записывается в заказ.
     const pickSrc = s => {
-      const exact = m.colors.find(id => BAGS[id].main === s.main && BAGS[id].second === s.second);
-      if (exact) return exact;
-      if (s.second) { const sp = m.colors.find(id => BAGS[id].split); if (sp) return sp; }
-      const same = m.colors.find(id => BAGS[id].main === s.main && !BAGS[id].second);
-      if (same) return same;
+      const same = m.colors.filter(id => BAGS[id].main === s.main);
+      if (same.length) return same.find(id => BAGS[id].second === s.second) || same[0];
       const L = PAL[s.main].lab[0];
       return [...m.colors].sort((a, b) => Math.abs(PAL[BAGS[a].main].lab[0] - L) - Math.abs(PAL[BAGS[b].main].lab[0] - L))[0];
     };
     // пока покупатель смотрит страницу, заранее готовим перекраску — первый клик по цвету без ожидания
     if (window.Recolor) idle(() => { if (current !== 'product') return; const sp = m.colors.find(id => BAGS[id].split); prep(m.colors[0]).then(() => sp && sp !== m.colors[0] && idle(() => prep(sp))).catch(() => {}); });
     function showLook(s) {
-      const src = pickSrc(s), look = `${src}|${s.main}|${s.second}`;
+      const src = pickSrc(s), look = `${src}|${s.main}`;
       if (look === lastLook) return;
       lastLook = look;
       const token = ++paintSeq;
-      const exact = BAGS[src].main === s.main && BAGS[src].second === s.second;
-      painted(src, s.main, s.second).then(url => {
+      const exact = BAGS[src].main === s.main;
+      getMask(src);
+      painted(src, s.main).then(url => {
         if (token !== paintSeq || view !== 'cut') return;
-        shownCut = src;
-        const label = `${m.name} in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}`;
+        shownCut = src; cutUrl = !!url;
+        const label = `${m.name} in ${PAL[s.main].n.toLowerCase()}`;
         if (url) {
           // перекрашенная сумка рисуется прямо на холсте сцены и в превью
           cv.width = url.width; cv.height = url.height;
@@ -765,36 +824,91 @@
           timg.src = `img/m/${src}.webp`;
         }
         pimg.alt = label;
-        note.textContent = exact && !url ? '' : 'Colour preview. The secondary colour is applied to the handles, straps and trims. The finished bag may look slightly different: every hide is unique.';
+        note.textContent = exact && !url ? '' : 'Colour preview. The finished bag may look slightly different: every hide is unique.';
         placeEngraving(read());
       }, () => {
         if (token !== paintSeq) return;
         // перекраска недоступна — показываем ближайшее фото и подпись, как раньше
-        cv.hidden = true; pimg.hidden = false; tcv.hidden = true; timg.hidden = false;
+        cv.hidden = true; pimg.hidden = false; tcv.hidden = true; timg.hidden = false; cutUrl = false;
         if (src !== shownCut) { shownCut = src; swapImg(pimg, src); }
-        note.textContent = exact ? '' : `Photo shows ${colorName(src).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() : ''}.`;
+        note.textContent = exact ? '' : `Photo shows ${colorName(src).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}.`;
+        placeEngraving(read());
       });
     }
-    // точка гравировки в пикселях сцены: габарит сумки на кадре + доля из схемы
-    function spotXY(n) {
+
+    // ---- геометрия сцены: кадр 3:2 вписан в рамку с отступом 3 % ----
+    const frame = () => {
       const W = stage.clientWidth, H = stage.clientHeight, bw = W * 0.94, bh = H * 0.94;
-      const ih = Math.min(bh, bw / 1.5), iw = ih * 1.5, il = W * 0.03 + (bw - iw) / 2, it = H * 0.03 + (bh - ih) / 2;
-      const bb = BBOX[shownCut] || [0.1, 0.1, 0.9, 0.94], f = SPOTS[m.cat][n - 1];
-      return [il + (bb[0] + f[0] * (bb[2] - bb[0])) * iw, it + (bb[1] + f[1] * (bb[3] - bb[1])) * ih];
+      const ih = Math.min(bh, bw / 1.5), iw = ih * 1.5;
+      return { il: W * 0.03 + (bw - iw) / 2, it: H * 0.03 + (bh - ih) / 2, iw, ih };
+    };
+    const px = ([fx, fy]) => { const g = frame(); return [g.il + fx * g.iw, g.it + fy * g.ih]; };
+    const bbox = () => BBOX[shownCut] || [0.1, 0.1, 0.9, 0.94];
+    // номерные места лежат внутри силуэта этой сумки (tools/spots-xy.js → spots.js)
+    const spotFrac = n => {
+      const p = window.SPOTXY && SPOTXY[shownCut];
+      if (p) return p[n - 1];
+      const b = bbox(), f = SPOTS[m.cat][n - 1];
+      return [b[0] + f[0] * (b[2] - b[0]), b[1] + f[1] * (b[3] - b[1])];
+    };
+    const toUV = ([fx, fy]) => { const b = bbox(); return [(fx - b[0]) / (b[2] - b[0]), (fy - b[1]) / (b[3] - b[1])]; };
+    const fromUV = ([u, v]) => { const b = bbox(); return [b[0] + u * (b[2] - b[0]), b[1] + v * (b[3] - b[1])]; };
+    // силуэт сумки (альфа лёгкой версии кадра): по нему проверяем, что точка гравировки лежит на самой сумке
+    const MASKS = renderProduct.masks || (renderProduct.masks = new Map());
+    function getMask(id) {
+      if (MASKS.has(id)) return MASKS.get(id);
+      MASKS.set(id, null);
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const x = c.getContext('2d', { willReadFrequently: true });
+          x.drawImage(im, 0, 0);
+          const d = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
+          for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 120 ? 1 : 0;
+          MASKS.set(id, { w, h, a });
+          if (current === 'product' && shownCut === id && curS) placeEngraving(curS);
+        } catch (e) { /* маски нет — точку принимаем где угодно */ }
+      };
+      im.src = `img/m/${id}.webp`;
+      return null;
     }
+    const insideAt = ([fx, fy], r = 0.012) => {
+      const k = MASKS.get(shownCut); if (!k) return true;
+      return [[0, 0], [r, 0], [-r, 0], [0, r * 1.5], [0, -r * 1.5]].every(([dx, dy]) => {
+        const x = Math.round((fx + dx) * k.w), y = Math.round((fy + dy) * k.h);
+        return x >= 0 && y >= 0 && x < k.w && y < k.h && k.a[y * k.w + x];
+      });
+    };
+    const snapIn = p => {
+      if (insideAt(p)) return p;
+      for (let rad = 0.006; rad < 0.5; rad += 0.006) for (let a = 0; a < 24; a++) { const q = [p[0] + Math.cos(a / 24 * 6.2832) * rad, p[1] + Math.sin(a / 24 * 6.2832) * rad]; if (insideAt(q)) return q; }
+      return p;
+    };
+    const evFrac = e => { const r = stage.getBoundingClientRect(), g = frame(); return [(e.clientX - r.left - g.il) / g.iw, (e.clientY - r.top - g.it) / g.ih]; };
+    const picking = () => view === 'cut' && curS && curS.engr !== 'no' && curS.place === 'other';
+
     function placeEngraving(s) {
-      const onPhoto = view === 'cut' && s.engr !== 'no';
-      spots.hidden = !onPhoto;
+      curS = s;
+      const onPhoto = view === 'cut' && s.engr !== 'no', other = s.place === 'other';
+      spots.hidden = !onPhoto || other;
       $$('.spot', spots).forEach(b => {
-        const [x, y] = spotXY(+b.dataset.spot);
+        const [x, y] = px(spotFrac(+b.dataset.spot));
         b.style.left = x + 'px'; b.style.top = y + 'px';
         b.classList.toggle('is-on', String(s.place) === b.dataset.spot);
       });
-      const show = onPhoto && s.place !== 'other';
-      engr.hidden = !(show && s.engr === 'text');
-      logo.hidden = !(show && s.engr === 'logo' && logoUrl);
-      if (!show) return false;
-      const [x, y] = spotXY(+s.place);
+      let pt = null;
+      if (onPhoto) pt = other ? (freeUV ? px(snapIn(fromUV(freeUV))) : null) : px(spotFrac(+s.place));
+      free.hidden = !(onPhoto && other && pt);
+      if (!free.hidden) { free.style.left = pt[0] + 'px'; free.style.top = pt[1] + 'px'; }
+      pick.hidden = !(onPhoto && other && !freeUV);
+      if (pick.hidden) ghost.hidden = ghost.hidden || !(onPhoto && other);
+      stage.classList.toggle('is-picking', onPhoto && other);
+      engr.hidden = !(pt && s.engr === 'text');
+      logo.hidden = !(pt && s.engr === 'logo' && logoUrl);
+      if (!pt) { if (G) G.killTweensOf(laser); laser.style.opacity = 0; return false; }
+      const [x, y] = pt;
       const fac = ESIZES.find(e => e[0] === s.esize)[2];
       if (s.engr === 'text') {
         const f = FONTS[s.font];
@@ -824,6 +938,7 @@
     }
     function update(e) {
       const s = read();
+      curS = s;
       if (view === 'cut') showLook(s);
       const fresh = placeEngraving(s);
       if (fresh && e && /^(engr|place|esize|font)$/.test(e.target.name)) burn();
@@ -844,7 +959,7 @@
       const engrCost = ce(engrEur);
       const total = base + sizeCost + extraCost + engrCost;
       $('#pdp-price').textContent = fmt(total);
-      const engrLine = s.engr === 'no' ? 'none' : (s.engr === 'text' ? (s.text ? '“' + esc(s.text) + '”' : 'text to add') + ', font ' + FONTS[s.font].n : 'logo or drawing') + ', ' + (s.place === 'other' ? 'another place' : 'spot ' + s.place);
+      const engrLine = s.engr === 'no' ? 'none' : (s.engr === 'text' ? (s.text ? '“' + esc(s.text) + '”' : 'text to add') + ', font ' + FONTS[s.font].n : 'logo or drawing') + ', ' + (s.place === 'other' ? (freeUV ? 'a spot you marked on the bag' : 'spot to mark on the bag') : 'spot ' + s.place);
       $('#pdp-sum').innerHTML = `
         <div class="sum__row"><span>${m.name} · ${LEATHERS.find(l => l[0] === s.leather)[1]} · ${PAL[s.main].n}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}</span><span>${fmt(base)}</span></div>
         <div class="sum__row"><span>Size: ${sz.label}</span><span>${sz.add === null ? 'on request' : sizeCost ? '+' + fmt(sizeCost) : 'included'}</span></div>
@@ -860,6 +975,8 @@
       if (!f) return;
       if (logoUrl) URL.revokeObjectURL(logoUrl);
       logoUrl = URL.createObjectURL(f);
+      logoData = null;
+      if (f.size < 2e6) { const fr = new FileReader(); fr.onload = () => { logoData = fr.result; }; fr.readAsDataURL(f); }
       update(); setTimeout(burn, 60);
     });
     spots.addEventListener('click', e => {
@@ -882,9 +999,129 @@
       } else vid.pause();
       if (view === 'cut') { pimg.classList.add('is-cut'); lastLook = ''; }
       else if (view === 'photo') { pimg.classList.remove('is-cut'); pimg.removeAttribute('srcset'); pimg.src = t.dataset.src; pimg.alt = `${m.name}, ${$('img', t).alt.toLowerCase()}`; note.textContent = ''; }
-      update();
+      update(); syncCount();
     }));
-    form.addEventListener('submit', e => {
+    // ---- листание: стрелки, клавиши, свайп (зажатие ЛКМ или палец), ПКМ — на весь экран ----
+    const thumbs = $$('.thumb', box), cnt = $('#pdp-count');
+    const idxNow = () => Math.max(0, thumbs.findIndex(t => t.getAttribute('aria-pressed') === 'true'));
+    const syncCount = () => { cnt.textContent = `${idxNow() + 1} / ${thumbs.length}`; };
+    function go(d) {
+      const t = thumbs[(idxNow() + d + thumbs.length) % thumbs.length], bar = t.parentElement;
+      stage.dataset.dir = d > 0 ? 'l' : 'r';
+      t.click();
+      bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.clientWidth) / 2, behavior: 'smooth' });
+      stage.classList.remove('is-slide'); void stage.offsetWidth; stage.classList.add('is-slide');
+    }
+    $('#pdp-prev').addEventListener('click', () => go(-1));
+    $('#pdp-next').addEventListener('click', () => go(1));
+    stage.addEventListener('keydown', e => { if (e.target !== stage) return; if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
+    const lbItems = () => {
+      const tint = getComputedStyle(stage).backgroundColor;
+      return [{ src: cutUrl ? cv.toDataURL('image/png') : img(shownCut), alt: pimg.alt || m.name, tint }]
+        .concat([1, 2, 3].map(k => ({ src: `img/g/${m.id}-${k}.webp`, alt: `${m.name}, photo ${k}` })));
+    };
+    const openLB = i => lightbox(lbItems(), i);
+    $('#pdp-zoom').addEventListener('click', () => { if (view !== 'video') openLB(view === 'cut' ? 0 : idxNow()); });
+    stage.addEventListener('contextmenu', e => { if (view === 'video' || e.target.closest('video')) return; e.preventDefault(); openLB(view === 'cut' ? 0 : idxNow()); });
+    $$('.pgal img', box).forEach((im, k) => {
+      im.addEventListener('click', () => openLB(k + 1));
+      im.addEventListener('contextmenu', e => { e.preventDefault(); openLB(k + 1); });
+    });
+    let sx = 0, sy = 0, sid = null, dragged = false, swallow = false;
+    const dragEls = [pimg, cv];
+    stage.addEventListener('pointerdown', e => {
+      if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.spot,.pdp__arrow,.pdp__zoom,video')) return;
+      sx = e.clientX; sy = e.clientY; sid = e.pointerId; dragged = false;
+    });
+    stage.addEventListener('pointermove', e => {
+      if (sid !== e.pointerId) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { dragged = true; stage.classList.add('is-drag'); try { stage.setPointerCapture(sid); } catch (err) { /* ok */ } }
+      if (dragged) dragEls.forEach(el => { el.style.transform = `translateX(${dx * 0.55}px)`; });
+    });
+    const dragEnd = e => {
+      if (sid !== e.pointerId) return;
+      const dx = e.clientX - sx;
+      sid = null; stage.classList.remove('is-drag');
+      dragEls.forEach(el => { el.style.transform = ''; });
+      if (dragged) { swallow = true; setTimeout(() => { swallow = false; }, 60); if (e.type === 'pointerup' && Math.abs(dx) > 55) go(dx < 0 ? 1 : -1); }
+      dragged = false;
+    };
+    stage.addEventListener('pointerup', dragEnd);
+    stage.addEventListener('pointercancel', dragEnd);
+
+    // ---- «Another place»: покупатель сам ставит точку гравировки на сумке ----
+    stage.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !picking() || free.dataset.drag || e.target.closest('button,.pick')) { ghost.hidden = true; return; }
+      const ok = insideAt(evFrac(e), 0.004), r = stage.getBoundingClientRect();
+      ghost.hidden = false; ghost.classList.toggle('is-no', !ok);
+      ghost.style.left = e.clientX - r.left + 'px'; ghost.style.top = e.clientY - r.top + 'px';
+    });
+    stage.addEventListener('pointerleave', () => { ghost.hidden = true; });
+    stage.addEventListener('click', e => {
+      if (swallow) { e.stopPropagation(); return; }
+      if (!picking() || e.target.closest('button,video')) return;
+      const f = evFrac(e);
+      if (!insideAt(f, 0.004)) { pick.classList.remove('is-nope'); void pick.offsetWidth; pick.classList.add('is-nope'); return; }
+      freeUV = toUV(f);
+      ghost.hidden = true;
+      update(); burn();
+    });
+    free.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); free.dataset.drag = '1'; try { free.setPointerCapture(e.pointerId); } catch (err) { /* ok */ } });
+    free.addEventListener('pointermove', e => {
+      if (!free.dataset.drag) return;
+      const f = evFrac(e);
+      if (insideAt(f, 0.004)) { freeUV = toUV(f); placeEngraving(curS); }
+    });
+    const dropFree = () => { delete free.dataset.drag; };
+    free.addEventListener('pointerup', dropFree); free.addEventListener('pointercancel', dropFree);
+    syncCount();
+
+    // место гравировки для менеджера: номер места или своя точка; координаты в долях габарита сумки (0–1 от левого верхнего угла)
+    function placeOf(s) {
+      if (s.engr === 'no') return null;
+      const custom = s.place === 'other', f = custom ? (freeUV ? snapIn(fromUV(freeUV)) : null) : spotFrac(+s.place);
+      if (!f) return { mode: 'custom', set: false };
+      const uv = toUV(f), r = v => Math.round(v * 1000) / 1000;
+      return { mode: custom ? 'custom' : 'spot', spot: custom ? null : +s.place, set: true, onBag: { x: r(uv[0]), y: r(uv[1]) }, onPhoto: { x: r(f[0]), y: r(f[1]), image: shownCut }, hint: 'onBag x,y: 0–1 from the top-left corner of the bag; 0.5, 0.5 is the centre' };
+    }
+    const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    // картинка для менеджера: сумка в выбранном цвете и метка гравировки на нужном месте
+    async function snapshot(s, pl) {
+      try {
+        const W = 1200, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d');
+        x.fillStyle = getComputedStyle(stage).backgroundColor; x.fillRect(0, 0, W, H);
+        const bw = W * 0.94, bh = H * 0.94, ih = Math.min(bh, bw / 1.5), iw = ih * 1.5, il = W * 0.03 + (bw - iw) / 2, it = H * 0.03 + (bh - ih) / 2;
+        x.drawImage(cutUrl ? cv : await loadImg(img(shownCut)), il, it, iw, ih);
+        if (pl && pl.set) {
+          const X = il + pl.onPhoto.x * iw, Y = it + pl.onPhoto.y * ih, light = LIGHT_ON.includes(s.main), fac = ESIZES.find(e => e[0] === s.esize)[2];
+          x.textAlign = 'center'; x.textBaseline = 'middle';
+          if (s.engr === 'text') {
+            const f = FONTS[s.font], t = s.text || 'A.B.';
+            x.font = `${Math.round(iw * 0.045 * f.k * fac)}px ${f.f}`;
+            x.fillStyle = light ? 'rgba(236,214,182,.9)' : 'rgba(40,18,6,.88)';
+            x.fillText(f.u ? t.toUpperCase() : t, X, Y);
+          } else if (logoUrl) {
+            const li = await loadImg(logoUrl), lw = iw * 0.16, lh = lw * li.naturalHeight / li.naturalWidth;
+            x.globalAlpha = 0.85; x.drawImage(li, X - lw / 2, Y - lh / 2, lw, lh); x.globalAlpha = 1;
+          }
+          x.lineWidth = 4; x.strokeStyle = '#C9822B';
+          x.beginPath(); x.arc(X, Y, 34, 0, 6.2832); x.stroke();
+          x.beginPath(); x.moveTo(X - 46, Y); x.lineTo(X - 24, Y); x.moveTo(X + 24, Y); x.lineTo(X + 46, Y); x.moveTo(X, Y - 46); x.lineTo(X, Y - 24); x.moveTo(X, Y + 24); x.lineTo(X, Y + 46); x.stroke();
+        }
+        return c.toDataURL('image/jpeg', 0.82);
+      } catch (e) { return null; }
+    }
+    const saveOrder = o => {
+      try {
+        const arr = JSON.parse(localStorage.getItem('abs-bag') || '[]');
+        arr.push(Object.assign({}, o, { preview: o.preview ? 'saved with the order' : null, engraving: o.engraving && Object.assign({}, o.engraving, { logoData: null }) }));
+        localStorage.setItem('abs-bag', JSON.stringify(arr.slice(-20)));
+        $('#bag-count').textContent = arr.length;
+      } catch (e) { /* хранилище недоступно или полно */ }
+    };
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const out = $('#pdp-done');
       if (!form.checkValidity()) {
@@ -894,7 +1131,46 @@
         return;
       }
       const s = read();
-      out.innerHTML = `<div class="ordered"><b>Order summary is ready</b><span>${m.name}, ${PAL[s.main].n.toLowerCase()}${s.second ? ' + ' + PAL[s.second].n.toLowerCase() : ''}, ${s.size === 'custom' ? 'custom size' : m.sizes[s.size].label}${s.engr !== 'no' ? ', engraving' : ''}. Total ${$('#pdp-price').textContent}.</span><span>Concept page: orders are not sent anywhere yet.</span></div>`;
+      if (s.engr !== 'no' && s.place === 'other' && !freeUV) {
+        out.innerHTML = '<div class="ordered"><b>Mark the engraving spot</b><span>Click on the bag in the photo where you want the engraving.</span></div>';
+        if (view !== 'cut') thumbs[0].click();
+        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const btn = $('button[type="submit"]', form), fd = new FormData(form), pl = placeOf(s);
+      btn.disabled = true;
+      const order = {
+        orderId: 'AB-' + Date.now().toString(36).toUpperCase(),
+        created: new Date().toISOString(),
+        product: { id: m.id, name: m.name, type: m.type },
+        size: s.size === 'custom' ? { label: 'Custom size', note: 'dimensions to be agreed' } : { label: m.sizes[s.size].label, dims: m.sizes[s.size].dims },
+        extra: s.extra && m.extra ? m.extra.label : null,
+        leather: LEATHERS.find(l => l[0] === s.leather)[1],
+        mainColour: PAL[s.main].n,
+        secondaryColour: s.second ? PAL[s.second].n : null,
+        engraving: s.engr === 'no' ? null : {
+          type: s.engr,
+          text: s.engr === 'text' ? s.text || null : null,
+          font: s.engr === 'text' ? FONTS[s.font].n : null,
+          size: s.engr === 'text' ? s.esize : null,
+          logoFile: s.engr === 'logo' ? (($('#engr-file').files[0] || {}).name || null) : null,
+          logoData: s.engr === 'logo' ? logoData : null,
+          place: pl
+        },
+        total: $('#pdp-price').textContent,
+        customer: { name: fd.get('name'), email: fd.get('email'), phone: fd.get('phone'), street: fd.get('street'), city: fd.get('city'), zip: fd.get('zip'), country: fd.get('country'), comment: fd.get('note') },
+        photoShown: shownCut,
+        preview: await snapshot(s, pl)
+      };
+      let sent = false;
+      if (ORDER_URL) { try { sent = (await fetch(ORDER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })).ok; } catch (err) { /* сервер недоступен */ } }
+      saveOrder(order);
+      btn.disabled = false;
+      const shown = JSON.stringify(order, (k, v) => (k === 'preview' || k === 'logoData') ? (v ? '(image attached)' : v) : v, 2);
+      out.innerHTML = `<div class="ordered"><b>Order summary is ready</b><span>${m.name}, ${PAL[s.main].n.toLowerCase()}${s.second ? ' with ' + PAL[s.second].n.toLowerCase() + ' details' : ''}, ${s.size === 'custom' ? 'custom size' : m.sizes[s.size].label}${s.engr !== 'no' ? ', engraving' + (pl && pl.set ? (pl.mode === 'spot' ? ' at spot ' + pl.spot : ' at the spot you marked') : '') : ''}. Total ${$('#pdp-price').textContent}.</span>
+        ${order.preview ? `<img class="ordered__img" src="${order.preview}" alt="Your bag with the engraving spot marked">` : ''}
+        <span>${sent ? 'Sent to our sales team.' : ORDER_URL ? 'We could not reach the server. The order is saved in this browser.' : 'Concept page: the order is saved in this browser. This is what the sales manager receives, including the secondary colour and the exact engraving spot.'}</span>
+        <details class="ordered__data"><summary>Order data for the sales manager</summary><pre>${esc(shown)}</pre></details></div>`;
     });
     const country = $('#a-country');
     if (!country.value) country.value = CUR === 'RON' ? 'Romania' : '';
