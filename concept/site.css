@@ -1175,3 +1175,13 @@ body:has(.lb) .fab,body:has(.lb) .seo,body:has(.lb) .pdpbar{display:none}
      чтобы не наезжали друг на друга; выбор места есть списком под фото */
   .spot{width:28px;height:28px;font-size:13px}
 }
+
+/* 18.12 (18): на телефоне и планшете фото сумки далеко от выбора цвета — кладём
+   живое превью прямо в блок «Main colour», оно меняется сразу при нажатии. */
+.opt__prev{display:none}
+@media (max-width:1100px){
+  .opt__prev{display:block;position:sticky;top:calc(var(--hdr) + 8px);z-index:2;
+    margin:0 0 14px;border:1px solid var(--line);background:var(--paper);overflow:hidden}
+  .opt__prev img,.opt__prev canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
+  .opt__prev canvas[hidden],.opt__prev img[hidden]{display:none}
+}

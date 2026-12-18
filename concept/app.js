@@ -726,6 +726,7 @@
             <div class="lts">${LEATHERS.map(([v, l]) => radio('leather', v, v === leatherDefault, `<img src="img/lt/${v}.webp" alt="" width="360" height="240" loading="lazy" decoding="async"><b>${l}</b>`, 'lt')).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>3</i>Main colour</span><span class="opt__val" id="v-main">${PAL[first.main].n}</span></span></legend>
+            <div class="opt__prev" id="pdp-cpv" aria-hidden="true"><img id="pdp-cpv-img" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="92vw" alt="" width="1600" height="1067" draggable="false"><canvas id="pdp-cpv-cv" hidden></canvas></div>
             <div class="sws">${PALETTE.map(p => swatch('main', p, first.main, 'Main colour')).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>4</i>Secondary colour</span><span class="opt__val" id="v-second">${first.second ? PAL[first.second].n : 'None'}</span></span></legend>
@@ -793,7 +794,7 @@
     // вопросы категории — тот же текст из ТЗ, что и на странице раздела
     const faqBox = $('#pdp-faq'), catFaq = $$('.view[data-view="' + CATS[m.cat].route + '"] .faq details');
     if (faqBox) catFaq.slice(0, 3).forEach(d => { const c = d.cloneNode(true); c.removeAttribute('open'); faqBox.appendChild(c); });
-    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note'),
+    const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), prevCv = $('#pdp-cpv-cv'), prevImg = $('#pdp-cpv-img'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note'),
       free = $('#pdp-free'), pick = $('#pdp-pick'), ghost = $('#pdp-ghost');
     let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, logoData = null, paintSeq = 0, lastLook = '', cutUrl = false, freeUV = null, curS = null;
     const read = () => {
@@ -830,11 +831,18 @@
           tcv.width = 240; tcv.height = 160;
           tcv.getContext('2d').drawImage(url, 0, 0, 240, 160);
           tcv.hidden = false; timg.hidden = true;
+          if (prevCv) {
+            prevCv.width = 640; prevCv.height = Math.round(640 * url.height / url.width);
+            prevCv.getContext('2d').drawImage(url, 0, 0, prevCv.width, prevCv.height);
+            prevCv.hidden = false; prevImg.hidden = true;
+            if (G && !reduce) G.fromTo(prevCv, { opacity: 0.55 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+          }
           if (G && !reduce) G.fromTo(cv, { opacity: 0.55 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
         } else {
           cv.hidden = true; pimg.hidden = false; tcv.hidden = true; timg.hidden = false;
           if (pimg.getAttribute('src') !== img(src) || pimg.srcset.indexOf(src) < 0) swapImg(pimg, src);
           timg.src = `img/m/${src}.webp`;
+          if (prevCv) { prevCv.hidden = true; prevImg.hidden = false; swapImg(prevImg, src); }
         }
         pimg.alt = label;
         note.textContent = exact && !url ? '' : 'Colour preview. The finished bag may look slightly different: every hide is unique.';
@@ -843,6 +851,7 @@
         if (token !== paintSeq) return;
         // перекраска недоступна — показываем ближайшее фото и подпись, как раньше
         cv.hidden = true; pimg.hidden = false; tcv.hidden = true; timg.hidden = false; cutUrl = false;
+        if (prevCv) { prevCv.hidden = true; prevImg.hidden = false; swapImg(prevImg, src); }
         if (src !== shownCut) { shownCut = src; swapImg(pimg, src); }
         note.textContent = exact ? '' : `Photo shows ${colorName(src).toLowerCase()}. Your bag will be made in ${PAL[s.main].n.toLowerCase()}.`;
         placeEngraving(read());
