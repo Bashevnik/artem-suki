@@ -874,21 +874,6 @@ html.lb-open{overflow:hidden}
 /* 18.12 (4) — две колонки текста выровнены по общей горизонтальной оси (по центру) */
 .tb .cols,.chero__text .cols{align-items:start}
 
-/* 18.12 (5) — блок «How to choose»: карточки с иконками, большая цифра-контур, подъём и латунная черта при наведении */
-.steps{counter-reset:st;gap:clamp(14px,1.4vw,24px)}
-.steps>li{position:relative;overflow:hidden;border:1px solid var(--line);border-top:1px solid var(--line);background:color-mix(in oklab,var(--paper-2) 70%,var(--paper));padding:clamp(24px,2.2vw,36px) clamp(20px,2vw,32px) clamp(26px,2.4vw,38px);gap:clamp(16px,1.4vw,22px);transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-color .55s}
-.steps>li::before{content:"";width:clamp(52px,4.2vw,64px);aspect-ratio:1;border-radius:50%;background-color:var(--ink);background-position:center;background-repeat:no-repeat;background-size:48%;transition:background-color .45s var(--ease),transform .55s var(--ease)}
-.steps>li:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='12' rx='2'/%3E%3Cpath d='M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/%3E%3C/svg%3E")}
-.steps>li:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17 17 3l4 4L7 21z'/%3E%3Cpath d='m7 13 2 2m1-5 2 2m1-5 2 2'/%3E%3C/svg%3E")}
-.steps>li:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/%3E%3Cpath d='m19 16 .7 1.8L21.500 18.500l-1.800.7L19 21l-.7-1.800L16.500 18.500l1.800-.7z'/%3E%3C/svg%3E")}
-.steps>li:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='8' width='14' height='8' rx='2'/%3E%3Cpath d='M2 12h3m14 0h3M12 8v8'/%3E%3Ccircle cx='12' cy='12' r='1.200'/%3E%3C/svg%3E")}
-.steps>li::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
-.steps>li:hover{transform:translateY(-5px);border-color:color-mix(in oklab,var(--brass) 55%,var(--line));box-shadow:0 24px 40px -28px rgba(40,24,10,.45)}
-.steps>li:hover::before{background-color:var(--brass);transform:rotate(-8deg) scale(1.06)}
-.steps>li:hover::after{transform:scaleX(1)}
-.steps .steps__n{position:absolute;right:clamp(14px,1.4vw,22px);top:clamp(6px,.8vw,12px);font-size:clamp(70px,7vw,118px);font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1.2px color-mix(in oklab,var(--ink) 22%,transparent);pointer-events:none;user-select:none}
-.steps strong{font-size:clamp(17px,1.25vw,20px);line-height:1.25;margin-bottom:10px}
-@media (prefers-reduced-motion:reduce){.steps>li,.steps>li::before,.steps>li::after{transition:none}.steps>li:hover{transform:none}}
 
 /* 18.12 (5) — по просьбе заказчика логотип квадратный и по центру, хедер крупнее */
 :root{--hdr:120px}
@@ -942,47 +927,4 @@ html.lb-open{overflow:hidden}
 /* 18.12 (9): гравировки — сетка не схлопывается в .tb; шаги выбора — 2 ряда по 2 колонки */
 .eg{justify-items:stretch}
 .eg>.frame{width:100%}
-.steps{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1200px;margin-inline:auto}
-@media (max-width:760px){.steps{grid-template-columns:1fr}}
 
-/* 18.12 (10): блок «How to choose» целиком в один экран — иконка слева от текста, размеры от высоты окна */
-.tb:has(.steps){padding-block:clamp(14px,3vh,36px);gap:clamp(8px,1.6vh,18px);font-size:clamp(12.5px,1.85vh,15.5px)}
-.tb:has(.steps) h2{font-size:clamp(22px,min(3.2vw,5vh),44px);line-height:1.08}
-.tb:has(.steps)>p,.tb:has(.steps)>.prose p{font-size:inherit;line-height:1.45;max-width:78ch}
-.tb:has(.steps) .steps{gap:clamp(8px,1.4vh,16px)}
-.tb:has(.steps) .steps>li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(12px,1.2vw,18px);row-gap:clamp(3px,.6vh,8px);align-content:start;padding:clamp(10px,1.9vh,22px) clamp(14px,1.5vw,22px)}
-.tb:has(.steps) .steps>li::before{grid-column:1;grid-row:1/span 4;width:clamp(34px,5vh,48px)}
-.tb:has(.steps) .steps>li>*{grid-column:2}
-.tb:has(.steps) .steps>li .steps__n{grid-column:auto;font-size:clamp(40px,7vh,70px);top:4px}
-.tb:has(.steps) .steps p,.tb:has(.steps) .steps li li,.tb:has(.steps) .steps ul{font-size:inherit;line-height:1.42}
-.tb:has(.steps) .steps strong{font-size:clamp(14px,2.1vh,18px);margin-bottom:0}
-.tb:has(.steps) .steps ul{margin-top:2px;gap:3px}
-@media (max-width:760px){.tb:has(.steps) .steps>li::before{grid-row:auto}.tb:has(.steps) .steps>li>*{grid-column:1/-1}}
-.tb:has(.steps) .steps>li .steps__n{font-size:clamp(30px,5vh,50px);-webkit-text-stroke-color:color-mix(in oklab,var(--ink) 14%,transparent)}
-.tb:has(.steps) .steps>li>:not(.steps__n){padding-right:clamp(10px,2.2vh,26px)}
-
-/* 18.12 (11): «How to choose» — крупнее и просторнее: заголовок и вступление в одну-две строки, карточки шире */
-.tb:has(.steps){font-size:clamp(13px,2.15vh,17px);gap:clamp(10px,2vh,24px);padding-block:clamp(16px,3.4vh,44px)}
-.tb:has(.steps) h2{max-width:none;font-size:clamp(24px,min(3vw,5.4vh),50px)}
-.tb:has(.steps)>p,.tb:has(.steps)>.prose p{max-width:112ch}
-.tb:has(.steps) .steps{max-width:min(100%,1440px);gap:clamp(10px,1.8vh,22px)}
-.tb:has(.steps) .steps>li{padding:clamp(12px,2.6vh,30px) clamp(16px,1.8vw,30px);row-gap:clamp(4px,.9vh,10px);column-gap:clamp(14px,1.5vw,24px)}
-.tb:has(.steps) .steps>li::before{width:clamp(38px,6vh,58px)}
-.tb:has(.steps) .steps strong{font-size:clamp(15px,2.5vh,21px)}
-.tb:has(.steps) .steps p,.tb:has(.steps) .steps li li,.tb:has(.steps) .steps ul{line-height:1.5}
-.tb:has(.steps) .steps ul{gap:clamp(3px,.6vh,7px)}
-.tb:has(.steps){font-size:clamp(12.5px,1.88vh,16.5px);gap:clamp(8px,1.6vh,20px);padding-block:clamp(12px,2.6vh,36px)}
-.tb:has(.steps) h2{font-size:clamp(22px,min(2.8vw,4.6vh),46px)}
-.tb:has(.steps) .steps{gap:clamp(8px,1.5vh,18px)}
-.tb:has(.steps) .steps>li{padding:clamp(10px,2.1vh,26px) clamp(14px,1.6vw,26px);row-gap:clamp(3px,.7vh,8px)}
-.tb:has(.steps) .steps>li::before{width:clamp(34px,5.2vh,52px)}
-.tb:has(.steps) .steps strong{font-size:clamp(14.5px,2.2vh,19px)}
-.tb:has(.steps) .steps p,.tb:has(.steps) .steps li li,.tb:has(.steps) .steps ul{line-height:1.45}
-.tb:has(.steps){font-size:clamp(12.5px,1.98vh,16.8px);gap:clamp(8px,1.75vh,22px);padding-block:clamp(12px,2.9vh,40px)}
-.tb:has(.steps) h2{font-size:clamp(22px,min(2.9vw,4.9vh),48px)}
-.tb:has(.steps) .steps{gap:clamp(8px,1.65vh,20px)}
-.tb:has(.steps) .steps>li{padding:clamp(10px,2.3vh,28px) clamp(14px,1.7vw,28px);row-gap:clamp(3px,.8vh,9px)}
-.tb:has(.steps) .steps>li::before{width:clamp(36px,5.5vh,54px)}
-.tb:has(.steps) .steps strong{font-size:clamp(14.5px,2.3vh,20px)}
-@media (max-width:1400px){.tb:has(.steps){font-size:clamp(12px,1.82vh,16px)}.tb:has(.steps) .steps>li{padding-block:clamp(9px,1.9vh,24px)}}
-.tb:has(.steps)>.prose{max-width:min(100%,112ch)}.tb:has(.steps)>.prose p{max-width:none}
