@@ -938,3 +938,9 @@ html.lb-open{overflow:hidden}
 .intro__body .cols>p{margin-inline:auto}
 #leather .sec.wrap:has(>.btn),.sec.wrap:has(>.btn--light:only-child){display:flex;justify-content:center}
 .intro__body{grid-column:1/-1}
+
+/* 18.12 (9): гравировки — сетка не схлопывается в .tb; шаги выбора — 2 ряда по 2 колонки */
+.eg{justify-items:stretch}
+.eg>.frame{width:100%}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1200px;margin-inline:auto}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
