@@ -1091,3 +1091,30 @@ body:has(.lb) .fab,body:has(.lb) .seo,body:has(.lb) .pdpbar{display:none}
   .crumbs a,.foot a,.mnav__row a,.mnav__row button{padding-block:9px;display:inline-block}
   .crumbs{row-gap:0}
 }
+
+/* 18.12 (15): телефон и планшет — шапка не прячется при прокрутке вниз;
+   длинные абзацы с ровным левым краем вместо центрирования */
+@media (max-width:1100px){
+  .hdr.is-away{transform:none}
+}
+@media (max-width:760px){
+  [data-view=backpacks] .chero__text .cols>p,[data-view=travel-bags] .chero__text .cols>p,
+  [data-view=messenger-bags] .chero__text .cols>p,[data-view=catalogue] .chero__text .cols>p,
+  .intro__body .cols>p,.tb .cols>p{text-align:left;margin-inline:0;max-width:none}
+  [data-view=backpacks] .chero__text .cols,[data-view=travel-bags] .chero__text .cols,
+  [data-view=messenger-bags] .chero__text .cols,[data-view=catalogue] .chero__text .cols,
+  .intro__body .cols,.tb .cols{justify-items:stretch;width:100%}
+  .intro__body,.tb{justify-items:stretch}
+  .intro__body h2,.tb h2,.tb h3{text-align:center}
+}
+
+/* 18.12 (16): телефон — заголовок и крошки лендингов тоже по левому краю,
+   чтобы вся колонка стояла по одной линии */
+@media (max-width:760px){
+  [data-view=backpacks] .chero__text,[data-view=travel-bags] .chero__text,
+  [data-view=messenger-bags] .chero__text,[data-view=catalogue] .chero__text{justify-items:stretch;text-align:left}
+  [data-view=backpacks] .chero__text h1,[data-view=travel-bags] .chero__text h1,
+  [data-view=messenger-bags] .chero__text h1,[data-view=catalogue] .chero__text h1{margin-inline:0;text-align:left}
+  .crumbs{justify-content:flex-start;text-align:left}
+  [data-view=catalogue] .listing__head{justify-content:flex-start;text-align:left}
+}
