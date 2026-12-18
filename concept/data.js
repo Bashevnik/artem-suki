@@ -61,16 +61,13 @@ window.SITE = (() => {
   // Размеры: у каждой сумки Mini / Midi / Maxi + «Custom size» (ответ работодателя 13.11).
   // Цены и габариты Mini/Maxi пришлёт производитель — пока add: null («цена по запросу»).
   // add — доля к базовой цене; base — какой размер выбран по умолчанию и стоит базовую цену.
-  const SZ = midi => [
-    { label: 'Mini', dims: 'Compact version · dimensions on request', add: null },
-    { label: 'Midi', dims: midi, add: 0, base: true },
-    { label: 'Maxi', dims: 'Larger version · dimensions on request', add: null },
+  // 16.12 (лист «Таски Саня», п. 27): везде остаётся один размер Standard, остальное — кнопка «Custom size»
+  const SZ = std => [
+    { label: 'Standard', dims: std, add: 0, base: true },
   ];
   // Мессенджеры: размеры из описаний производителя (13,5″ / 15,5″ +10% / 17″ +20%)
-  const MSG_SIZES = (h17 = 33, d = 10, big = 'pct') => [
-    { label: 'Mini', dims: `13.5″ · A4 · 38 × 27 × ${d} cm`, add: 0, base: true },
-    { label: 'Midi', dims: `15.5″ laptop · 42 × 32 × ${d} cm`, add: big === null ? null : 0.1 },
-    { label: 'Maxi', dims: `17″ laptop · 46 × ${h17} × ${d} cm`, add: big === null ? null : 0.2 },
+  const MSG_SIZES = (h17 = 33, d = 10) => [
+    { label: 'Standard', dims: `13.5″ · A4 · 38 × 27 × ${d} cm`, add: 0, base: true },
   ];
   // Срок пошива — ответ производителя 12.11: 10–14 дней для всех моделей
   const LEAD = '10–14 days';
@@ -124,7 +121,7 @@ window.SITE = (() => {
       features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Two zippered pockets on the front, a wide zippered pocket on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
       colors: ['bronx-whiskey', 'bronx-green', 'bronx-navy', 'bronx-caramel'] },
     { id: 'praktik', name: 'Praktik', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 500, lead: LEAD, w: 25,
-      sizes: SZ('25 × 28 × 10 cm'),
+      sizes: SZ('25 × 28 × 10 cm'), noCustom: true, // Практик: размер не меняем (п. 26)
       features: ['Vintage Crazy Horse leather', 'Two main compartments and an internal phone pocket', 'Flap closes on hidden neodymium magnets', 'Fits a 13″ laptop or tablet', 'All-leather adjustable shoulder strap', 'Rigid bottom', 'Long or short flap on request'],
       colors: ['practic-green', 'practic-wine'] },
     { id: 'satchel', name: 'Satchel', cat: 'messenger', type: 'Satchel', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: LEAD, w: 40,

@@ -75,6 +75,15 @@
   let current = null;
   const syncHeader = () => hdr.classList.toggle('is-solid', current !== 'home' || window.scrollY > hero.offsetHeight - 90);
   addEventListener('scroll', syncHeader, { passive: true });
+  /* шапка прячется при прокрутке вниз и выезжает при прокрутке вверх */
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - lastY;
+    if (y < 120 || (mnav && !mnav.hidden)) { hdr.classList.remove('is-away'); lastY = y; return; }
+    if (Math.abs(d) < 8) return;
+    hdr.classList.toggle('is-away', d > 0);
+    lastY = y;
+  }, { passive: true });
   const setMenu = open => {
     if (open) { const mi = $('.mnav__pic img'); if (mi && !mi.getAttribute('src')) mi.src = mi.dataset.src; } // картинка меню — только при первом открытии
     mnav.hidden = !open;
@@ -707,7 +716,8 @@
             <div class="pdp__price"><p class="price" id="pdp-price">${price(m.price)}</p><p class="pdp__lead">Made to order in ${m.lead} · Free delivery</p></div>
           </div>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>1</i>Size</span><span class="opt__val" id="v-size">${m.sizes[defSize].label}</span></span></legend>
-            <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === defSize, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}${radio('size', 'custom', false, '<span><b>Custom size</b><small>Tell us the dimensions you need</small></span><em>Ask us</em>')}</div>
+            <div class="rows">${m.sizes.map((s, k) => radio('size', k, k === defSize, `<span><b>${s.label}</b><small>${s.dims}</small></span>${sizeAdd(s)}`)).join('')}${m.noCustom ? '' : radio('size', 'custom', false, '<span><b>Custom size</b><small>Tell us the dimensions you need</small></span><em>Ask us</em>')}</div>
+            ${m.noCustom ? '' : '<button class="btn btn--line sizebtn" type="button" id="size-btn">Custom size <span class="ar" aria-hidden="true"></span></button>'}
             <div class="talk" id="size-custom" hidden><p>Send us the size you need, and we will reply with the price and timing before you order.</p><button class="btn btn--line" type="button" data-contact="size">Discuss a custom size <span class="ar" aria-hidden="true"></span></button></div>
             ${m.extra ? `<label class="choice"><input type="checkbox" name="extra" value="1"><span class="row"><span><b>${m.extra.label}</b><small>Optional</small></span><em>+${eur(m.extra.eur)}</em></span></label>` : ''}
           </fieldset>
@@ -735,6 +745,7 @@
               </div>
               <div id="engr-logo-opts" hidden>
                 <div class="field"><label for="engr-file">Your logo or image</label><input id="engr-file" name="efile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"><small>Logo, coat of arms, a drawing or a photo to engrave. PNG, JPG or SVG; a dark image on a light background works best. ${eur(ENGRAVE.logo)}</small></div>
+                <div class="field" style="margin-top:18px"><label for="engr-ltext">Text with your logo or image <span class="sub__hint">optional</span></label><input id="engr-ltext" name="eltext" type="text" maxlength="40" placeholder="A name, a date or a short line to add" autocomplete="off"><small>Up to 40 characters. We will agree the placement with you before the laser starts.</small></div>
               </div>
             </div>
           </fieldset>
@@ -762,13 +773,14 @@
       </section>
       <section class="sec tb" aria-labelledby="h-eg">
         <h2 id="h-eg">Engravings we have made</h2>
-        <div class="eg">${EXAMPLES.map(x => `<figure class="frame"><img src="img/eg/${x.f}.webp" alt="${esc(x.alt)}" loading="lazy"></figure>`).join('')}</div>
+        <div class="eg" id="eg">${EXAMPLES.map((x, i) => `<figure class="frame${i > 2 ? ' eg__more' : ''}"${i > 2 ? ' hidden' : ''}><img src="img/eg/${x.f}.webp" alt="${esc(x.alt)}" loading="lazy"></figure>`).join('')}</div>
+        ${EXAMPLES.length > 3 ? '<button class="btn btn--line" type="button" id="eg-btn" aria-expanded="false">Show more engravings <span class="ar" aria-hidden="true"></span></button>' : ''}
       </section>
       <section class="sec tb" aria-labelledby="h-faq-pdp">
         <h2 id="h-faq-pdp">Frequently Asked Questions</h2>
         <div class="faq" id="pdp-faq">
           <details open><summary>How long does it take to make this ${m.name}?</summary><p>Every bag is made to order in ${m.lead}. Delivery across the EU is free and included in the price.</p></details>
-          <details><summary>Can I order it in a different size?</summary><p>Yes. Besides ${m.sizes.map(x => x.label).join(", ")} we make custom sizes: tell us the dimensions you need and we will reply with the price and timing before you order.</p></details>
+          ${m.noCustom ? '' : '<details><summary>Can I order it in a different size?</summary><p>Yes. Besides the standard size we make custom sizes: tell us the dimensions you need and we will reply with the price and timing before you order.</p></details>'}
           <details><summary>Which leather and colours can I choose?</summary><p>This model is made in ${m.leather.toLowerCase()}. In the configurator above you pick the leather, the main colour of the body and a secondary colour for the handles, straps and trims, so the bag is assembled exactly as you want it.</p></details>
         </div>
       </section>
@@ -969,6 +981,15 @@
         <div class="sum__total"><span>Total${sz.add === null ? ' <small>+ size price on request</small>' : ''}</span><b>${fmt(total)}</b></div>`;
     }
     form.addEventListener('change', update);
+    const egBtn = $('#eg-btn');
+    if (egBtn) egBtn.addEventListener('click', () => {
+      const open = egBtn.getAttribute('aria-expanded') !== 'true';
+      document.querySelectorAll('#eg .eg__more').forEach(el => { el.hidden = !open; });
+      egBtn.setAttribute('aria-expanded', String(open));
+      egBtn.firstChild.textContent = open ? 'Show fewer engravings ' : 'Show more engravings ';
+    });
+    const sizeBtn = $('#size-btn');
+    if (sizeBtn) sizeBtn.addEventListener('click', () => { const r = form.querySelector('input[name=size][value=custom]'); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } });
     $('#engr-text').addEventListener('input', () => { clearTimeout(burnT); burnT = setTimeout(() => { update(); burn(); }, 350); });
     $('#engr-file').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0];
@@ -1155,6 +1176,7 @@
           size: s.engr === 'text' ? s.esize : null,
           logoFile: s.engr === 'logo' ? (($('#engr-file').files[0] || {}).name || null) : null,
           logoData: s.engr === 'logo' ? logoData : null,
+          logoText: s.engr === 'logo' ? (($('#engr-ltext').value || '').trim() || null) : null,
           place: pl
         },
         total: $('#pdp-price').textContent,

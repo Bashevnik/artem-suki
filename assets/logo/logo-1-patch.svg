@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="A.B. &amp; Sons Leather">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .25  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="deboss" x="-5%" y="-5%" width="110%" height="110%"><feOffset dx="0" dy="1.400" in="SourceAlpha" result="o"/><feGaussianBlur in="o" stdDeviation=".7" result="b"/><feComposite in="SourceAlpha" in2="b" operator="out" result="inner"/><feFlood flood-color="#F4D6B2" flood-opacity=".55"/><feComposite in2="inner" operator="in" result="hl"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hl"/></feMerge></filter>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D79A64"/><stop offset=".55" stop-color="#C98A55"/><stop offset="1" stop-color="#B27544"/></linearGradient>
+    <path id="p-arc" d="M82 150 A118 118 0 0 1 318 150" fill="none"/>
+  </defs>
+  <rect width="400" height="400" rx="14" fill="url(#lg)"/>
+  <rect width="400" height="400" rx="14" fill="#000" filter="url(#grain)"/>
+  <rect x="22" y="22" width="356" height="356" rx="6" fill="none" stroke="#B8442F" stroke-width="3.400" stroke-dasharray="9 6" stroke-linecap="round"/>
+  <rect x="38" y="38" width="324" height="324" fill="none" stroke="#4A2415" stroke-opacity=".55" stroke-width="1.600"/>
+  <g filter="url(#deboss)" fill="#4A2415">
+    <text x="200" y="102" text-anchor="middle" font-family="'Rockwell','Roboto Slab','Clarendon','Georgia',serif" font-weight="700" font-size="46" textLength="290" lengthAdjust="spacing">A.B. &amp; SONS</text>
+    <g transform="translate(118 96) scale(.82)">
+  <g id="pt-half">
+    <path d="M104 66C128 66 150 58 160 36C163 29 169 25 177 22C178 40 173 60 161 73C151 83 137 89 122 89Z" fill="#4A2415"/>
+    <path d="M127 85C141 80 156 83 166 94C154 101 139 99 126 95Z" fill="#4A2415"/>
+    <path d="M100 63C118 63 132 69 137 83C141 97 135 113 127 127C121 138 120 148 118 160C116 170 109 179 100 179L100 63Z" fill="#4A2415"/>
+    <path d="M116 97C122 93 129 94 134 99C128 102 120 102 116 99Z" fill="#C98A55"/>
+    <path d="M100 74C104 90 105 106 103 124L100 131Z" fill="#C98A55"/>
+    <ellipse cx="108.500" cy="163" rx="3.600" ry="6" transform="rotate(-12 108.500 163)" fill="#C98A55"/>
+    <path d="M121 140C117 148 116 154 117 160" stroke="#C98A55" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <use href="#pt-half"/>
+  <use href="#pt-half" transform="translate(200 0) scale(-1 1)"/>
+  <circle cx="100" cy="188" r="8.500" fill="none" stroke="#4A2415" stroke-width="3.200"/></g>
+    <text x="200" y="326" text-anchor="middle" font-family="'Rockwell','Roboto Slab','Clarendon','Georgia',serif" font-weight="700" font-size="46" textLength="250" lengthAdjust="spacing">LEATHER</text>
+    <text x="68" y="252" font-family="'Hanken Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="3.500">HAND</text>
+    <text x="332" y="252" text-anchor="end" font-family="'Hanken Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="3.500">MADE</text>
+    <path d="M110 348H282l6-2.400-6-2.400H110Z" opacity=".9"/>
+  </g>
+</svg>

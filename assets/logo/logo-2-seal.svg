@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="A.B. &amp; Sons Leather">
+  <defs>
+    <path id="s-top" d="M62 200A138 138 0 0 1 338 200" fill="none"/>
+    <path id="s-bot" d="M50 200A150 150 0 0 0 350 200" fill="none"/>
+  </defs>
+  <circle cx="200" cy="200" r="190" fill="#EAE7E0"/>
+  <circle cx="200" cy="200" r="186" fill="none" stroke="#1E1A14" stroke-width="5"/>
+  <circle cx="200" cy="200" r="172" fill="none" stroke="#1E1A14" stroke-width="2.200" stroke-dasharray="7 5" stroke-linecap="round"/>
+  <circle cx="200" cy="200" r="104" fill="none" stroke="#1E1A14" stroke-width="2.200"/>
+  <text font-family="'Rockwell','Roboto Slab','Clarendon','Georgia',serif" font-weight="700" font-size="40" letter-spacing="6" fill="#1E1A14"><textPath href="#s-top" startOffset="50%" text-anchor="middle">A.B. &amp; SONS</textPath></text>
+  <text font-family="'Hanken Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="22" letter-spacing="9" fill="#1E1A14"><textPath href="#s-bot" startOffset="50%" text-anchor="middle" side="left">HANDMADE LEATHER</textPath></text>
+  <g transform="translate(130 124) scale(.70)">
+  <g id="sl-half">
+    <path d="M104 66C128 66 150 58 160 36C163 29 169 25 177 22C178 40 173 60 161 73C151 83 137 89 122 89Z" fill="#1E1A14"/>
+    <path d="M127 85C141 80 156 83 166 94C154 101 139 99 126 95Z" fill="#1E1A14"/>
+    <path d="M100 63C118 63 132 69 137 83C141 97 135 113 127 127C121 138 120 148 118 160C116 170 109 179 100 179L100 63Z" fill="#1E1A14"/>
+    <path d="M116 97C122 93 129 94 134 99C128 102 120 102 116 99Z" fill="#EAE7E0"/>
+    <path d="M100 74C104 90 105 106 103 124L100 131Z" fill="#EAE7E0"/>
+    <ellipse cx="108.500" cy="163" rx="3.600" ry="6" transform="rotate(-12 108.500 163)" fill="#EAE7E0"/>
+    <path d="M121 140C117 148 116 154 117 160" stroke="#EAE7E0" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <use href="#sl-half"/>
+  <use href="#sl-half" transform="translate(200 0) scale(-1 1)"/>
+  <circle cx="100" cy="188" r="8.500" fill="none" stroke="#1E1A14" stroke-width="3.200"/></g>
+  <path d="M64 204l7-4-7-4zM336 204l-7-4 7-4z" fill="#1E1A14"/>
+</svg>

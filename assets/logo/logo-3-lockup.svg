@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 120" role="img" aria-label="A.B. &amp; Sons Leather">
+  <rect x="4" y="4" width="112" height="112" rx="8" fill="#C98A55"/>
+  <rect x="11" y="11" width="98" height="98" rx="4" fill="none" stroke="#B8442F" stroke-width="2.200" stroke-dasharray="6 4" stroke-linecap="round"/>
+  <g transform="translate(24 20) scale(.36)">
+  <g id="lk-half">
+    <path d="M104 66C128 66 150 58 160 36C163 29 169 25 177 22C178 40 173 60 161 73C151 83 137 89 122 89Z" fill="#4A2415"/>
+    <path d="M127 85C141 80 156 83 166 94C154 101 139 99 126 95Z" fill="#4A2415"/>
+    <path d="M100 63C118 63 132 69 137 83C141 97 135 113 127 127C121 138 120 148 118 160C116 170 109 179 100 179L100 63Z" fill="#4A2415"/>
+    <path d="M116 97C122 93 129 94 134 99C128 102 120 102 116 99Z" fill="#C98A55"/>
+    <path d="M100 74C104 90 105 106 103 124L100 131Z" fill="#C98A55"/>
+    <ellipse cx="108.500" cy="163" rx="3.600" ry="6" transform="rotate(-12 108.500 163)" fill="#C98A55"/>
+    <path d="M121 140C117 148 116 154 117 160" stroke="#C98A55" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <use href="#lk-half"/>
+  <use href="#lk-half" transform="translate(200 0) scale(-1 1)"/>
+  <circle cx="100" cy="188" r="8.500" fill="none" stroke="#4A2415" stroke-width="3.200"/></g>
+  <text x="140" y="66" font-family="'Rockwell','Roboto Slab','Clarendon','Georgia',serif" font-weight="700" font-size="44" textLength="320" lengthAdjust="spacing" fill="#16140F">A.B. &amp; SONS</text>
+  <path d="M142 82H460" stroke="#16140F" stroke-width="1.400"/>
+  <text x="142" y="106" font-family="'Hanken Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="600" font-size="17" textLength="150" lengthAdjust="spacing" fill="#16140F">LEATHER</text>
+  <text x="460" y="106" text-anchor="end" font-family="'Hanken Grotesk','Helvetica Neue',Arial,sans-serif" font-weight="600" font-size="17" textLength="150" lengthAdjust="spacing" fill="#8A6A2F">HAND MADE</text>
+</svg>
