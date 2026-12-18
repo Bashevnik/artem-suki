@@ -105,3 +105,23 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
 4. Написать Саше одной строкой, что сессия готова, и дать текст, который ему прислать после `/compact`, чтобы продолжить с того же места.
 
 `/compact` запускает сам Саша — это его команда, я её вызвать не могу. Моя часть: подготовить файл и дать текст для продолжения.
+
+
+## Хостинг: GitHub Pages
+
+Сайт живёт на https://bashevnik.github.io/artem-suki/ — это ветка `gh-pages`,
+в её корне лежит содержимое папки `concept`.
+
+Обновление после правок (из корня репозитория):
+
+    node tools/build-index.js
+    git add -A && git commit -m "..."
+    git push origin main
+    git branch -D gh-pages 2>/dev/null; git subtree split --prefix concept -b gh-pages
+    git push -f origin gh-pages
+
+Сборка Pages идёт пару минут. Проверить: `gh api repos/Bashevnik/artem-suki/pages/builds/latest --jq .status`.
+
+Почему не workflow: у токена `gh` нет права `workflow`, GitHub отклоняет пуш
+файла `.github/workflows/*`. Если Саша даст это право (`gh auth refresh -s workflow`),
+можно вернуть автодеплой через Actions и больше не трогать `gh-pages` руками.
