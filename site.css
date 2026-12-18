@@ -1118,3 +1118,60 @@ body:has(.lb) .fab,body:has(.lb) .seo,body:has(.lb) .pdpbar{display:none}
   .crumbs{justify-content:flex-start;text-align:left}
   [data-view=catalogue] .listing__head{justify-content:flex-start;text-align:left}
 }
+
+/* 18.12 (17): доводка адаптива — читаемые размеры и зоны нажатия на телефоне и планшете.
+   Все правила ограничены шириной экрана, десктоп не трогают. */
+
+@media (max-width:1100px){
+  /* --- шапка: подписи крупнее --- */
+  .hdr a,.hdr button{font-size:14px}
+  .hdr .hdr__cur{font-size:14px;padding:8px 12px}
+  .hdr__bag{min-height:44px}
+
+  /* --- мобильное меню: подпункты читаемее, строки прожимаются пальцем --- */
+  /* без наведения пункты смотрелись выключенными — на тач-экранах даём полный цвет */
+  .hdr .mnav__list>a{line-height:1.12;padding-block:4px;color:var(--cream)}
+  .hdr .mnav__sub a{font-size:17px;padding-block:9px;display:inline-block}
+  .mnav__row a,.mnav__row button{font-size:15px;padding-block:11px}
+
+  /* --- зоны нажатия --- */
+  .crumbs a{padding-block:11px}
+  .foot a,.foot button{padding-block:9px;display:inline-block}
+  .dot{position:relative}
+  .dot::after{content:"";position:absolute;inset:-11px;border-radius:50%}
+  .pdp__arrow,.pdp__zoom{width:46px;height:46px}
+  .hero__toggle{min-height:46px;font-size:14px;padding-inline:16px}
+  .fab{padding:16px 22px;font-size:14px}
+  .btn,.btn--dark,.btn--light{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+
+  /* --- мелкий текст подтянут до читаемого --- */
+  .lab,p.lab,label.lab{font-size:14px}
+  .tall__n{font-size:14px}
+  .foot__test button{min-height:44px;font-size:14px;padding-inline:14px}
+  .pdp__count{font-size:14px}
+  .pdpbar__name{font-size:15px}
+  .show__idx,.show__total,.show__type,.show__color{font-size:14px}
+  .lt b,.fopt{font-size:14px}
+  .lu__cap{font-size:14px}
+  .sub__hint{font-size:13px}
+
+  /* --- характеристики и таблицы не сжимаются в кашу --- */
+  .pdp__spec,.spec{font-size:15px;line-height:1.55}
+  table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table td,table th{white-space:nowrap;padding:10px 12px}
+}
+
+@media (max-width:560px){
+  /* --- воздух: на телефоне секции короче, поля по краям одинаковые --- */
+  .sec{padding-block:clamp(36px,8vw,52px)}
+  .foot{padding-top:40px}
+  .tb{gap:20px}
+  /* кружки цвета и шрифты гравировки — крупнее и с просветом */
+  .dot{width:26px;height:26px}
+  .dots,.sw{gap:12px}
+  .fopt{padding:12px 6px}
+  .lt{min-height:48px}
+  /* номерные метки на фото тесно стоят на узком экране — делаем их мельче,
+     чтобы не наезжали друг на друга; выбор места есть списком под фото */
+  .spot{width:28px;height:28px;font-size:13px}
+}
