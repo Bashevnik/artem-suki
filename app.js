@@ -1322,21 +1322,6 @@
   });
   addEventListener('hashchange', () => setTimeout(pdpbarSync, 120));
   setTimeout(pdpbarSync, 500);
-  /* SEO-плашка концепта: показывает title, meta description и H1 текущей страницы (для заказчика; на живом сайте их видит поисковик) */
-  const seo = document.createElement('div');
-  seo.className = 'seo';
-  seo.innerHTML = '<button type="button" class="seo__btn" aria-expanded="false">SEO</button><div class="seo__box" hidden><dl><dt>Title <i id="seo-tn"></i></dt><dd id="seo-t"></dd><dt>Meta description <i id="seo-dn"></i></dt><dd id="seo-d"></dd><dt>H1</dt><dd id="seo-h"></dd></dl></div>';
-  document.body.appendChild(seo);
-  seo.querySelector('.seo__btn').addEventListener('click', e => { const b = seo.querySelector('.seo__box'); b.hidden = !b.hidden; e.currentTarget.setAttribute('aria-expanded', String(!b.hidden)); });
-  function seoFill() {
-    const t = document.title, d = metaDesc ? metaDesc.getAttribute('content') || '' : '';
-    const h = $$('h1').find(x => x.offsetParent !== null);
-    $('#seo-t').textContent = t; $('#seo-tn').textContent = t.length + ' characters';
-    $('#seo-d').textContent = d; $('#seo-dn').textContent = d.length + ' characters';
-    $('#seo-h').textContent = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
-  }
-  addEventListener('hashchange', () => setTimeout(seoFill, 80));
-  setTimeout(seoFill, 400);
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
