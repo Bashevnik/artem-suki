@@ -945,3 +945,6 @@ html.lb-open{overflow:hidden}
 .steps strong{font-size:clamp(17px,1.25vw,20px);line-height:1.25;margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){.steps>li,.steps>li::before,.steps>li::after{transition:none}.steps>li:hover{transform:none}}
 
+
+/* 18.12 (12): гравировки на всю ширину контейнера, как шапка */
+.eg{max-width:none;margin-inline:0}
