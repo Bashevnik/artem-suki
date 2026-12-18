@@ -931,3 +931,10 @@ html.lb-open{overflow:hidden}
 .hdr{transition:transform .45s var(--ease),background-color .45s var(--ease),color .45s var(--ease),border-color .45s}
 .hdr.is-away{transform:translateY(-105%)}
 [data-view=backpacks] .chero,[data-view=travel-bags] .chero,[data-view=messenger-bags] .chero{padding-bottom:clamp(40px,5vw,84px)}
+
+/* 18.12 (8): п.15–17 ТЗ — вступительный блок главной и кнопка у типов кожи по центру */
+.intro__body{justify-items:center;text-align:center}
+.intro__body .cols{margin-inline:auto;justify-items:center;text-align:center}
+.intro__body .cols>p{margin-inline:auto}
+#leather .sec.wrap:has(>.btn),.sec.wrap:has(>.btn--light:only-child){display:flex;justify-content:center}
+.intro__body{grid-column:1/-1}
