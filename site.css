@@ -958,3 +958,136 @@ html.lb-open{overflow:hidden}
 .seo dt{letter-spacing:.08em;text-transform:uppercase;font-size:11px;opacity:.7;margin-top:8px}
 .seo dt i{font-style:normal;text-transform:none;letter-spacing:0;margin-left:8px}
 .seo dd{margin:0;font-weight:500;font-size:14px;line-height:1.4}
+
+/* ================= 18.12 (14): адаптив под телефон и планшет =================
+   Цели: пальцем попадать по всему, ничто не перекрывает контент,
+   на странице товара цена и заказ всегда под рукой. */
+
+/* --- тап-зоны в шапке: не меньше 44 px --- */
+@media (max-width:1100px){
+  .hdr__menu{min-width:46px;min-height:46px;display:inline-grid;place-items:center;gap:0}
+  .hdr__burger{width:22px}
+  .hdr__menu-label{display:none}
+  .hdr__tools>a,.hdr__tools>button,.hdr__pair>button{min-height:44px;display:inline-flex;align-items:center}
+  .hdr .hdr__cur{padding-inline:10px}
+}
+@media (max-width:560px){
+  .hdr__in{column-gap:6px}
+  .hdr__tools{gap:6px}
+  .hdr__about{display:none}
+  .hdr .hdr__cur{padding-inline:8px;font-size:12px}
+  .hdr__bag{font-size:12px}
+}
+
+/* --- меню на телефоне: крупные пункты, большой крестик, прокрутка --- */
+@media (max-width:760px){
+  .hdr.is-open .hdr__menu{min-width:46px;min-height:46px}
+  .mnav__list{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+  .mnav__list>a{padding-block:4px}
+  .mnav__row a,.mnav__row button{min-height:44px;display:inline-flex;align-items:center}
+}
+
+/* --- плавающие элементы не наезжают друг на друга и на контент --- */
+@media (max-width:760px){
+  .fab{padding:12px 16px;font-size:12px;gap:8px}
+  .fab::before{width:7px;height:7px;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+  .seo{left:12px;bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .seo__btn{padding:9px 11px;font-size:11px}
+  .seo__box{width:calc(100vw - 24px)}
+}
+/* подсказка SEO и «Contact us» прячутся, когда открыто что-то поверх страницы */
+html.is-locked .seo{display:none}
+body:has(.lb) .fab,body:has(.lb) .seo,body:has(.lb) .pdpbar{display:none}
+
+/* --- первый экран: карточка модели не уходит под плавающую кнопку --- */
+@media (max-width:760px){
+  .hero__bottom{flex-wrap:wrap;gap:10px;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
+  .hero__now{max-width:62%}
+  .hero__ctrl{margin-left:auto;padding-right:0}
+  .hero__toggle{min-height:40px;padding-inline:12px}
+}
+@media (max-width:760px) and (max-height:820px){
+  .hero__bottom{padding-bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 56px))}
+}
+
+/* --- просмотр фото во весь экран: кнопки не лезут под шапку --- */
+@media (max-width:760px){
+  .lb__img{max-width:96vw;max-height:72svh}
+  .lb__x{top:max(12px,env(safe-area-inset-top,0px));right:12px;width:46px;height:46px}
+  .lb__nav{width:46px;height:46px;margin-top:-23px}
+}
+
+/* --- страница товара на телефоне --- */
+@media (max-width:760px){
+  .pdp__title h1{font-size:clamp(30px,9vw,40px)}
+  .rows .choice,.minirows .choice{min-height:46px}
+  .fopt{min-height:46px}
+  .sws{gap:10px}
+  .sw{width:46px;height:46px}
+  .field input,.field select,.field textarea{min-height:48px;font-size:16px}
+  .btn{padding:16px 18px}
+  .btn--block{width:100%}
+  .eg{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* --- липкая полоса заказа (только телефон, только страница товара) --- */
+.pdpbar{display:none}
+@media (max-width:760px){
+  .pdpbar{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;align-items:center;gap:12px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--cream);
+    box-shadow:0 -10px 30px rgba(22,20,15,.28)}
+  .pdpbar[hidden]{display:none}
+  .pdpbar__txt{display:grid;gap:1px;min-width:0;line-height:1.15}
+  .pdpbar__name{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pdpbar__sum{font-style:normal;font-size:17px;font-weight:700}
+  .pdpbar__btn{margin-left:auto;flex:none;min-height:46px;padding:0 20px;border:1px solid var(--cream);
+    background:var(--cream);color:var(--ink);font:inherit;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  html.has-pdpbar .fab{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  html.has-pdpbar .seo{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  html.has-pdpbar .pdp__note{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  html.has-pdpbar .foot{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  html.is-locked .pdpbar{display:none}
+}
+
+/* --- планшет: две колонки вместо одной там, где места хватает --- */
+@media (min-width:620px) and (max-width:1100px){
+  .eg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* 18.12 (14-fix): поиск остаётся скрытым на телефоне, крестик меню — настоящий X */
+@media (max-width:760px){.hdr__tools>.hide-sm{display:none}}
+.hdr.is-open .hdr__burger{border-color:transparent;transform:none}
+.hdr.is-open .hdr__burger::before,.hdr.is-open .hdr__burger::after{content:"";position:absolute;left:0;top:50%;width:100%;height:1.5px;margin-top:-.75px;background:currentColor}
+.hdr.is-open .hdr__burger::before{transform:rotate(45deg)}
+.hdr.is-open .hdr__burger::after{transform:rotate(-45deg)}
+
+/* 18.12 (14): на телефоне плавающие кнопки уезжают при прокрутке вниз и возвращаются при прокрутке вверх */
+@media (max-width:760px){
+  .fab,.seo{transition:transform .4s var(--ease),opacity .3s}
+  html.is-scrolldown .fab{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  html.is-scrolldown .seo{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  html.is-scrolldown .seo .seo__box{display:none}
+}
+
+/* 18.12 (14): на телефоне и планшете блок «фото + текст» снова в одну колонку, текст обычного размера */
+@media (max-width:1100px){
+  .split{display:grid;grid-template-columns:1fr}
+  .split__media,.split--rev .split__media,.split__body,.split--rev .split__body{grid-column:1/-1;grid-row:auto;width:100%;padding:0}
+  .split__media:not(.frame--cut)>img{max-height:66svh;margin-inline:auto}
+  .split__body{font-size:16px;gap:clamp(14px,2.4vw,22px)}
+  .split__body .prose{column-count:1;max-width:66ch}
+  .split__body p{font-size:inherit;line-height:1.55}
+  .split__body h2{font-size:clamp(26px,5.6vw,38px)}
+  .sec.split{padding-block:clamp(36px,7vw,64px)}
+}
+
+/* 18.12 (14): мелкие элементы — увеличенная зона нажатия, вид не меняется */
+@media (pointer:coarse){
+  .dot{position:relative}
+  .dot::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
+  .pop__ok{align-items:center;gap:10px}
+  .crumbs a,.foot a,.mnav__row a,.mnav__row button{padding-block:9px;display:inline-block}
+  .crumbs{row-gap:0}
+}

@@ -79,9 +79,10 @@
   let lastY = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY, d = y - lastY;
-    if (y < 120 || (mnav && !mnav.hidden)) { hdr.classList.remove('is-away'); lastY = y; return; }
+    if (y < 120 || (mnav && !mnav.hidden)) { hdr.classList.remove('is-away'); document.documentElement.classList.remove('is-scrolldown'); lastY = y; return; }
     if (Math.abs(d) < 8) return;
     hdr.classList.toggle('is-away', d > 0);
+    document.documentElement.classList.toggle('is-scrolldown', d > 0);
     lastY = y;
   }, { passive: true });
   const setMenu = open => {
@@ -1286,6 +1287,32 @@
       if (t) requestAnimationFrame(() => requestAnimationFrame(() => scrollToEl(t, smooth && !change)));
     }
   }
+  /* телефон: липкая полоса заказа на странице товара — цена всегда видна, кнопка ведёт к форме */
+  const pdpbar = document.createElement('div');
+  pdpbar.className = 'pdpbar';
+  pdpbar.hidden = true;
+  pdpbar.innerHTML = '<span class="pdpbar__txt"><b class="pdpbar__name"></b><i class="pdpbar__sum"></i></span><button type="button" class="pdpbar__btn">Order</button>';
+  document.body.appendChild(pdpbar);
+  const pdpbarName = pdpbar.querySelector('.pdpbar__name'), pdpbarSum = pdpbar.querySelector('.pdpbar__sum');
+  let pdpbarObs = null;
+  function pdpbarSync() {
+    const p = $('#pdp-price'), h = $$('.pdp__title h1')[0] || $$('#pdp h1')[0];
+    const on = current === 'product' && !!p;
+    pdpbar.hidden = !on;
+    document.documentElement.classList.toggle('has-pdpbar', on);
+    if (!on) { if (pdpbarObs) { pdpbarObs.disconnect(); pdpbarObs = null; } return; }
+    const paint = () => { pdpbarName.textContent = h ? h.textContent.trim() : ''; pdpbarSum.textContent = p.textContent.trim(); };
+    paint();
+    if (pdpbarObs) pdpbarObs.disconnect();
+    pdpbarObs = new MutationObserver(paint);
+    pdpbarObs.observe(p, { childList: true, characterData: true, subtree: true });
+  }
+  pdpbar.querySelector('.pdpbar__btn').addEventListener('click', () => {
+    const b = document.querySelector('#pdp button[type=submit]');
+    if (b) scrollToEl(b, true);
+  });
+  addEventListener('hashchange', () => setTimeout(pdpbarSync, 120));
+  setTimeout(pdpbarSync, 500);
   /* SEO-плашка концепта: показывает title, meta description и H1 текущей страницы (для заказчика; на живом сайте их видит поисковик) */
   const seo = document.createElement('div');
   seo.className = 'seo';
