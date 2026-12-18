@@ -960,3 +960,29 @@ html.lb-open{overflow:hidden}
 @media (max-width:760px){.tb:has(.steps) .steps>li::before{grid-row:auto}.tb:has(.steps) .steps>li>*{grid-column:1/-1}}
 .tb:has(.steps) .steps>li .steps__n{font-size:clamp(30px,5vh,50px);-webkit-text-stroke-color:color-mix(in oklab,var(--ink) 14%,transparent)}
 .tb:has(.steps) .steps>li>:not(.steps__n){padding-right:clamp(10px,2.2vh,26px)}
+
+/* 18.12 (11): «How to choose» — крупнее и просторнее: заголовок и вступление в одну-две строки, карточки шире */
+.tb:has(.steps){font-size:clamp(13px,2.15vh,17px);gap:clamp(10px,2vh,24px);padding-block:clamp(16px,3.4vh,44px)}
+.tb:has(.steps) h2{max-width:none;font-size:clamp(24px,min(3vw,5.4vh),50px)}
+.tb:has(.steps)>p,.tb:has(.steps)>.prose p{max-width:112ch}
+.tb:has(.steps) .steps{max-width:min(100%,1440px);gap:clamp(10px,1.8vh,22px)}
+.tb:has(.steps) .steps>li{padding:clamp(12px,2.6vh,30px) clamp(16px,1.8vw,30px);row-gap:clamp(4px,.9vh,10px);column-gap:clamp(14px,1.5vw,24px)}
+.tb:has(.steps) .steps>li::before{width:clamp(38px,6vh,58px)}
+.tb:has(.steps) .steps strong{font-size:clamp(15px,2.5vh,21px)}
+.tb:has(.steps) .steps p,.tb:has(.steps) .steps li li,.tb:has(.steps) .steps ul{line-height:1.5}
+.tb:has(.steps) .steps ul{gap:clamp(3px,.6vh,7px)}
+.tb:has(.steps){font-size:clamp(12.5px,1.88vh,16.5px);gap:clamp(8px,1.6vh,20px);padding-block:clamp(12px,2.6vh,36px)}
+.tb:has(.steps) h2{font-size:clamp(22px,min(2.8vw,4.6vh),46px)}
+.tb:has(.steps) .steps{gap:clamp(8px,1.5vh,18px)}
+.tb:has(.steps) .steps>li{padding:clamp(10px,2.1vh,26px) clamp(14px,1.6vw,26px);row-gap:clamp(3px,.7vh,8px)}
+.tb:has(.steps) .steps>li::before{width:clamp(34px,5.2vh,52px)}
+.tb:has(.steps) .steps strong{font-size:clamp(14.5px,2.2vh,19px)}
+.tb:has(.steps) .steps p,.tb:has(.steps) .steps li li,.tb:has(.steps) .steps ul{line-height:1.45}
+.tb:has(.steps){font-size:clamp(12.5px,1.98vh,16.8px);gap:clamp(8px,1.75vh,22px);padding-block:clamp(12px,2.9vh,40px)}
+.tb:has(.steps) h2{font-size:clamp(22px,min(2.9vw,4.9vh),48px)}
+.tb:has(.steps) .steps{gap:clamp(8px,1.65vh,20px)}
+.tb:has(.steps) .steps>li{padding:clamp(10px,2.3vh,28px) clamp(14px,1.7vw,28px);row-gap:clamp(3px,.8vh,9px)}
+.tb:has(.steps) .steps>li::before{width:clamp(36px,5.5vh,54px)}
+.tb:has(.steps) .steps strong{font-size:clamp(14.5px,2.3vh,20px)}
+@media (max-width:1400px){.tb:has(.steps){font-size:clamp(12px,1.82vh,16px)}.tb:has(.steps) .steps>li{padding-block:clamp(9px,1.9vh,24px)}}
+.tb:has(.steps)>.prose{max-width:min(100%,112ch)}.tb:has(.steps)>.prose p{max-width:none}
