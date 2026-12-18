@@ -13,6 +13,9 @@
 <link rel="preload" as="image" href="img/bison-chocolate.webp" imagesrcset="img/m/bison-chocolate.webp 800w, img/bison-chocolate.webp 1600w" imagesizes="(max-width: 760px) 100vw, 60vw" fetchpriority="high">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -26,13 +29,12 @@
       <a href="#catalogue" data-nav="catalogue">Catalogue</a>
     </nav>
     <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav"><span class="hdr__burger" aria-hidden="true"></span><span class="hdr__menu-label">Menu</span></button>
-    <a class="hdr__logo" href="#home"><span class="hdr__logo-name">A.B. &amp; Sons</span><span class="hdr__logo-sub">Leather</span></a>
+    <a class="hdr__logo" href="#home" aria-label="A.B. &amp; Sons Leather, home"><img class="hdr__mark" src="img/brand/patch.webp" alt="A.B. &amp; Sons Leather" width="116" height="116"></a>
     <div class="hdr__tools">
       <a class="hdr__about" href="#about">About us</a>
-      <button class="hdr__contact" type="button" data-contact>Contact us</button>
-      <button class="hdr__cur" type="button">€ EUR</button>
       <button class="hide-sm" type="button">Search</button>
       <button type="button" class="hdr__bag">Bag (<span id="bag-count">0</span>)</button>
+      <span class="hdr__pair"><button class="hdr__contact" type="button" data-contact>Contact us</button><button class="hdr__cur" type="button">€ EUR</button></span>
     </div>
   </div>
   <div class="dd" id="dd" hidden><div class="dd__in wrap"></div></div>

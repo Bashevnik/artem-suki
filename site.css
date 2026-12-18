@@ -798,3 +798,136 @@ html.lb-open{overflow:hidden}
 .pdp__media{width:100%;max-width:max(320px,calc((100svh - var(--hdr) - 16px - 112px) * 4 / 3))}
 @media (max-width:1100px){.pdp__media{margin-inline:auto;max-width:max(320px,calc((100svh - var(--hdr) - 190px) * 4 / 3))}}
 @media (max-width:760px){.pdp__media{max-width:none}}
+
+/* 16.12 — «Таски Саня» п. 15–28: центровка блоков, фото на лендингах меньше, примеры гравировки по три, размеры */
+.tb{justify-items:center;text-align:center;gap:clamp(24px,2.2vw,38px)}
+.tb>h2{margin-inline:auto}
+.tb .cols,.tb .prose{margin-inline:auto;justify-items:center}
+.tb .cols>p,.tb .prose>p{margin-inline:auto}
+.tb .btn{margin-top:clamp(6px,.8vw,14px)}
+.tb .steps,.tb .steps>li{text-align:left}
+.tb .care,.tb .faq{margin-inline:auto;text-align:left}
+.tb .xsell{justify-content:center;text-align:center;margin-top:clamp(20px,2.4vw,40px)}
+.tb .eg{justify-items:center}
+.faq summary{text-align:left}
+.sec.tb .feat{margin-inline:auto;text-align:left}
+
+/* каталог: шапка по центру */
+[data-view=catalogue] .chero__text{justify-items:center;text-align:center}
+[data-view=catalogue] .chero__text h1{margin-inline:auto}
+[data-view=catalogue] .chero__text .cols{margin-inline:auto;justify-items:center}
+[data-view=catalogue] .chero__text .cols>p{margin-inline:auto}
+[data-view=catalogue] .listing__head{justify-content:center;text-align:center}
+
+/* лендинги: фото уже, текст шире, целое фото и весь текст умещаются в экран */
+.split__media{grid-column:1/6;justify-self:center;width:min(100%,calc((100svh - var(--hdr) - 120px) * 4 / 5))}
+.split__body{grid-column:7/13}
+.split--rev .split__media{grid-column:8/13}
+.split--rev .split__body{grid-column:1/7}
+.split__media.frame--cut{width:min(100%,calc((100svh - var(--hdr) - 120px) * 5 / 4))}
+.split__body .prose{max-width:60ch}
+@media (max-width:1100px){
+  .split__media,.split--rev .split__media{grid-column:1/-1;width:100%}
+  .split__body,.split--rev .split__body{grid-column:1/-1}
+}
+
+/* примеры гравировки: три в ряд, остальные по кнопке */
+.eg{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px;margin-inline:auto}
+.eg .frame{aspect-ratio:4/5}
+.eg [hidden]{display:none}
+@media (max-width:760px){.eg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* размер: кнопка Custom size под Standard */
+.sizebtn{margin-top:12px;width:100%}
+.opt .rows+.sizebtn+.talk{margin-top:12px}
+.rows .choice:has(input[value=custom]){display:none}
+.opt:has(input[value=custom]:checked) .sizebtn{--b:var(--ink);--f:var(--cream);background:var(--ink);color:var(--cream)}
+
+/* каталог: отступ под вводным текстом, чтобы он не упирался в плитки (п. 22) */
+[data-view=catalogue] .chero{padding-bottom:clamp(40px,5vw,84px)}
+
+/* 18.12 — логотип: кожаная нашивка (присланная картинка) в шапке и фавикон */
+.hdr .hdr__logo{display:flex;align-items:center;gap:clamp(8px,.8vw,14px)}
+.hdr .hdr__mark{display:block;flex:none;width:clamp(34px,2.9vw,46px);height:auto;aspect-ratio:1;border-radius:4px;box-shadow:0 1px 3px rgba(40,20,8,.28)}
+.hdr .hdr__logo-text{display:grid;justify-items:center;gap:1px;line-height:1}
+@media (max-width:520px){.hdr .hdr__logo-text{display:none}.hdr .hdr__mark{width:38px}}
+
+/* 18.12 (2) — новый круглый логотип по центру шапки: крупный, свисает под планку */
+.hdr .hdr__logo{display:block;position:relative;width:clamp(80px,8.6vw,124px);height:var(--hdr);flex:none;justify-self:center}
+.hdr .hdr__mark{position:absolute;left:0;top:clamp(4px,.5vw,8px);width:100%;height:auto;aspect-ratio:1;border-radius:50%;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(40,20,8,.28));transition:transform .5s var(--ease)}
+.hdr .hdr__logo:hover .hdr__mark{transform:scale(1.04)}
+@media (max-width:520px){.hdr .hdr__logo{width:60px}.hdr .hdr__mark{top:2px}}
+
+/* 18.12 (3) — шапка выше, знак целиком внутри планки и на одной оси с текстом меню */
+:root{--hdr:96px}
+@media (max-width:1180px){:root{--hdr:84px}}
+@media (max-width:760px){:root{--hdr:68px}}
+.hdr .hdr__logo{width:clamp(66px,5.9vw,86px);height:var(--hdr)}
+.hdr .hdr__mark{top:50%;left:0;transform:translateY(-50%);filter:drop-shadow(0 3px 7px rgba(40,20,8,.26))}
+.hdr .hdr__logo:hover .hdr__mark{transform:translateY(-50%) scale(1.05)}
+@media (max-width:760px){.hdr .hdr__logo{width:54px}}
+
+/* 18.12 (4) — Contact us и валюта в самом правом краю шапки, между ними маленький зазор */
+.hdr__pair{display:flex;align-items:center;gap:8px}
+.hdr__tools{gap:clamp(16px,2vw,30px)}
+
+/* 18.12 (4) — две колонки текста выровнены по общей горизонтальной оси (по центру) */
+.tb .cols,.chero__text .cols{align-items:start}
+
+/* 18.12 (5) — блок «How to choose»: карточки с иконками, большая цифра-контур, подъём и латунная черта при наведении */
+.steps{counter-reset:st;gap:clamp(14px,1.4vw,24px)}
+.steps>li{position:relative;overflow:hidden;border:1px solid var(--line);border-top:1px solid var(--line);background:color-mix(in oklab,var(--paper-2) 70%,var(--paper));padding:clamp(24px,2.2vw,36px) clamp(20px,2vw,32px) clamp(26px,2.4vw,38px);gap:clamp(16px,1.4vw,22px);transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-color .55s}
+.steps>li::before{content:"";width:clamp(52px,4.2vw,64px);aspect-ratio:1;border-radius:50%;background-color:var(--ink);background-position:center;background-repeat:no-repeat;background-size:48%;transition:background-color .45s var(--ease),transform .55s var(--ease)}
+.steps>li:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='12' rx='2'/%3E%3Cpath d='M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/%3E%3C/svg%3E")}
+.steps>li:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17 17 3l4 4L7 21z'/%3E%3Cpath d='m7 13 2 2m1-5 2 2m1-5 2 2'/%3E%3C/svg%3E")}
+.steps>li:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/%3E%3Cpath d='m19 16 .7 1.8L21.500 18.500l-1.800.7L19 21l-.7-1.800L16.500 18.500l1.800-.7z'/%3E%3C/svg%3E")}
+.steps>li:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1EA' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='8' width='14' height='8' rx='2'/%3E%3Cpath d='M2 12h3m14 0h3M12 8v8'/%3E%3Ccircle cx='12' cy='12' r='1.200'/%3E%3C/svg%3E")}
+.steps>li::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.steps>li:hover{transform:translateY(-5px);border-color:color-mix(in oklab,var(--brass) 55%,var(--line));box-shadow:0 24px 40px -28px rgba(40,24,10,.45)}
+.steps>li:hover::before{background-color:var(--brass);transform:rotate(-8deg) scale(1.06)}
+.steps>li:hover::after{transform:scaleX(1)}
+.steps .steps__n{position:absolute;right:clamp(14px,1.4vw,22px);top:clamp(6px,.8vw,12px);font-size:clamp(70px,7vw,118px);font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1.2px color-mix(in oklab,var(--ink) 22%,transparent);pointer-events:none;user-select:none}
+.steps strong{font-size:clamp(17px,1.25vw,20px);line-height:1.25;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){.steps>li,.steps>li::before,.steps>li::after{transition:none}.steps>li:hover{transform:none}}
+
+/* 18.12 (5) — по просьбе заказчика логотип квадратный и по центру, хедер крупнее */
+:root{--hdr:120px}
+@media (max-width:1180px){:root{--hdr:100px}}
+@media (max-width:760px){:root{--hdr:76px}}
+.hdr .hdr__logo{width:clamp(84px,7.4vw,104px)}
+.hdr .hdr__mark{border-radius:6px;filter:drop-shadow(0 4px 9px rgba(40,20,8,.3))}
+@media (max-width:1180px){.hdr .hdr__logo{width:clamp(76px,9vw,92px)}}
+@media (max-width:760px){.hdr .hdr__logo{width:60px}}
+
+/* 18.12 (6): две колонки текста — верх по одной линии */
+.tb .cols,.chero__text .cols{align-items:start}
+.tb .cols>*,.chero__text .cols>*{margin-top:0}
+.tb .cols p,.chero__text .cols p{margin-top:0}
+
+/* 18.12 (7): лендинги — экран целиком: фото без кадрирования, весь текст помещается; центр у шапок категорий */
+.split{--avail:calc(100svh - var(--hdr) - 64px)}
+.sec:has(.split){padding-block:clamp(20px,3.5vh,44px)}
+.split__media:not(.frame--cut){aspect-ratio:auto;background:none;width:100%;display:grid;place-items:center;justify-self:center}
+.split__media:not(.frame--cut)>img,.split__media:not(.frame--cut)>img.par{position:static;top:0;width:auto;height:auto;max-width:100%;max-height:var(--avail);object-fit:contain;display:block}
+.split__media.frame--cut{width:min(100%,calc(var(--avail) * 5 / 4))}
+.split__media{grid-column:1/6}
+.split__body{grid-column:6/13;padding-left:clamp(0px,2vw,36px)}
+.split--rev .split__media{grid-column:8/13}
+.split--rev .split__body{grid-column:1/8;padding-left:0;padding-right:clamp(0px,2vw,36px)}
+.split__body{font-size:clamp(13px,2vh,16.5px);gap:clamp(10px,1.8vh,22px)}
+.split__body .prose{max-width:none;gap:.9em}
+.split__body p{font-size:inherit;line-height:1.5}
+.split__body h2{font-size:clamp(24px,min(3.2vw,5.2vh),48px)}
+@media (max-width:1100px){.split__body,.split--rev .split__body{padding:0}.split__media:not(.frame--cut)>img{max-height:70svh}}
+[data-view=backpacks] .chero__text,[data-view=travel-bags] .chero__text,[data-view=messenger-bags] .chero__text{justify-items:center;text-align:center}
+[data-view=backpacks] .chero__text h1,[data-view=travel-bags] .chero__text h1,[data-view=messenger-bags] .chero__text h1{margin-inline:auto}
+[data-view=backpacks] .chero__text .cols,[data-view=travel-bags] .chero__text .cols,[data-view=messenger-bags] .chero__text .cols{margin-inline:auto;justify-items:center}
+[data-view=backpacks] .chero__text .cols>p,[data-view=travel-bags] .chero__text .cols>p,[data-view=messenger-bags] .chero__text .cols>p{margin-inline:auto}
+.sec.split{padding-block:clamp(16px,3vh,36px)}
+.split__media>img.par{transform:none!important;translate:none!important}
+.split__body{font-size:clamp(12.5px,1.85vh,16px)}
+.split__body .prose{gap:.8em}
+@media (min-width:1100px){.split__body .prose{column-count:2;column-gap:clamp(24px,2.4vw,44px)}.split__body .prose p{break-inside:avoid-column}}
+.hdr{transition:transform .45s var(--ease),background-color .45s var(--ease),color .45s var(--ease),border-color .45s}
+.hdr.is-away{transform:translateY(-105%)}
+[data-view=backpacks] .chero,[data-view=travel-bags] .chero,[data-view=messenger-bags] .chero{padding-bottom:clamp(40px,5vw,84px)}
