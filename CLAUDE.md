@@ -125,3 +125,17 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
 Почему не workflow: у токена `gh` нет права `workflow`, GitHub отклоняет пуш
 файла `.github/workflows/*`. Если Саша даст это право (`gh auth refresh -s workflow`),
 можно вернуть автодеплой через Actions и больше не трогать `gh-pages` руками.
+
+## SEO: страницы собираются, не правятся руками
+
+`node tools/build-index.js` (он вызывает `tools/build-pages.js`) строит из `concept/page.html` по файлу на страницу:
+`index.html`, `catalogue.html`, `backpacks.html`, `travel-bags.html`, `messenger-bags.html`, `about.html`,
+`privacy/terms/cookies/impressum.html`, `bag-<id>.html` на каждую модель, плюс `sitemap.xml` и `robots.txt`.
+Всё это сгенерировано: руками не править, брать из `page.html` и `data.js`.
+
+- Тайтл и description страниц лежат в `META` в `data.js` (дословно из ТЗ); для товаров их строит `productMeta(m)` там же.
+- В HTML каждой страницы ровно один `<h1>`: чужие виды лежат внутри `<script type="text/html">` и подставляются до `app.js`,
+  а у скрытых видов заголовок на лету становится обычным блоком. Сборка падает, если h1 не один.
+- Адрес сайта для canonical, og:url и sitemap берётся из `SITE_URL`. Когда появится домен:
+  `SITE_URL=https://домен/ node tools/build-index.js`.
+- Новый вид или страница: добавить в `page.html` и в список `pages` в `build-pages.js`.

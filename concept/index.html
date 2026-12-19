@@ -3,10 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta charset="utf-8">
-<title>A.B. &amp; Sons Homepage</title>
+<title>Premium Leather Bags &amp; Handmade Messengers | Leather Duffle Bag</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Shop premium genuine leather bags, including handmade leather duffle bags for men. Explore Crazy Horse &amp; Saffiano styles. Find your perfect travel bag and shop today!">
+<link rel="canonical" href="https://bashevnik.github.io/artem-suki/">
+<meta property="og:site_name" content="A.B. &amp; Sons Leather">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Premium Leather Bags &amp; Handmade Messengers | Leather Duffle Bag">
+<meta property="og:description" content="Shop premium genuine leather bags, including handmade leather duffle bags for men. Explore Crazy Horse &amp; Saffiano styles. Find your perfect travel bag and shop today!">
+<meta property="og:url" content="https://bashevnik.github.io/artem-suki/">
+<meta property="og:image" content="https://bashevnik.github.io/artem-suki/img/bison-chocolate.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Premium Leather Bags &amp; Handmade Messengers | Leather Duffle Bag">
+<meta name="twitter:description" content="Shop premium genuine leather bags, including handmade leather duffle bags for men. Explore Crazy Horse &amp; Saffiano styles. Find your perfect travel bag and shop today!">
+<meta name="twitter:image" content="https://bashevnik.github.io/artem-suki/img/bison-chocolate.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"A.B. & Sons Leather","url":"https://bashevnik.github.io/artem-suki/","logo":"https://bashevnik.github.io/artem-suki/img/brand/patch.webp"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"A.B. & Sons Leather","url":"https://bashevnik.github.io/artem-suki/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;family=Archivo:wdth,wght@62,800..900&amp;display=swap">
@@ -252,7 +264,105 @@
 </main>
 
 <!-- ===================== CATALOGUE (ТЗ Каталог) ===================== -->
-<main class="view" data-view="catalogue" hidden>
+<main class="view" data-view="catalogue" hidden data-shell="catalogue"></main>
+
+<!-- ===================== TRAVEL BAGS (ТЗ Дорожные Сумки) ===================== -->
+<main class="view" data-view="travel-bags" hidden data-shell="travel-bags"></main>
+
+<!-- ===================== BACKPACKS (ТЗ Рюкзаки) ===================== -->
+<main class="view" data-view="backpacks" hidden data-shell="backpacks"></main>
+
+<!-- ===================== MESSENGER BAGS (ТЗ Мессенджеры) ===================== -->
+<main class="view" data-view="messenger-bags" hidden data-shell="messenger-bags"></main>
+
+<!-- ===================== PRODUCT (ТЗ «Инфо»: страница товара с конструктором) ===================== -->
+<main class="view" data-view="product" hidden data-shell="product"></main>
+
+<!-- ===================== LEGAL (шаблоны: данные продавца в [скобках] заполнить, тексты проверить юристом) ===================== -->
+<main class="view about" data-view="about" hidden data-shell="about"></main>
+
+<main class="view legal wrap" data-view="privacy" hidden data-shell="privacy"></main>
+
+<main class="view legal wrap" data-view="terms" hidden data-shell="terms"></main>
+
+<main class="view legal wrap" data-view="cookies" hidden data-shell="cookies"></main>
+
+<main class="view legal wrap" data-view="impressum" hidden data-shell="impressum"></main>
+
+<section class="sec wrap news" aria-label="Newsletter">
+  <div class="news__txt">
+    <p class="lab">Newsletter</p>
+    <p class="news__title">Subscribe and your first engraving is free</p>
+    <button class="btn btn--line news__more" type="button" data-open-pop>Subscribe with name and phone <span class="ar" aria-hidden="true"></span></button>
+  </div>
+  <form id="news-form" novalidate>
+    <label class="lab" for="news-email">Email</label>
+    <div class="news__row">
+      <input id="news-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <button type="submit">Subscribe</button>
+    </div>
+    <p class="news__note" id="news-note" aria-live="polite"></p>
+  </form>
+</section>
+
+<footer class="foot wrap" id="site-foot">
+  <div class="foot__cols">
+    <div class="foot__col"><p class="lab">Shop</p><a href="#travel-bags">Travel Bags</a><a href="#backpacks">Backpacks</a><a href="#messenger-bags">Messenger Bags</a><a href="#catalogue">Catalogue</a></div>
+    <div class="foot__col"><p class="lab">Leather</p><a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a></div>
+    <div class="foot__col"><p class="lab">Company</p><a href="#about">About us</a><button type="button" data-contact="corporate">Corporate orders</button><button type="button" data-contact>Contact us</button></div>
+    <div class="foot__col"><p class="lab">Legal</p><a href="#privacy">Privacy policy</a><a href="#terms">Terms of sale</a><a href="#cookies">Cookie policy</a><a href="#impressum">Impressum</a></div>
+    <div class="foot__col"><p class="lab">Made to order</p><p>Every bag is cut and stitched by hand after you order it, in 10–14 days. Free delivery. Laser engraving <span data-eur="10" data-pre="from ">from 10 €</span>.</p></div>
+  </div>
+  <p class="foot__mark" aria-hidden="true"><span>A.B. &amp; Sons</span></p>
+  <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span><span class="foot__test">Header for A/B test: <button type="button" data-hdr-set="menu">A · Menu</button> <button type="button" data-hdr-set="classic">B · Classic</button></span><span>Site concept · working brand name</span></div>
+</footer>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title" hidden>
+  <div class="pop__veil" data-pop-close></div>
+  <div class="pop__box">
+    <figure class="pop__img"><img src="img/eg/lac.webp" alt="Caduceus and initials L.A.C. laser-engraved on an olive leather bag" loading="lazy"></figure>
+    <form class="pop__form" id="pop-form" novalidate>
+      <button class="pop__x" type="button" data-pop-close aria-label="Close">Close</button>
+      <p class="lab">Newsletter</p>
+      <p class="pop__title" id="pop-title">Your first engraving is free</p>
+      <p class="pop__text">Subscribe for new bags and offers. We send a code for a free laser engraving on your first order.</p>
+      <div class="field"><label for="pop-name">Full name</label><input id="pop-name" name="name" autocomplete="name" required></div>
+      <div class="pop__row"><div class="field"><label for="pop-email">Email</label><input id="pop-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="pop-phone">Phone</label><input id="pop-phone" name="phone" type="tel" autocomplete="tel" required></div></div>
+      <label class="pop__ok"><input type="checkbox" name="consent" required> <span>I agree to receive emails and messages and accept the <a href="#privacy">privacy policy</a>.</span></label>
+      <button class="btn btn--block" type="submit">Get my free engraving <span class="ar" aria-hidden="true"></span></button>
+      <p class="pop__note" id="pop-note" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<div class="pop" id="contact" role="dialog" aria-modal="true" aria-labelledby="ct-title" hidden>
+  <div class="pop__veil" data-pop-close></div>
+  <div class="pop__box">
+    <figure class="pop__img"><img src="img/eg/tennis.webp" alt="Tennis rackets and initials DV laser-engraved on dark leather" loading="lazy"></figure>
+    <form class="pop__form" id="ct-form" novalidate>
+      <button class="pop__x" type="button" data-pop-close aria-label="Close">Close</button>
+      <p class="lab">Contact us</p>
+      <p class="pop__title" id="ct-title">Let’s talk about your bag</p>
+      <p class="pop__text">Engraving spot and size, a drawing or logo, a custom size, a corporate order: tell us what you need and we will reply with options and a price.</p>
+      <fieldset class="topics"><legend>Topic</legend>
+        <label class="topic"><input type="radio" name="topic" value="engraving" checked><span>Engraving</span></label>
+        <label class="topic"><input type="radio" name="topic" value="size"><span>Custom size</span></label>
+        <label class="topic"><input type="radio" name="topic" value="corporate"><span>Corporate order</span></label>
+        <label class="topic"><input type="radio" name="topic" value="other"><span>Something else</span></label>
+      </fieldset>
+      <div class="pop__row"><div class="field"><label for="ct-name">Full name</label><input id="ct-name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="ct-email">Email or phone</label><input id="ct-email" name="contact" autocomplete="email" required></div></div>
+      <div class="field"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" rows="3" required></textarea></div>
+      <button class="btn btn--block" type="submit">Send message <span class="ar" aria-hidden="true"></span></button>
+      <p class="pop__note" id="ct-note" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<button class="fab" type="button" data-contact aria-label="Contact us">Contact us</button>
+
+<script type="text/html" id="abs-views"><main class="view" data-view="catalogue" hidden>
   <section class="chero" style="--tint:#DCD9D0">
     <div class="wrap chero__text">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><span>Catalogue</span></nav>
@@ -358,8 +468,6 @@
     </div>
   </section>
 </main>
-
-<!-- ===================== TRAVEL BAGS (ТЗ Дорожные Сумки) ===================== -->
 <main class="view" data-view="travel-bags" hidden>
   <section class="chero" style="--tint:#DFCDBA">
     <div class="wrap chero__text">
@@ -458,8 +566,6 @@
     <p class="xsell">Also in the catalogue: <a href="#catalogue">leather backpacks</a> <a href="#catalogue">leather messenger bags</a></p>
   </section>
 </main>
-
-<!-- ===================== BACKPACKS (ТЗ Рюкзаки) ===================== -->
 <main class="view" data-view="backpacks" hidden>
   <section class="chero" style="--tint:#D4D2C1">
     <div class="wrap chero__text">
@@ -566,8 +672,6 @@
     <p class="xsell">Also for travel: <a href="#travel-bags">leather duffle bags</a></p>
   </section>
 </main>
-
-<!-- ===================== MESSENGER BAGS (ТЗ Мессенджеры) ===================== -->
 <main class="view" data-view="messenger-bags" hidden>
   <section class="chero" style="--tint:#DECCBE">
     <div class="wrap chero__text">
@@ -663,13 +767,9 @@
     <p class="xsell">Also in the catalogue: <a href="#backpacks">leather backpacks</a></p>
   </section>
 </main>
-
-<!-- ===================== PRODUCT (ТЗ «Инфо»: страница товара с конструктором) ===================== -->
 <main class="view" data-view="product" hidden>
   <div class="pdp wrap" id="pdp"></div>
 </main>
-
-<!-- ===================== LEGAL (шаблоны: данные продавца в [скобках] заполнить, тексты проверить юристом) ===================== -->
 <main class="view about" data-view="about" hidden>
   <!-- Текст дословно из документа Артёма «About us ТЗ + Контент». Ровно 2 CTA и 2 изображения, как требует бриф. -->
   <section class="chero" style="--tint:#DFCDBA">
@@ -738,7 +838,6 @@
     <div class="ab-cta-row"><a class="btn" href="#home">Shop the Main Collection &amp; Find Your Perfect Bag <span class="ar" aria-hidden="true"></span></a></div>
   </section>
 </main>
-
 <main class="view legal wrap" data-view="privacy" hidden>
   <p class="lab">Legal</p>
   <h1>Privacy policy</h1>
@@ -766,7 +865,6 @@
   <h2>Your rights</h2>
   <p>You can ask for access, correction, deletion, restriction or a copy of your data, object to processing and withdraw consent at any time. Write to [email address]. You also have the right to complain to a data protection authority, for example in the country where you live.</p>
 </main>
-
 <main class="view legal wrap" data-view="terms" hidden>
   <p class="lab">Legal</p>
   <h1>Terms of sale</h1>
@@ -786,7 +884,6 @@
   <h2>Disputes</h2>
   <p>Write to us first at [email address]; we will try to solve it quickly. These terms are governed by the law of [country], without depriving consumers of the protection of the law of their country of residence.</p>
 </main>
-
 <main class="view legal wrap" data-view="cookies" hidden>
   <p class="lab">Legal</p>
   <h1>Cookie policy</h1>
@@ -800,7 +897,6 @@
   <p>These entries are necessary for the functions you use, do not identify you and are not shared with anyone. We do not use advertising or analytics cookies at the moment. If we add them, we will ask for your consent first and list them here.</p>
   <p>You can delete these entries at any time in your browser settings.</p>
 </main>
-
 <main class="view legal wrap" data-view="impressum" hidden>
   <p class="lab">Legal</p>
   <h1>Impressum</h1>
@@ -813,81 +909,34 @@
     <dt>Contact</dt><dd>[Email address] · [Phone]</dd>
   </dl>
   <p>We are not obliged and not willing to take part in dispute resolution proceedings before a consumer arbitration board, but we will always try to solve a problem with you directly.</p>
-</main>
-
-<section class="sec wrap news" aria-label="Newsletter">
-  <div class="news__txt">
-    <p class="lab">Newsletter</p>
-    <p class="news__title">Subscribe and your first engraving is free</p>
-    <button class="btn btn--line news__more" type="button" data-open-pop>Subscribe with name and phone <span class="ar" aria-hidden="true"></span></button>
-  </div>
-  <form id="news-form" novalidate>
-    <label class="lab" for="news-email">Email</label>
-    <div class="news__row">
-      <input id="news-email" type="email" placeholder="you@example.com" autocomplete="email">
-      <button type="submit">Subscribe</button>
-    </div>
-    <p class="news__note" id="news-note" aria-live="polite"></p>
-  </form>
-</section>
-
-<footer class="foot wrap" id="site-foot">
-  <div class="foot__cols">
-    <div class="foot__col"><p class="lab">Shop</p><a href="#travel-bags">Travel Bags</a><a href="#backpacks">Backpacks</a><a href="#messenger-bags">Messenger Bags</a><a href="#catalogue">Catalogue</a></div>
-    <div class="foot__col"><p class="lab">Leather</p><a href="#leather-crazy-horse">Crazy Horse</a><a href="#leather-saffiano">Saffiano</a><a href="#leather-kentucky">Kentucky</a></div>
-    <div class="foot__col"><p class="lab">Company</p><a href="#about">About us</a><button type="button" data-contact="corporate">Corporate orders</button><button type="button" data-contact>Contact us</button></div>
-    <div class="foot__col"><p class="lab">Legal</p><a href="#privacy">Privacy policy</a><a href="#terms">Terms of sale</a><a href="#cookies">Cookie policy</a><a href="#impressum">Impressum</a></div>
-    <div class="foot__col"><p class="lab">Made to order</p><p>Every bag is cut and stitched by hand after you order it, in 10–14 days. Free delivery. Laser engraving <span data-eur="10" data-pre="from ">from 10 €</span>.</p></div>
-  </div>
-  <p class="foot__mark" aria-hidden="true"><span>A.B. &amp; Sons</span></p>
-  <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span><span class="foot__test">Header for A/B test: <button type="button" data-hdr-set="menu">A · Menu</button> <button type="button" data-hdr-set="classic">B · Classic</button></span><span>Site concept · working brand name</span></div>
-</footer>
-
-<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title" hidden>
-  <div class="pop__veil" data-pop-close></div>
-  <div class="pop__box">
-    <figure class="pop__img"><img src="img/eg/lac.webp" alt="Caduceus and initials L.A.C. laser-engraved on an olive leather bag" loading="lazy"></figure>
-    <form class="pop__form" id="pop-form" novalidate>
-      <button class="pop__x" type="button" data-pop-close aria-label="Close">Close</button>
-      <p class="lab">Newsletter</p>
-      <p class="pop__title" id="pop-title">Your first engraving is free</p>
-      <p class="pop__text">Subscribe for new bags and offers. We send a code for a free laser engraving on your first order.</p>
-      <div class="field"><label for="pop-name">Full name</label><input id="pop-name" name="name" autocomplete="name" required></div>
-      <div class="pop__row"><div class="field"><label for="pop-email">Email</label><input id="pop-email" name="email" type="email" autocomplete="email" required></div>
-      <div class="field"><label for="pop-phone">Phone</label><input id="pop-phone" name="phone" type="tel" autocomplete="tel" required></div></div>
-      <label class="pop__ok"><input type="checkbox" name="consent" required> <span>I agree to receive emails and messages and accept the <a href="#privacy">privacy policy</a>.</span></label>
-      <button class="btn btn--block" type="submit">Get my free engraving <span class="ar" aria-hidden="true"></span></button>
-      <p class="pop__note" id="pop-note" aria-live="polite"></p>
-    </form>
-  </div>
-</div>
-
-<div class="pop" id="contact" role="dialog" aria-modal="true" aria-labelledby="ct-title" hidden>
-  <div class="pop__veil" data-pop-close></div>
-  <div class="pop__box">
-    <figure class="pop__img"><img src="img/eg/tennis.webp" alt="Tennis rackets and initials DV laser-engraved on dark leather" loading="lazy"></figure>
-    <form class="pop__form" id="ct-form" novalidate>
-      <button class="pop__x" type="button" data-pop-close aria-label="Close">Close</button>
-      <p class="lab">Contact us</p>
-      <p class="pop__title" id="ct-title">Let’s talk about your bag</p>
-      <p class="pop__text">Engraving spot and size, a drawing or logo, a custom size, a corporate order: tell us what you need and we will reply with options and a price.</p>
-      <fieldset class="topics"><legend>Topic</legend>
-        <label class="topic"><input type="radio" name="topic" value="engraving" checked><span>Engraving</span></label>
-        <label class="topic"><input type="radio" name="topic" value="size"><span>Custom size</span></label>
-        <label class="topic"><input type="radio" name="topic" value="corporate"><span>Corporate order</span></label>
-        <label class="topic"><input type="radio" name="topic" value="other"><span>Something else</span></label>
-      </fieldset>
-      <div class="pop__row"><div class="field"><label for="ct-name">Full name</label><input id="ct-name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="ct-email">Email or phone</label><input id="ct-email" name="contact" autocomplete="email" required></div></div>
-      <div class="field"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" rows="3" required></textarea></div>
-      <button class="btn btn--block" type="submit">Send message <span class="ar" aria-hidden="true"></span></button>
-      <p class="pop__note" id="ct-note" aria-live="polite"></p>
-    </form>
-  </div>
-</div>
-
-<button class="fab" type="button" data-contact aria-label="Contact us">Contact us</button>
-
+</main></script>
+<script>(function(){
+  window.__PAGE="";
+  var SITE="https://bashevnik.github.io/artem-suki/",tpl=document.getElementById('abs-views');
+  if(tpl){var t=document.createElement('template');t.innerHTML=tpl.textContent;
+    t.content.querySelectorAll('.view').forEach(function(v){v.hidden=true;var s=document.querySelector('.view[data-shell="'+v.getAttribute('data-view')+'"]');if(s)s.replaceWith(v);});
+    tpl.remove();}
+  // ровно один <h1> в разметке: у скрытых видов заголовок становится обычным блоком и возвращается, когда вид открыт
+  function fix(v){var on=!v.hidden,list=v.querySelectorAll(on?'[data-h1]':'h1');
+    for(var i=0;i<list.length;i++){var h=list[i],n=document.createElement(on?'h1':'div'),a=h.attributes;
+      for(var k=0;k<a.length;k++)n.setAttribute(a[k].name,a[k].value);
+      if(on){n.removeAttribute('role');n.removeAttribute('aria-level');n.removeAttribute('data-h1');}
+      else{n.setAttribute('role','heading');n.setAttribute('aria-level','2');n.setAttribute('data-h1','');}
+      while(h.firstChild)n.appendChild(h.firstChild);h.replaceWith(n);}}
+  var vs=document.querySelectorAll('.view');
+  vs.forEach(fix);
+  var mo=new MutationObserver(function(ms){ms.forEach(function(m){fix(m.target);});});
+  vs.forEach(function(v){mo.observe(v,{attributes:true,attributeFilter:['hidden']});});
+  // canonical и Open Graph следуют за страницей, когда посетитель переходит по сайту без перезагрузки
+  function set(sel,val){var e=document.querySelector(sel);if(e)e.setAttribute(sel.indexOf('link')===0?'href':'content',val);}
+  function sync(){var v=document.querySelector('.view:not([hidden])');if(!v)return;var n=v.getAttribute('data-view'),r=n==='home'?'':n;
+    if(n==='product'){var h=decodeURIComponent(location.hash.replace('#',''))||window.__PAGE;r=h.indexOf('bag-')===0?h:'';}
+    var d=document.querySelector('meta[name="description"]'),u=SITE+r;
+    set('link[rel="canonical"]',u);set('meta[property="og:url"]',u);
+    set('meta[property="og:title"]',document.title);set('meta[name="twitter:title"]',document.title);
+    if(d){set('meta[property="og:description"]',d.content);set('meta[name="twitter:description"]',d.content);}}
+  new MutationObserver(function(){setTimeout(sync,0);}).observe(document.querySelector('title'),{childList:true,characterData:true,subtree:true});
+})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>

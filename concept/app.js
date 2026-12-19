@@ -1,5 +1,5 @@
 (() => {
-  const { ORDER_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
+  const { ORDER_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
   const BBOX = window.BBOX || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1213,7 +1213,9 @@
       G.from($$('.pdp__title, .opt', box), { y: 34, duration: 1, ease: 'expo.out', stagger: 0.05 });
     }
     if (G && ST && !reduce) $$('.par', box).forEach(el => G.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
-    document.title = `${m.name} ${m.type} | A.B. & Sons`;
+    const pm = productMeta(m);
+    document.title = pm[0];
+    document.querySelector('meta[name="description"]').setAttribute('content', pm[1]);
   }
 
   /* ---------- router: pages per the brief ---------- */
@@ -1242,17 +1244,11 @@
       for (let j = 0; j < 3; j++) next();
     }), 500);
   }
-  const LEGAL = {
-    privacy: ['Privacy Policy | A.B. & Sons', 'How A.B. & Sons collects, uses and protects your personal data.'],
-    terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
-    cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
-    impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
-    about: ['Handmade Leather Bags | Our Story in Premium Genuine Leather', 'Discover the story behind our handmade leather bags. We craft premium genuine leather goods, from Crazy Horse to Saffiano. Explore our commitment to quality today!'],
-  };
   const rendered = new Set();
   const metaDesc = document.querySelector('meta[name="description"]');
   function parse(hash) {
-    const h = decodeURIComponent((hash || '').replace(/^#/, ''));
+    // без хэша открывается страница самого файла: backpacks.html → Backpacks, bag-bison.html → Bison
+    const h = decodeURIComponent((hash || '').replace(/^#/, '')) || window.__PAGE || '';
     if (!h || h === 'home' || h === 'top') return { view: 'home' };
     if (views[h] && h !== 'product') return { view: h };
     if (h.startsWith('bag-') && byId[h.slice(4)]) return { view: 'product', id: h.slice(4) };
@@ -1270,7 +1266,7 @@
       current = route.view;
       if (route.view === 'product') { renderProduct(route.id); lastProduct = route.id; }
       else {
-        const meta = META[route.view] || LEGAL[route.view];
+        const meta = META[route.view];
         if (meta) { document.title = meta[0]; metaDesc.setAttribute('content', meta[1]); }
         if (!rendered.has(route.view)) { $$('[data-lineup]', views[route.view]).forEach(renderLineup); rendered.add(route.view); }
       }

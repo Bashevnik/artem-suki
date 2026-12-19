@@ -150,6 +150,12 @@ window.SITE = (() => {
     catalogue: ['Leather Computer Bag & Accessories | Best Laptop Bags for Men', 'Explore our premium bag leather catalogue. Shop leather messenger bags, leather backpacks, and the best laptop bags for men. Find your perfect style and shop today!'],
     'travel-bags': ['Leather Duffle Bag & Travel Gear | Premium Duffle Bag for Men', 'Shop our premium leather duffle bag collection. Perfect leather travel bag, weekender, and gym gear. Find the ideal duffle bag for men and upgrade your style today!'],
     backpacks: ['Leather Backpacks for Men & Urban Gear | Leather Laptop Backpack', 'Shop the best leather backpacks for men. Upgrade from canvas to a premium leather laptop backpack, rucksack, or travel bag. Find your style and shop today!'],
+    // страница About и юридические — тоже здесь, чтобы сборка и сайт брали текст из одного места
+    about: ['Handmade Leather Bags | Our Story in Premium Genuine Leather', 'Discover the story behind our handmade leather bags. We craft premium genuine leather goods, from Crazy Horse to Saffiano. Explore our commitment to quality today!'],
+    privacy: ['Privacy Policy | A.B. & Sons', 'How A.B. & Sons collects, uses and protects your personal data.'],
+    terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
+    cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
+    impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
     'messenger-bags': ['Leather Laptop Bag & Briefcases | Shop Premium Messenger Bags', 'Shop premium leather laptop bags, briefcases, and messenger bags for men. Find the perfect attache case or laptop messenger bag. Upgrade your style and shop today!'],
   };
 
@@ -199,5 +205,11 @@ window.SITE = (() => {
     { f: '8', alt: 'Initials RC engraved on a brown leather bag' },
   ];
 
-  return { ORDER_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
+  // тайтл и описание страницы товара: одна функция и для сайта, и для сборки статических страниц
+  const productMeta = m => [
+    `${m.name} Handmade Leather ${m.type.toLowerCase()} | A.B. & Sons`,
+    `${m.name}: handmade ${m.leather} ${m.type.toLowerCase()}, made to order in ${m.lead}. Choose colour, leather and laser engraving.`,
+  ];
+
+  return { ORDER_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
 })();
