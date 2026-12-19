@@ -19,6 +19,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-deploy-'));
 })(src, tmp);
 fs.writeFileSync(path.join(tmp, '.nojekyll'), '');
 run(tmp, 'init', '-q', '-b', 'gh-pages');
+run(tmp, 'config', 'core.autocrlf', 'false');
 run(tmp, 'add', '-A');
 run(tmp, '-c', 'user.name=' + name, '-c', 'user.email=' + mail, 'commit', '-q', '-m', 'Deploy ' + run(root, 'rev-parse', '--short', 'HEAD'));
 run(tmp, 'push', '-f', remote, 'gh-pages');
