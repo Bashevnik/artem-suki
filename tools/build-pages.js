@@ -8,7 +8,7 @@
 // Домен: SITE_URL=https://example.com/ node tools/build-index.js  (по умолчанию — адрес на GitHub Pages)
 const fs = require('fs'), path = require('path');
 
-const SITE = (process.env.SITE_URL || 'https://bashevnik.github.io/artem-suki/').replace(/\/?$/, '/');
+const SITE = (process.env.SITE_URL || 'https://ab-and-sons.com/').replace(/\/?$/, '/');
 const dir = path.join(__dirname, '..', 'concept');
 const src = fs.readFileSync(path.join(dir, 'page.html'), 'utf8').replace(/\r\n/g, '\n');
 

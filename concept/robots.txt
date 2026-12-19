@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bashevnik.github.io/artem-suki/sitemap.xml
+Sitemap: https://ab-and-sons.com/sitemap.xml
