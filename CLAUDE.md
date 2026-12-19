@@ -60,6 +60,7 @@
 
 ```bash
 node tools/build-index.js              # page.html → index.html, после любой правки разметки
+node tools/deploy.js                    # ветка gh-pages = concept/ без page.html и options.html (после коммита в main)
 node "<scratchpad>/serve.js"           # статика на 8765; с file:// canvas не читает пиксели
 cd tools && node cdp.js 9333 ./check-site.js     # 16 проверок кликами
 cd tools && node cdp.js 9333 ./check-colours.js  # 15 моделей на смену цветов
@@ -117,8 +118,7 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
     node tools/build-index.js
     git add -A && git commit -m "..."
     git push origin main
-    git branch -D gh-pages 2>/dev/null; git subtree split --prefix concept -b gh-pages
-    git push -f origin gh-pages
+    node tools/deploy.js   # gh-pages = concept/ без page.html и options.html (на сайте им не место: в page.html десять h1)
 
 Сборка Pages идёт пару минут. Проверить: `gh api repos/Bashevnik/artem-suki/pages/builds/latest --jq .status`.
 
