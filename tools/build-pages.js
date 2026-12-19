@@ -92,7 +92,7 @@ function bootScript(p) {
   if(tpl){var t=document.createElement('template');t.innerHTML=tpl.textContent;
     t.content.querySelectorAll('.view').forEach(function(v){v.hidden=true;var s=document.querySelector('.view[data-shell="'+v.getAttribute('data-view')+'"]');if(s)s.replaceWith(v);});
     tpl.remove();}
-  // ровно один <h1> в разметке: у скрытых видов заголовок становится обычным блоком и возвращается, когда вид открыт
+  // один заголовок первого уровня на страницу: у скрытых видов заголовок становится обычным блоком и возвращается, когда вид открыт
   function fix(v){var on=!v.hidden,list=v.querySelectorAll(on?'[data-h1]':'h1');
     for(var i=0;i<list.length;i++){var h=list[i],n=document.createElement(on?'h1':'div'),a=h.attributes;
       for(var k=0;k<a.length;k++)n.setAttribute(a[k].name,a[k].value);
@@ -132,7 +132,8 @@ function bodyFor(p) {
       }
       out += html;
     } else {
-      stash.push(v.html);
+      // в заготовке заголовок — div[data-h1]: простой краулер не должен видеть второй <h1> в тексте скрипта
+      stash.push(v.html.replace(/<h1(?=[\s>])/g, '<div data-h1 role="heading" aria-level="2"').replace(/<\/h1>/g, '</div>'));
       const open = v.html.match(/^<main[^>]*>/)[0].replace(/\s+hidden(?=[\s>])/, '');
       out += open.replace(/>$/, ` hidden data-shell="${v.name}"></main>`);
     }
@@ -151,8 +152,7 @@ for (const p of pages) {
   const html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
     + headFor(p) + '\n</head>\n<body>' + bodyFor(p) + '</body>\n</html>\n';
   fs.writeFileSync(path.join(dir, p.file), html);
-  const raw = html.replace(/<script[\s\S]*?<\/script>/g, '');
-  const h1 = (raw.match(/<h1[\s>]/g) || []).length;
+  const h1 = (html.match(/<h1[\s>]/g) || []).length; // по всему тексту файла, скрипты не вычёркиваем
   if (h1 !== 1) throw new Error(`${p.file}: h1 = ${h1}, должен быть ровно один`);
   report.push({ file: p.file, title: p.title.length, desc: p.desc.length });
 }
