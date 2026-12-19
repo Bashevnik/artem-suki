@@ -195,7 +195,7 @@
 - Адаптив доведён: шрифты меню и подписей, зоны нажатия 44+ px, воздух, превью сумки в блоке «Main colour» на телефоне. Шапка закреплена на всех ширинах, SEO-плашка убрана.
 - SEO: сборка выпускает 25 страниц (`node tools/build-index.js` → `tools/build-pages.js`): у каждой свой файл, title/description из ТЗ (`META` в `data.js`), canonical, OG, один `<h1>`; `sitemap.xml`, `robots.txt`. Правила записаны в CLAUDE.md, раздел «SEO».
 - В шапку всех страниц добавлен `google-site-verification` (в `page.html`).
-- Хостинг: GitHub Pages, ветка `gh-pages` (токен `gh` без права `workflow`, поэтому не Actions). Порядок обновления — в CLAUDE.md. Сайт: https://bashevnik.github.io/artem-suki/
+- Хостинг: GitHub Pages, ветка `gh-pages` (токен `gh` без права `workflow`, поэтому не Actions). Порядок обновления — в CLAUDE.md. Сайт: https://ab-and-sons.com/ (домен привязан к Pages, файл concept/CNAME; SITE_URL по умолчанию уже он)
 - Кеш Telegram удалён, на диске ~11 ГБ.
 
 **Оплата** — решение в `docs/06-payments.md`: Stripe Checkout + Cloudflare Pages Functions. Ничего не подключено. Ждём от Артёма: аккаунт Stripe (юрлицо, документы), уточнить, на чьё имя IBAN, реквизиты для Terms/Impressum. IBAN и телефон в репозиторий не класть (он публичный).
