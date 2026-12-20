@@ -1,5 +1,5 @@
 // Сценарий проверки витрины кликами. Запуск: node cdp.js 9333 ./check-site.js
-const BASE = 'http://localhost:8765/index.html';
+const BASE = 'http://localhost:8765/';
 const OUT = 'C:/Users/ALEXBA~1/AppData/Local/Temp/claude/3cbd6531112fd0df/5f41baa2-5e05-4145-86ba-2ac348c6759d/scratchpad/shots/';
 require('fs').mkdirSync(OUT, { recursive: true });
 const ok = [], bad = [];
@@ -9,7 +9,7 @@ module.exports = async page => {
   await page.size(1440, 900);
 
   // 1. Главная грузится, картинки целы
-  await page.goto(BASE + '#home', 2600);
+  await page.goto(BASE, 2600);
   const home = await page.eval(`
     const imgs=[...document.querySelectorAll('.view:not([hidden]) img')];
     return {n:imgs.length, broken:imgs.filter(i=>i.currentSrc&&i.complete&&i.naturalWidth===0).map(i=>i.getAttribute('src')),
@@ -41,7 +41,7 @@ module.exports = async page => {
   const prod = await page.eval(`
     const v=document.querySelector('.view[data-view="product"]');
     const imgs=[...document.querySelectorAll('.view:not([hidden]) img')];
-    return {open:!!v&&!v.hidden, hash:location.hash, h1:document.querySelector('.view:not([hidden]) h1')?.textContent||'',
+    return {open:!!v&&!v.hidden, hash:location.pathname+location.hash, h1:document.querySelector('.view:not([hidden]) h1')?.textContent||'',
             broken:imgs.filter(i=>i.currentSrc&&i.complete&&i.naturalWidth===0).length, dots:document.querySelectorAll('.view:not([hidden]) .dot').length};`);
   say(prod.open && prod.broken === 0, `карточка открылась: ${prod.hash} «${prod.h1.trim().slice(0,40)}», битых ${prod.broken}, кружков цвета ${prod.dots}`);
   await page.shot(OUT + '02-product.jpg');
@@ -59,7 +59,7 @@ module.exports = async page => {
   }
 
   // 5. Переходы по меню
-  for (const [hash, label] of [['#catalogue', 'каталог'], ['#travel-bags', 'дорожные'], ['#backpacks', 'рюкзаки'], ['#messenger-bags', 'мессенджеры'], ['#about', 'about us'], ['#terms', 'terms']]) {
+  for (const [hash, label] of [['catalogue', 'каталог'], ['travel-bags', 'дорожные'], ['backpacks', 'рюкзаки'], ['messenger-bags', 'мессенджеры'], ['about', 'about us'], ['terms', 'terms']]) {
     await page.goto(BASE + hash, 1600);
     const r = await page.eval(`
       const v=[...document.querySelectorAll('.view')].find(x=>!x.hidden);
@@ -71,14 +71,14 @@ module.exports = async page => {
   await page.shot(OUT + '04-about.jpg');
 
   // 6. Логотип возвращает на главную
-  await page.goto(BASE + '#catalogue', 1500);
+  await page.goto(BASE + 'catalogue', 1500);
   await page.clickSel('.hdr__logo');
   await page.wait(1200);
-  const back = await page.eval(`return {hash:location.hash, view:[...document.querySelectorAll('.view')].find(x=>!x.hidden)?.dataset.view};`);
+  const back = await page.eval(`return {hash:location.pathname+location.hash, view:[...document.querySelectorAll('.view')].find(x=>!x.hidden)?.dataset.view};`);
   say(back.view === 'home', `клик по логотипу вернул на ${back.view} (${back.hash})`);
 
   // 7. Форма контакта открывается
-  await page.goto(BASE + '#home', 1500);
+  await page.goto(BASE, 1500);
   await page.eval('window.scrollTo(0,0)'); await page.wait(400); await page.clickSel('.hdr__contact');
   await page.wait(900);
   const pop = await page.eval(`const d=document.querySelector('#contact'); return {open:!!d&&!d.hidden, topics:document.querySelectorAll('.topic').length};`);
@@ -87,7 +87,7 @@ module.exports = async page => {
 
   // 8. Телефон
   await page.size(390, 844);
-  await page.goto(BASE + '#home', 2200);
+  await page.goto(BASE, 2200);
   const mob = await page.eval(`
     const imgs=[...document.querySelectorAll('.view:not([hidden]) img')];
     return {iw:innerWidth, overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
@@ -96,7 +96,7 @@ module.exports = async page => {
   say(mob.overflow <= 1 && mob.broken === 0 && mob.src.startsWith("m/"), `телефон: innerWidth ${mob.iw}, вылет ${mob.overflow}px, битых ${mob.broken}, герой ${mob.src}`);
   await page.shot(OUT + '06-mobile.jpg');
 
-  await page.goto(BASE + '#about', 2000);
+  await page.goto(BASE + 'about', 2000);
   const mobAbout = await page.eval(`return {overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth, imgs:document.querySelectorAll('.view:not([hidden]) img').length};`);
   say(mobAbout.overflow <= 1, `телефон, About us: вылет ${mobAbout.overflow}px, фото ${mobAbout.imgs}`);
   await page.shot(OUT + '07-mobile-about.jpg');

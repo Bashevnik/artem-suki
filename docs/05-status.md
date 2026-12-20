@@ -209,3 +209,10 @@
 - Выкладка: `node tools/deploy.js` (gh-pages без `page.html` и `options.html`; раньше они были на сайте и отдавали 200).
 - Живой сайт: 25 страниц из sitemap, у каждой ровно один `<h1` в сыром тексте; `/page.html` и `/options.html` — 404.
 - `www.ab-and-sons.com` по HTTPS всё ещё без сертификата (в сертификате GitHub только apex). Если не появится — убрать и заново поставить custom domain в настройках Pages.
+
+### 20.12.2026 — адреса без решёток
+- Все ссылки ведут на настоящие страницы: `/backpacks`, `/bag-bison`, `/catalogue?leather=saffiano`, главная — `/`. Переход по-прежнему без перезагрузки (pushState), «назад/вперёд» работают. Старые ссылки `/#backpacks` открываются и сразу становятся чистыми.
+- В `page.html` и `app.js` внутренние ссылки писать без `#`: `href="backpacks"`, главная `href="./"`, прокрутка к блоку — `data-scroll="#id"`. Сборка падает на ссылке с `#` или в никуда.
+- canonical у каждой страницы на саму себя; у `/catalogue?leather=…` — на `/catalogue`.
+- `app.js`, `site.css` и остальные подключаются с `?v=хеш`.
+- Проверка: `tools/check-urls.js` (через cdp.js; `BASE=https://ab-and-sons.com/` — по живому сайту).

@@ -106,7 +106,7 @@ function bootScript(p) {
   // canonical и Open Graph следуют за страницей, когда посетитель переходит по сайту без перезагрузки
   function set(sel,val){var e=document.querySelector(sel);if(e)e.setAttribute(sel.indexOf('link')===0?'href':'content',val);}
   function sync(){var v=document.querySelector('.view:not([hidden])');if(!v)return;var n=v.getAttribute('data-view'),r=n==='home'?'':n;
-    if(n==='product'){var h=decodeURIComponent(location.hash.replace('#',''))||window.__PAGE;r=h.indexOf('bag-')===0?h:'';}
+    if(n==='product'){var h=decodeURIComponent(location.pathname.split('/').pop()).replace('.html','')||window.__PAGE;r=h.indexOf('bag-')===0?h:'';}
     var d=document.querySelector('meta[name="description"]'),u=SITE+r;
     set('link[rel="canonical"]',u);set('meta[property="og:url"]',u);
     set('meta[property="og:title"]',document.title);set('meta[name="twitter:title"]',document.title);
@@ -147,13 +147,19 @@ function bodyFor(p) {
 }
 
 // ---- запись ----
+const ver = f => require('crypto').createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex').slice(0, 8);
 const report = [];
+const known = new Set(pages.map(p => p.route === 'home' ? './' : p.route));
 for (const p of pages) {
-  const html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-    + headFor(p) + '\n</head>\n<body>' + bodyFor(p) + '</body>\n</html>\n';
+  const html = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+    + headFor(p) + '\n</head>\n<body>' + bodyFor(p) + '</body>\n</html>\n')
+    .replace(/(<(?:script|link)\b[^>]*?(?:src|href)=")([\w-]+\.(?:js|css))"/g, (_, a, f) => `${a}${f}?v=${ver(f)}"`); // версия в адресе: новый HTML не возьмёт старый скрипт из кэша
   fs.writeFileSync(path.join(dir, p.file), html);
   const h1 = (html.match(/<h1[\s>]/g) || []).length; // по всему тексту файла, скрипты не вычёркиваем
   if (h1 !== 1) throw new Error(`${p.file}: h1 = ${h1}, должен быть ровно один`);
+  // внутренние ссылки — только настоящие адреса: без решёток и без ведущих в никуда
+  if (/href="#/.test(html)) throw new Error(`${p.file}: ссылка с решёткой`);
+  for (const [, u] of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) if (!/^(https?:|mailto:|tel:)/.test(u) && !known.has(u.split('?')[0])) throw new Error(`${p.file}: ссылка в никуда ${u}`);
   report.push({ file: p.file, title: p.title.length, desc: p.desc.length });
 }
 

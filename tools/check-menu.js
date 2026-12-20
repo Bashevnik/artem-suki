@@ -1,5 +1,5 @@
 // Проверка новой шапки: меню в строку на десктопе, выпадающая витрина, бургер на узких экранах.
-const BASE = 'http://localhost:8765/index.html';
+const BASE = 'http://localhost:8765/';
 const OUT = 'C:/Users/ALEXBA~1/AppData/Local/Temp/claude/3cbd6531112fd0df/5f41baa2-5e05-4145-86ba-2ac348c6759d/scratchpad/shots/';
 require('fs').mkdirSync(OUT, { recursive: true });
 const say = (g, m) => console.log((g ? '  OK  ' : ' БЕДА ') + m);
@@ -7,7 +7,7 @@ const say = (g, m) => console.log((g ? '  OK  ' : ' БЕДА ') + m);
 module.exports = async page => {
   for (const [w, h, tag] of [[1440, 900, 'desk'], [1280, 800, 'lap'], [1100, 760, 'small'], [390, 844, 'phone']]) {
     await page.size(w, h);
-    await page.goto(BASE + '#home', 2400);
+    await page.goto(BASE, 2400);
     const st = await page.eval(`
       const nav=document.querySelector('.hdr__nav'), b=document.querySelector('.hdr__menu');
       const vis=e=>e&&getComputedStyle(e).display!=='none';
@@ -22,7 +22,7 @@ module.exports = async page => {
   }
   // выпадающая витрина
   await page.size(1440, 900);
-  await page.goto(BASE + '#home', 2400);
+  await page.goto(BASE, 2400);
   const box = await page.eval(`const a=document.querySelector('.hdr__nav a[data-dd="travel"]');const r=a.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};`);
   await page.hover(box.x, box.y);
   await page.wait(900);

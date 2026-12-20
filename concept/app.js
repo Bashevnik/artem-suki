@@ -119,7 +119,7 @@
     const list = ddList(key), cat = CATS[key];
     const cards = list.map(m => {
       const id = m.colors[0];
-      return `<a class="dd__card" href="#bag-${m.id}">
+      return `<a class="dd__card" href="bag-${m.id}">
         <span class="dd__pic"><img src="img/m/${id}.webp" alt="${altOf(id)}" loading="lazy" decoding="async"></span>
         <span class="dd__n"><span>${m.name}</span><span>${price(m.price)}</span></span>
         <span class="dd__s">${m.type}</span></a>`;
@@ -127,10 +127,10 @@
     ddBox.innerHTML = `<div class="dd__row" style="--n:${Math.min(list.length, 6)}">${cards}</div>
       <div class="dd__side">
         <p class="dd__lab">Leather</p>
-        <a href="#leather-crazy-horse">Crazy Horse</a>
-        <a href="#leather-saffiano">Saffiano</a>
-        <a href="#leather-kentucky">Kentucky</a>
-        <a class="dd__all" href="#${cat ? cat.route : 'catalogue'}">${cat ? 'All ' + cat.name.toLowerCase() : 'Whole catalogue'} &rarr;</a>
+        <a href="catalogue?leather=crazy-horse">Crazy Horse</a>
+        <a href="catalogue?leather=saffiano">Saffiano</a>
+        <a href="catalogue?leather=kentucky">Kentucky</a>
+        <a class="dd__all" href="${cat ? cat.route : 'catalogue'}">${cat ? 'All ' + cat.name.toLowerCase() : 'Whole catalogue'} &rarr;</a>
       </div>`;
   };
   const ddShow = key => {
@@ -164,7 +164,7 @@
     dd.addEventListener('click', e => { if (e.target.closest('a')) ddHide(); });
     addEventListener('keydown', e => { if (e.key === 'Escape') ddHide(); });
     addEventListener('scroll', () => { if (ddKey !== null && Math.abs(scrollY - (dd._y || 0)) > 160) ddHide(); }, { passive: true });
-    addEventListener('hashchange', ddHide);
+    addEventListener('popstate', ddHide);
   }
 
   /* ---------- cards & grids ---------- */
@@ -178,9 +178,9 @@
     list.forEach((src, k) => setTimeout(() => { const im = new Image(); im.decoding = 'async'; im.src = src; }, k * 60));
   };
   const warmFrom = e => {
-    const a = e.target.closest && e.target.closest('a[href^="#bag-"]');
+    const a = e.target.closest && e.target.closest('a[href^="bag-"]');
     if (!a) return;
-    warmBag(a.getAttribute('href').slice(5));
+    warmBag(a.getAttribute('href').slice(4));
     const alt = e.type === 'pointerover' && e.pointerType === 'mouse' && a.querySelector('.card__alt[data-src]'); // фото при наведении — только если наводят мышью
     if (alt) { alt.src = alt.dataset.src; alt.removeAttribute('data-src'); }
   };
@@ -191,7 +191,7 @@
     const id = m.colors[0], b = BAGS[id];
     const dots = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c};background-image:url(${PAL[BAGS[cid].main].img});background-size:cover" aria-label="${colorName(cid)}" aria-pressed="${k === 0}" data-id="${cid}"></button>`).join('');
     return `<article class="card" data-cat="${m.cat}" data-lk="${m.lk.join(' ')}" style="--tint:${b.tint};--deep:${b.dark}">
-      <a class="card__link" href="#bag-${m.id}">
+      <a class="card__link" href="bag-${m.id}">
         <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" data-src="img/g/${m.id}-1.webp" alt="" decoding="async"></span>
         <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${price(m.price)}</span></span>
         <span class="card__spec">${m.type} · ${m.leather}<br>${m.sizes[0].dims}</span>
@@ -288,7 +288,7 @@
     el.innerHTML = items.map(i => {
       const iw = i.m.w * k / i.fw, ih = iw / 1.5;
       const ml = -i.bb[0] * iw + gap / 2, mr = -(1 - i.bb[2]) * iw + gap / 2;
-      return `<a class="lu" href="#bag-${i.m.id}" style="width:${iw.toFixed(1)}px;margin-left:${ml.toFixed(1)}px;margin-right:${mr.toFixed(1)}px">
+      return `<a class="lu" href="bag-${i.m.id}" style="width:${iw.toFixed(1)}px;margin-left:${ml.toFixed(1)}px;margin-right:${mr.toFixed(1)}px">
         <span class="lu__pic" style="height:${(i.bb[3] * ih).toFixed(1)}px"><img src="${img(i.id)}" srcset="${ss(i.id)}" sizes="${Math.ceil(iw)}px" alt="${altOf(i.id)}" width="${Math.round(iw)}" height="${Math.round(ih)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px" loading="lazy" decoding="async"></span>
         <span class="lu__cap"><b>${i.m.name}</b><span>${i.m.w} cm wide</span><span class="lu__price">${price(i.m.price)}</span></span></a>`;
     }).join('');
@@ -364,7 +364,7 @@
         clearTimeout(nameT);
         const label = () => {
           setName(m.name);
-          now.setAttribute('href', `#bag-${m.id}`);
+          now.setAttribute('href', `bag-${m.id}`);
           $('.hero__now-model', now).textContent = m.name;
           $('.hero__now-sub', now).textContent = `${colorName(id)} · ${price(m.price)}`;
           cnt.textContent = String(i + 1).padStart(2, '0');
@@ -453,7 +453,7 @@
       ui.spec.textContent = [m.leather, m.sizes[0].dims, m.lead ? 'Made to order in ' + m.lead.toLowerCase() : 'Made to order'].join(' · ');
       ui.price.textContent = price(m.price);
       ui.color.textContent = colorName(id);
-      ui.view.setAttribute('href', `#bag-${m.id}`);
+      ui.view.setAttribute('href', `bag-${m.id}`);
       ui.colors.innerHTML = m.colors.map((cid, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[cid].main].c};background-image:url(${PAL[BAGS[cid].main].img});background-size:cover" aria-label="${colorName(cid)}" aria-pressed="${k === s.c}" data-k="${k}"></button>`).join('');
     }
     function layout() {
@@ -684,7 +684,7 @@
     const vids = VIDEOS[m.id] || [];
     const catModels = MODELS.filter(x => x.cat === m.cat);
     box.innerHTML = `
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#catalogue">Catalogue</a><span aria-hidden="true">/</span><a href="#${CATS[m.cat].route}">${CATS[m.cat].name}</a><span aria-hidden="true">/</span><span>${m.name}</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><a href="catalogue">Catalogue</a><span aria-hidden="true">/</span><a href="${CATS[m.cat].route}">${CATS[m.cat].name}</a><span aria-hidden="true">/</span><span>${m.name}</span></nav>
       <div class="pdp__grid">
         <div class="pdp__media">
           <div class="pdp__stage" id="pdp-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Product photos. Arrow keys browse, right-click opens full screen">
@@ -787,7 +787,7 @@
         </div>
       </section>
       <section class="sec sec--line" aria-labelledby="h-more">
-        <div class="listing__head"><h2 id="h-more" class="listing__title">More ${CATS[m.cat].name.toLowerCase()}</h2><a class="btn btn--line" href="#${CATS[m.cat].route}">All ${CATS[m.cat].name.toLowerCase()} <span class="ar" aria-hidden="true"></span></a></div>
+        <div class="listing__head"><h2 id="h-more" class="listing__title">More ${CATS[m.cat].name.toLowerCase()}</h2><a class="btn btn--line" href="${CATS[m.cat].route}">All ${CATS[m.cat].name.toLowerCase()} <span class="ar" aria-hidden="true"></span></a></div>
         <div class="grid">${catModels.filter(x => x.id !== m.id).slice(0, 3).map(cardHTML).join('')}</div>
       </section>`;
 
@@ -1257,6 +1257,26 @@
     if (el) { const v = el.closest('.view'); return { view: v ? v.dataset.view : (current || 'home'), scroll: '#' + h, keep: !v }; }
     return { view: 'home' };
   }
+  // адреса без решётки: /backpacks, /bag-bison, /catalogue?leather=saffiano; главная — корень
+  const urlKey = u => {
+    const seg = decodeURIComponent(u.pathname.split('/').pop()).replace(/\.html$/, ''), lt = u.searchParams.get('leather');
+    if (seg === 'catalogue' && LEATHERS.some(l => l[0] === lt)) return 'leather-' + lt;
+    if (!seg || seg === 'index') return 'home';
+    return (views[seg] && seg !== 'product') || (seg.startsWith('bag-') && byId[seg.slice(4)]) ? seg : '';
+  };
+  const keyUrl = k => k === 'home' || k === 'top' ? './' : k.startsWith('leather-') ? 'catalogue?leather=' + k.slice(8) : k;
+  const setUrl = (how, url) => { try { history[how](null, '', url); } catch (e) { /* в песочнице превью адрес менять нельзя — страница всё равно откроется */ } };
+  // старые ссылки вида /#backpacks открываются как раньше, а адрес сразу становится чистым
+  function locate() {
+    const old = location.hash.slice(1);
+    if (!old) {
+      const k = urlKey(new URL(location.href));
+      return parse(k === 'home' && window.__PAGE && !/\/(index\.html)?$/.test(location.pathname) ? '' : k);
+    }
+    const route = parse(old), known = route.view !== 'home' || old === 'home' || old === 'top';
+    setUrl('replaceState', known && !(route.scroll && !old.startsWith('leather-')) ? keyUrl(decodeURIComponent(old)) : location.pathname + location.search);
+    return route;
+  }
   let lastProduct = null;
   function go(route, smooth = true) {
     const change = route.view !== current || (route.view === 'product' && route.id !== lastProduct);
@@ -1276,6 +1296,7 @@
       if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); if (document.readyState === 'complete' && window.__heroFeed) window.__heroFeed(); }
       warmView();
       syncHeader();
+      setTimeout(pdpbarSync, 120);
       if (ST) requestAnimationFrame(() => ST.refresh());
     }
     if (!change && route.view === 'home' && !route.scroll) {
@@ -1316,22 +1337,22 @@
     const b = document.querySelector('#pdp button[type=submit]');
     if (b) scrollToEl(b, true);
   });
-  addEventListener('hashchange', () => setTimeout(pdpbarSync, 120));
   setTimeout(pdpbarSync, 500);
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // новая вкладка — дело браузера
+    const a = e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin) return;
+    const key = urlKey(new URL(a.href));
+    if (!key) return;
     e.preventDefault();
-    const href = a.getAttribute('href');
-    if (href.length < 2) return;
     if (!mnav.hidden) setMenu(false);
     dialogs.forEach(o => o.close(true));
-    const route = parse(href);
+    const route = parse(key);
     if (a.dataset.scroll) route.scroll = a.dataset.scroll;
-    if (location.hash !== href) history.pushState(null, '', href);
+    if (location.href !== a.href) setUrl('pushState', a.href);
     go(route);
   });
-  addEventListener('popstate', () => go(parse(location.hash), false));
+  addEventListener('popstate', () => go(locate(), false));
 
   /* ---------- scroll motion ---------- */
   if (G && ST && !reduce) {
@@ -1474,7 +1495,7 @@
     try { localStorage.setItem('abs-cur', CUR === 'RON' ? 'EUR' : 'RON'); } catch (e) { /* без хранилища выбор не запомнится */ }
     location.reload();
   });
-  go(parse(location.hash), false);
+  go(locate(), false);
   const refit = () => {
     fitHero(); show.fitName(); show.layout(); fitMark();
     if (current && views[current]) $$('[data-lineup]', views[current]).forEach(renderLineup);
