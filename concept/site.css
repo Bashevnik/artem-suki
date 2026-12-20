@@ -1168,3 +1168,17 @@ html.lb-open{overflow:hidden}
   .opt__prev img,.opt__prev canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
   .opt__prev canvas[hidden],.opt__prev img[hidden]{display:none}
 }
+
+/* 20.12.2026 WhatsApp: круглая кнопка над «Contact us», пункты в меню/подвале/окне */
+.wa{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 66px);z-index:45;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#1FA855;color:#fff;box-shadow:0 10px 30px rgba(22,20,15,.28);transition:transform .35s var(--ease),background-color .3s,opacity .35s}
+.wa svg{width:30px;height:30px;display:block}
+.wa:hover{transform:translateY(-3px);background:#178a45}
+.wa:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+html.is-locked .wa{display:none}
+.pop__wa{margin:0;font-size:14px}
+.pop__wa a{color:var(--ink);font-weight:600;text-underline-offset:3px;display:inline-block;padding-block:11px}
+@media (max-width:760px){
+  .wa{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 62px)}
+  html.has-pdpbar .wa{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+  html.is-scrolldown .wa{transform:translateY(calc(100% + 150px));opacity:0;pointer-events:none}
+}
