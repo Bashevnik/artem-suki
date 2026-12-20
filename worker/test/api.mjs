@@ -1,0 +1,71 @@
+import { sessions, mails, ctl, event, post, sign } from './mock.mjs';
+import { PRICING } from '../src/site.js';
+const API = 'http://localhost:8787', ORIGIN = 'http://localhost:8766';
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, ...Array(50).fill(7)]);
+const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+const bag = (o = {}) => ({ model: 'bison', size: 0, extra: false, leather: 'crazy-horse', main: 'green', second: null, engraving: null, ...o });
+const text = { type: 'text', text: 'A.B. <b>', size: 'm', font: '3', place: { spot: 2, onBag: { x: .5, y: .5 } } };
+const cust = { name: 'Test <i>Buyer', email: 'buyer@example.com', phone: '+400', street: 'Str 1', city: 'Cluj', zip: '400', country: 'RO', note: 'gift' };
+const until = async f => { for (let i = 0; i < 100; i++) { const v = await f(); if (v) return v; await new Promise(r => setTimeout(r, 100)); } return null; };
+export default async function () {
+  let bad = 0, ip = 0;
+  const ok = (c, t, x = '') => { if (!c) bad++; console.log((c ? '  OK  ' : ' FAIL ') + t + (c ? '' : ' ' + JSON.stringify(x))); };
+  const send = async (body, files = {}, headers = {}) => {
+    const fd = new FormData(); fd.append('order', JSON.stringify(body));
+    for (const [k, v] of Object.entries(files)) fd.append(k, new Blob([v]), 'x');
+    const r = await fetch(API + '/checkout', { method: 'POST', body: fd, headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.0.0.' + ++ip, ...headers } });
+    return { s: r.status, j: await r.json().catch(() => null), h: r.headers };
+  };
+  const order = (items, total, o = {}) => ({ items, total, terms: true, customer: { ...cust, ...o } });
+  const last = () => [...sessions.values()].pop();
+
+  // цена: 1200/5.24 → 230, +20 доставка; гравировка M 12; логотип 15; подкладка 3
+  const items = [bag({ engraving: text }), bag({ model: 'rome', extra: true, engraving: { type: 'logo', logoText: 'Hi', place: { spot: null, onBag: { x: .1, y: .2 } } } })];
+  const want = 262 + (145 + 20 + 3 + 15);
+  let r = await send(order(items, want), { 'preview-0': png, 'logo-1': svg });
+  ok(r.s === 200 && r.j.url, 'корзина из двух сумок → ссылка на оплату', r);
+  const s = last(), id = r.j.order;
+  ok(s.amount === want * 100 && s.p['line_items[0][price_data][currency]'] === 'eur', `сумма в Stripe ${want} EUR`, s.amount);
+  ok(s.idem === id && s.p['metadata[order]'] === id && !JSON.stringify(s.p).includes('gift'), 'в metadata только номер заказа');
+  for (const [t, b] of [['сумма подменена на 1 €', order(items, 1)], ['сумма для Европы, адрес в США', order([bag()], 250, { country: 'US' })]]) { r = await send(b, { 'logo-1': svg }); ok(r.s === 409 && r.j.total, t + ' → отказ', r); }
+  r = await send(order([bag()], 270, { country: 'US' })); ok(r.s === 200, 'США: +40 € вместо +20 €', r);
+  const n = sessions.size;
+  for (const [t, b, f, code] of [
+    ['неизвестная модель', order([bag({ model: 'x' })], 250), {}, 400], ['размер вне списка', order([bag({ size: 9 })], 250), {}, 400], ['custom size', order([bag({ size: 'custom' })], 250), {}, 400],
+    ['размер гравировки __proto__', order([bag({ engraving: { ...text, size: '__proto__' } })], 250), {}, 400], ['пустая корзина', order([], 0), {}, 400], ['11 сумок', order(Array(11).fill(bag()), 2750), {}, 400],
+    ['без согласия', { ...order([bag()], 250), terms: false }, {}, 400], ['страна не из списка', order([bag()], 250, { country: 'RU' }), {}, 400], ['плохой email', order([bag()], 250, { email: 'x' }), {}, 400],
+    ['логотип без файла', order([items[1]], 183), {}, 400], ['файл не картинка', order([items[1]], 183), { 'logo-0': 'MZ exe' }, 415], ['файл больше 5 МБ', order([bag()], 250), { 'preview-0': new Uint8Array(5.1 * 1048576).fill(1) }, 413], ['запрос больше 20 МБ', order([bag()], 250), { z: new Uint8Array(21 * 1048576) }, 413]]) { r = await send(b, f); ok(r.s === code, `${t} → ${code}`, r); }
+  ok(sessions.size === n, 'ни один плохой запрос не дошёл до Stripe');
+  r = await send(order([bag()], 250), {}, { Origin: 'https://evil.example' }); ok(r.s === 403 && !r.h.get('access-control-allow-origin'), 'чужой сайт → 403', r);
+  ctl.stripeFail = true; r = await send(order([bag()], 250)); ctl.stripeFail = false; ok(r.s === 502 && r.j.error === 'payment_unavailable', 'Stripe недоступен → понятная ошибка', r);
+
+  const url = new URL(s.p.success_url), st = async () => (await fetch(`${API}/status?order=${id}&t=${url.searchParams.get('t')}`, { headers: { Origin: ORIGIN } })).json();
+  ok((await st()).status === 'pending', 'до оплаты статус pending');
+  const raw = event(s);
+  ok((await post(raw, sign(raw, 'whsec_other'))).status === 400, 'webhook с чужой подписью → 400');
+  ok((await post(raw.replace('eur', 'usd'), sign(raw))).status === 400, 'webhook с изменённым телом → 400');
+  ok((await post(raw, sign(raw, undefined, Date.now() / 1000 - 900 | 0))).status === 400, 'старый webhook → 400');
+  const liveRaw = event(s, { live: true }); ok((await post(liveRaw, sign(liveRaw))).status === 400, 'боевое событие в тестовом режиме → 400');
+  const low = event(s, { amount: 100 }); ok(await (await post(low, sign(low))).text() === 'amount mismatch' && (await st()).status === 'pending', 'webhook с другой суммой не закрывает заказ');
+  const wait = event(s, { pay: 'unpaid' }); await post(wait, sign(wait)); ok((await st()).status === 'processing' && !mails.length, 'банк ещё обрабатывает → письма нет');
+  ctl.mail = [422, 500];
+  const res = await Promise.all([1, 2, 3].map(async () => (await post(raw, sign(raw))).text()));
+  ok(res.filter(x => x === 'paid').length === 1 && res.filter(x => x === 'duplicate').length === 2, 'три одинаковых webhook сразу → обработан один', res);
+  const good = await until(() => mails.find(m => m.status === 200));
+  const again = event(s, { type: 'checkout.session.async_payment_succeeded' }); await post(again, sign(again));
+  ok(mails[0]?.body.attachments?.length === 2 && !good?.body.attachments, 'вложения: картинка и логотип; после отказа почты остаются ссылки');
+  const h = good?.body.html || '';
+  ok(['Bison', 'Rome', 'Dark green', '№ 3', 'M, средний', 'Red lining', 'точка № 2', '10% слева, 20% сверху', 'buyer@example.com', '+400', 'Str 1', 'Romania', 'gift', 'Hi'].every(x => h.includes(x)), 'в письме модель, цвет, шрифт, место, адрес, комментарий');
+  ok(h.includes('A.B. &lt;b&gt;') && !h.includes('<i>Buyer'), 'ввод покупателя в письме экранирован');
+  const links = [...new Set([...h.matchAll(/href="([^"]+files[^"]+)"/g)].map(m => m[1]))], fs = await Promise.all(links.map(u => fetch(u)));
+  ok(links.length === 2 && fs.every(x => x.status === 200), 'ссылки на картинку и логотип открываются', links);
+  ok(fs.some(x => /attachment/.test(x.headers.get('content-disposition')) && /svg/.test(x.headers.get('content-type'))), 'SVG только скачивается');
+  ok((await fetch(links[0].replace(/k=.*/, 'k=' + url.searchParams.get('t')))).status === 404, 'файл без ключа из письма не отдаётся');
+  ok((await st()).status === 'paid', 'статус paid');
+  const codes = []; for (let i = 0; i < 13; i++) codes.push((await fetch(API + '/checkout', { method: 'POST', body: 'x', headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.9.9.9' } })).status);
+  ok(codes.includes(429), 'частые запросы → 429', codes);
+  ok(mails.map(m => m.status).join() === '422,500,200', 'почта отказала дважды → повторы, доставлено ровно одно письмо', mails.map(m => m.status));
+  // цена на сервере и на странице товара совпадает у всех моделей — сверяется в browser.mjs
+  ok(PRICING.EUROPE.every(c => !PRICING.WORLD.includes(c)), 'списки стран не пересекаются');
+  return bad;
+}

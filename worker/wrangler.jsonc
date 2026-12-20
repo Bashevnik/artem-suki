@@ -1,0 +1,20 @@
+{
+  // Секретов здесь нет: репозиторий публичный. Их вставляет владелец, см. docs/07-payments-setup.md
+  "name": "abs-checkout",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "ORDERS", "class_name": "Order" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Order"] }],
+  "ratelimits": [
+    { "name": "CHECKOUT_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "STATUS_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    "PAYMENTS_MODE": "test", // "live" только после разрешения: с "test" боевой ключ не принимается
+    "SITE_URL": "https://ab-and-sons.com",
+    "ALLOWED_ORIGINS": "https://ab-and-sons.com,https://www.ab-and-sons.com",
+    "PUBLIC_URL": "https://abs-checkout.CHANGE-ME.workers.dev", // адрес Worker после первой выкладки: для ссылок в письме
+    "MAIL_FROM": "A.B. & Sons orders <onboarding@resend.dev>" // после проверки домена в Resend: orders@...
+  }
+}

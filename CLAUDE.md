@@ -80,6 +80,7 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
 | Фото: конвейер, вырезание, перекраска, апскейл, грабли | [docs/03-photos.md](docs/03-photos.md) |
 | Как проверять в браузере | [docs/04-check.md](docs/04-check.md) |
 | Что уже сделано, что ждём от Артёма, что дальше | [docs/05-status.md](docs/05-status.md) |
+| Онлайн-оплата: корзина, сервер `worker/`, что нажать владельцу | [docs/07-payments-setup.md](docs/07-payments-setup.md) |
 | Как обновить превью-артефакт | [docs/04-check.md](docs/04-check.md#публикация-превью) |
 
 ## Общие грабли

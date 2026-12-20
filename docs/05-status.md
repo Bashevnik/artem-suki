@@ -216,3 +216,6 @@
 - canonical у каждой страницы на саму себя; у `/catalogue?leather=…` — на `/catalogue`.
 - `app.js`, `site.css` и остальные подключаются с `?v=хеш`.
 - Проверка: `tools/check-urls.js` (через cdp.js; `BASE=https://ab-and-sons.com/` — по живому сайту).
+
+### 20.12.2026 — оплата, ветка `payments`
+- Готовы корзина, сервер оплаты (`worker/`), страницы «Спасибо» и «Оплата отменена». На живом сайте выключено: `CHECKOUT_URL` пуст. Подробно: [07-payments-setup.md](07-payments-setup.md).

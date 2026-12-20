@@ -1168,3 +1168,29 @@ html.lb-open{overflow:hidden}
   .opt__prev img,.opt__prev canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
   .opt__prev canvas[hidden],.opt__prev img[hidden]{display:none}
 }
+
+/* 20.12.2026: корзина и страницы оплаты */
+.cart{padding-top:calc(var(--hdr) + clamp(32px,4vw,72px));padding-bottom:clamp(56px,6vw,110px)}
+.cart h1{font-size:var(--t-h1);line-height:1;color:var(--ink);margin:0 0 clamp(24px,3vw,48px)}
+#cart-empty:not([hidden]),.cart--msg{display:grid;gap:20px;justify-items:start}
+.cart--msg[hidden]{display:none}
+.cart--msg h1{margin:0}
+.cart--msg p{max-width:56ch;font-size:18px}
+.cart__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,80px);align-items:start}
+.cart__grid[hidden]{display:none}
+.cart__items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.cart__item{display:grid;grid-template-columns:minmax(96px,220px) minmax(0,1fr);gap:clamp(14px,1.8vw,30px);padding:clamp(16px,1.8vw,28px) 0;border-bottom:1px solid var(--line)}
+.cart__item img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.cart__txt{display:grid;gap:6px;align-content:start;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.cart__txt>*{min-width:0}
+.cart__top{display:flex;justify-content:space-between;gap:16px;align-items:baseline;color:var(--ink)}
+.cart__top h2{font-size:clamp(18px,1.5vw,26px);line-height:1.15;margin:0}
+.cart__top h2 a{color:inherit;text-decoration:none}
+.cart__top b{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cart__del{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cart__form{display:grid;gap:16px}
+.cart__ok{display:flex;gap:12px;align-items:flex-start;font-size:15px;padding:8px 0}
+.cart__ok input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
+.cart .btn:disabled{opacity:.55;cursor:progress}
+@media (max-width:900px){.cart__grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.cart__item{grid-template-columns:104px minmax(0,1fr)}.cart__top{gap:10px}}

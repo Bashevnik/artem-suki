@@ -3,6 +3,8 @@ window.SITE = (() => {
   const RATE = 5.24;            // кросс-курс € → лей из листа «просчет» прайса
   // Куда отправлять заказы (POST, JSON). Пока пусто: заказ сохраняется в браузере и показывается как «данные для менеджера».
   const ORDER_URL = '';
+  // Адрес сервера оплаты (Cloudflare Worker, папка worker/). Пусто — корзины и оплаты на сайте нет, всё работает как раньше.
+  const CHECKOUT_URL = '';
   const ENGRAVE = { s: 10, m: 12, l: 15, logo: 15 }; // € — ответ работодателя: «10–15 € в зависимости от гравировки»
 
   // Палитра кожи (из картинки «Choose your color» в материалах)
@@ -155,6 +157,10 @@ window.SITE = (() => {
     privacy: ['Privacy Policy | A.B. & Sons', 'How A.B. & Sons collects, uses and protects your personal data.'],
     terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
     cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
+    // страницы оплаты: выпускаются, только когда заполнен CHECKOUT_URL; в поиск не идут
+    cart: ['Your Bag | A.B. & Sons', 'Review your bag and pay online.'],
+    'thank-you': ['Thank You | A.B. & Sons', 'Your order at A.B. & Sons.'],
+    'payment-cancelled': ['Payment Cancelled | A.B. & Sons', 'The payment was cancelled. Your bag is saved.'],
     impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
     'messenger-bags': ['Leather Laptop Bag & Briefcases | Shop Premium Messenger Bags', 'Shop premium leather laptop bags, briefcases, and messenger bags for men. Find the perfect attache case or laptop messenger bag. Upgrade your style and shop today!'],
   };
@@ -211,5 +217,5 @@ window.SITE = (() => {
     `${m.name}: handmade ${m.leather} ${m.type.toLowerCase()}, made to order in ${m.lead}. Choose colour, leather and laser engraving.`,
   ];
 
-  return { ORDER_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
+  return { ORDER_URL, CHECKOUT_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
 })();

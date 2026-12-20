@@ -1,5 +1,5 @@
 (() => {
-  const { ORDER_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
+  const { ORDER_URL, CHECKOUT_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
   const BBOX = window.BBOX || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -27,6 +27,7 @@
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
     return /^Europe\//.test(tz) || /^Atlantic\/(Canary|Madeira|Azores|Faroe|Reykjavik)$/.test(tz) || /^Asia\/(Nicosia|Famagusta)$/.test(tz);
   })();
+  window.ABS_EU = EU; // корзина показывает ту же цену, пока страна не выбрана
   const bp = l => cv(l) + ce(EU ? SHIP.eu : SHIP.world); // цена модели с доставкой в валюте показа
   const price = l => fmt(bp(l));
   const eur = e => fmt(ce(e));
@@ -50,7 +51,8 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
-  try { $('#bag-count').textContent = JSON.parse(localStorage.getItem('abs-bag') || '[]').length; } catch (e) { /* ok */ }
+  const PAY = !!(CHECKOUT_URL && window.CART); // оплата включена: корзиной занимается cart.js
+  if (!PAY) try { $('#bag-count').textContent = JSON.parse(localStorage.getItem('abs-bag') || '[]').length; } catch (e) { /* ok */ }
   if (!reduce && window.Lenis && !matchMedia('(pointer: coarse)').matches) {
     lenis = new window.Lenis({ lerp: 0.09 });
     if (G && ST) {
@@ -751,7 +753,7 @@
               </div>
             </div>
           </fieldset>
-          <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>6</i>Delivery address</span></span></legend>
+          ${PAY ? '' : `<fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>6</i>Delivery address</span></span></legend>
             <div class="addr">
               <div class="field full"><label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" required></div>
               <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required></div>
@@ -762,9 +764,9 @@
               <div class="field full"><label for="a-country">Country</label><input id="a-country" name="country" autocomplete="country-name" required></div>
               <div class="field full"><label for="a-note">Order comment</label><input id="a-note" name="note" placeholder="Optional: engraving spot, gift wrap, anything else"></div>
             </div>
-          </fieldset>
+          </fieldset>`}
           <div class="sum" id="pdp-sum"></div>
-          <button class="btn btn--block" type="submit">Place order <span class="ar" aria-hidden="true"></span></button>
+          <button class="btn btn--block" type="submit">${PAY ? 'Add to bag' : 'Place order'} <span class="ar" aria-hidden="true"></span></button>
           <p class="pdp__fine">Every bag is made to order. The colour of the finished bag may differ from the photos.</p>
           <div id="pdp-done" aria-live="polite"></div>
         </form>
@@ -1169,6 +1171,25 @@
         return;
       }
       const btn = $('button[type="submit"]', form), fd = new FormData(form), pl = placeOf(s);
+      if (PAY) {
+        const stop = (t, x, el) => { out.innerHTML = `<div class="ordered"><b>${t}</b><span>${x}</span></div>`; if (el) el.focus(); };
+        const file = s.engr === 'logo' ? $('#engr-file').files[0] : null;
+        if (s.size === 'custom') return stop('Custom size', 'Send us the size you need first. We will reply with the price and timing.', $('#size-custom button'));
+        if (s.engr === 'text' && !s.text) return stop('Add the engraving text', 'Type the text to engrave, or choose None.', $('#engr-text'));
+        if (s.engr === 'logo' && !file) return stop('Add your logo', 'Choose an image file to engrave, or choose None.', $('#engr-file'));
+        if (file && file.size > window.CART.MAX_FILE) return stop('The file is too large', 'Please choose an image up to 5 MB.', $('#engr-file'));
+        btn.disabled = true;
+        try {
+          const shot = await snapshot(s, pl), pv = shot ? await (await fetch(shot)).blob() : null;
+          await window.CART.add({
+            model: m.id, size: s.size, extra: s.extra, leather: s.leather, main: s.main, second: s.second,
+            engraving: s.engr === 'no' ? null : { type: s.engr, text: s.text, size: s.esize, font: FONTS[s.font].n, logoText: $('#engr-ltext').value, place: { spot: pl.spot, onBag: pl.onBag } },
+          }, pv, file);
+          out.innerHTML = '<div class="ordered"><b>Added to your bag</b><span>You can add another bag or pay now.</span><a class="btn btn--block" href="cart">Go to your bag <span class="ar" aria-hidden="true"></span></a></div>';
+        } catch (err) { stop('The bag was not added', esc(err.message)); }
+        btn.disabled = false;
+        return;
+      }
       btn.disabled = true;
       const order = {
         orderId: 'AB-' + Date.now().toString(36).toUpperCase(),
@@ -1205,7 +1226,7 @@
         <details class="ordered__data"><summary>Order data for the sales manager</summary><pre>${esc(shown)}</pre></details></div>`;
     });
     const country = $('#a-country');
-    if (!country.value) country.value = CUR === 'RON' ? 'Romania' : '';
+    if (country && !country.value) country.value = CUR === 'RON' ? 'Romania' : '';
     update();
     addEventListener('resize', () => { if (current === 'product') placeEngraving(read()); });
     if (G && !reduce) {
@@ -1294,6 +1315,7 @@
       $$('.mnav__list > a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
       if (!route.keep) jumpTop();
       if (route.view === 'home') { fitHero(); show.fitName(); show.layout(); if (document.readyState === 'complete' && window.__heroFeed) window.__heroFeed(); }
+      document.dispatchEvent(new CustomEvent('abs:view', { detail: route.view }));
       warmView();
       syncHeader();
       setTimeout(pdpbarSync, 120);

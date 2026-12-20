@@ -47,4 +47,4 @@
 
 ## Статус
 
-Ничего не подключено: аккаунта Stripe, ключей, Cloudflare и домена пока нет.
+20.12.2026: сервер (отдельный Cloudflare Worker вместо Pages Functions) и корзина готовы в ветке `payments`, на сайте выключены. Инструкция и устройство: [07-payments-setup.md](07-payments-setup.md). Аккаунтов Stripe, Cloudflare и Resend пока нет. Домен есть.
