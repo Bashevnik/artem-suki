@@ -39,6 +39,7 @@ async function connect() {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const page = {
+    send,
     async size(w, h) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 }); },
     // переход только по якорю страницу не перезагружает, поэтому всегда добиваем reload:
     // иначе приложение остаётся проинициализированным под прежнюю ширину окна

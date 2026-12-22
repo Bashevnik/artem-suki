@@ -1182,3 +1182,24 @@ html.is-locked .wa{display:none}
   html.has-pdpbar .wa{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
   html.is-scrolldown .wa{transform:translateY(calc(100% + 150px));opacity:0;pointer-events:none}
 }
+
+/* 21.12 (19): узкие экраны (320 px: старые iPhone SE, Samsung с крупным шрифтом или масштабом) —
+   строка подписки в подвале была шире экрана на 22 px, браузер расширял страницу и сдвигал всё влево.
+   Элементы сетки по умолчанию не уже своего содержимого: разрешаем им сужаться. */
+.news__txt,.news form,.news__row,.news__note{min-width:0}
+.news input{width:100%}
+html,body{max-width:100%}
+
+/* 21.12 (20): телефоны и планшеты
+   1) Фото галереи и видео не режем: вертикальные кадры целиком, поля — цвет подложки (раньше cover съедал 44–58 %).
+   2) Запасной вариант для браузеров без overflow:clip (старые iOS Safari, Samsung Internet): без него любой выступ расширял страницу.
+   3) Крошки в одну линию по центру: на 360 px последний пункт стоял выше остальных. */
+@media (max-width:1100px){
+  .pdp__stage img:not(.is-cut):not([hidden]){object-fit:contain}
+  .pdp__vid{object-fit:contain}
+  .crumbs{align-items:center}
+}
+@supports not (overflow:clip){
+  html,body{overflow-x:hidden}
+  .lineup:not(.is-scroll){overflow-x:hidden}
+}
