@@ -14,7 +14,7 @@
     "PAYMENTS_MODE": "test", // "live" только после разрешения: с "test" боевой ключ не принимается
     "SITE_URL": "https://ab-and-sons.com",
     "ALLOWED_ORIGINS": "https://ab-and-sons.com,https://www.ab-and-sons.com",
-    "PUBLIC_URL": "https://abs-checkout.CHANGE-ME.workers.dev", // адрес Worker после первой выкладки: для ссылок в письме
+    "PUBLIC_URL": "https://abs-checkout.abs-checkout.workers.dev", // адрес Worker после первой выкладки: для ссылок в письме
     "MAIL_FROM": "A.B. & Sons orders <onboarding@resend.dev>" // после проверки домена в Resend: orders@...
   }
 }
