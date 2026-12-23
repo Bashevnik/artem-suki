@@ -11,7 +11,7 @@
     { "name": "STATUS_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
   ],
   "vars": {
-    "PAYMENTS_MODE": "test", // "live" только после разрешения: с "test" боевой ключ не принимается
+    "PAYMENTS_MODE": "live", // "live" только после разрешения: с "test" боевой ключ не принимается
     "SITE_URL": "https://ab-and-sons.com",
     "ALLOWED_ORIGINS": "https://ab-and-sons.com,https://www.ab-and-sons.com",
     "PUBLIC_URL": "https://abs-checkout.abs-checkout.workers.dev", // адрес Worker после первой выкладки: для ссылок в письме
