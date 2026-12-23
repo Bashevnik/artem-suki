@@ -141,7 +141,7 @@ window.SITE = (() => {
   ];
   // Скрытый товар для проверки оплаты: 1 €, страница bag-test, нигде не показывается и не в sitemap. Убрать после проверки.
   const HIDDEN = [
-    { id: 'test', test: true, name: 'Test', cat: 'messenger', type: 'Payment', leather: 'Crazy Horse leather', lk: ['crazy-horse'], price: RATE, lead: LEAD, w: 25,
+    { id: 'test', gal: 'praktik', test: true, name: 'Test', cat: 'messenger', type: 'Payment', leather: 'Crazy Horse leather', lk: ['crazy-horse'], price: RATE, lead: LEAD, w: 25,
       sizes: SZ('Test item, 1 EUR'), noCustom: true, features: ['Test item for checking online payment'], colors: ['practic-green'] },
   ];
 

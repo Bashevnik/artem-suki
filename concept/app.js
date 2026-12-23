@@ -176,7 +176,7 @@
     const m = byId[id];
     if (!m || warmed.has(id)) return;
     warmed.add(id);
-    const list = [...m.colors.map(c => small() ? `img/m/${c}.webp` : img(c)), ...[1, 2, 3].map(k => `img/g/${m.id}-${k}.webp`)];
+    const list = [...m.colors.map(c => small() ? `img/m/${c}.webp` : img(c)), ...[1, 2, 3].map(k => `img/g/${m.gal || m.id}-${k}.webp`)];
     list.forEach((src, k) => setTimeout(() => { const im = new Image(); im.decoding = 'async'; im.src = src; }, k * 60));
   };
   const warmFrom = e => {
@@ -708,7 +708,7 @@
           </div>
           <div class="thumbs" role="group" aria-label="Photos">
             <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="img/m/${m.colors[0]}.webp" alt="Product view"><canvas class="thumb__cv" aria-hidden="true" hidden></canvas></button>
-            ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.id}-${k}.webp"><img src="img/t/${m.id}-${k}.webp" alt="Photo ${k}" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
+            ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="img/g/${m.gal || m.id}-${k}.webp"><img src="img/t/${m.gal || m.id}-${k}.webp" alt="Photo ${k}" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
             ${vids.map((v, k) => `<button type="button" class="thumb thumb--vid" aria-pressed="false" data-video="${v}" aria-label="Video ${k + 1}"><img src="${poster(v, true)}" alt="" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
           </div>
         </div>
@@ -1051,7 +1051,7 @@
     const lbItems = () => {
       const tint = getComputedStyle(stage).backgroundColor;
       return [{ src: cutUrl ? cv.toDataURL('image/png') : img(shownCut), alt: pimg.alt || m.name, tint }]
-        .concat([1, 2, 3].map(k => ({ src: `img/g/${m.id}-${k}.webp`, alt: `${m.name}, photo ${k}` })));
+        .concat([1, 2, 3].map(k => ({ src: `img/g/${m.gal || m.id}-${k}.webp`, alt: `${m.name}, photo ${k}` })));
     };
     const openLB = i => lightbox(lbItems(), i);
     $('#pdp-zoom').addEventListener('click', () => { if (view !== 'video') openLB(view === 'cut' ? 0 : idxNow()); });
