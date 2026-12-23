@@ -97,6 +97,12 @@
 <main class="view legal wrap" data-view="impressum" hidden data-shell="impressum"></main>
 
 
+<main class="view cart wrap" data-view="cart" hidden data-shell="cart"></main>
+
+<main class="view cart cart--msg wrap" data-view="thank-you" hidden data-shell="thank-you"></main>
+
+<main class="view cart cart--msg wrap" data-view="payment-cancelled" hidden data-shell="payment-cancelled"></main>
+
 
 <section class="sec wrap news" aria-label="Newsletter">
   <div class="news__txt">
@@ -896,6 +902,7 @@
     <li><b>abs-cur</b>: the currency you chose (euro or lei).</li>
     <li><b>abs-hdr</b>: which version of the site header is shown.</li>
     <li><b>abs-pop</b>: that you have already seen the newsletter window, so it does not appear again.</li>
+    <li><b>abs-cart</b>, <b>abs-address</b>, <b>abs-pending</b>: the bags you added, your delivery address and the number of the order you are paying for, so that nothing is lost if you close the page.</li>
   </ul>
   <p>These entries are necessary for the functions you use, do not identify you and are not shared with anyone. We do not use advertising or analytics cookies at the moment. If we add them, we will ask for your consent first and list them here.</p>
   <p>You can delete these entries at any time in your browser settings.</p>
@@ -911,6 +918,42 @@
     <dt>Contact</dt><dd>kraftbags50@gmail.com · +40 725 864 431</dd>
   </dl>
   <p>We are not obliged and not willing to take part in dispute resolution proceedings before a consumer arbitration board, but we will always try to solve a problem with you directly.</p>
+</main>
+<main class="view cart wrap" data-view="cart" hidden>
+  <div data-h1 role="heading" aria-level="2">Your bag</div>
+  <div id="cart-empty" hidden><p>Your bag is empty.</p><a class="btn" href="catalogue">Catalogue <span class="ar" aria-hidden="true"></span></a></div>
+  <div id="cart-full" class="cart__grid" hidden>
+    <ul class="cart__items" id="cart-items"></ul>
+    <form id="cart-form" class="cart__form" novalidate>
+      <p class="opt__title">Delivery address</p>
+      <div class="addr">
+        <div class="field full"><label for="c-name">Full name</label><input id="c-name" name="name" maxlength="100" autocomplete="name" required></div>
+        <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
+        <div class="field"><label for="c-phone">Phone</label><input id="c-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+        <div class="field full"><label for="c-street">Street and house number</label><input id="c-street" name="street" maxlength="200" autocomplete="street-address" required></div>
+        <div class="field"><label for="c-city">City</label><input id="c-city" name="city" maxlength="100" autocomplete="address-level2" required></div>
+        <div class="field"><label for="c-zip">Postal code</label><input id="c-zip" name="zip" maxlength="20" autocomplete="postal-code" required></div>
+        <div class="field full"><label for="c-country">Country</label><select id="c-country" name="country" autocomplete="country" required></select></div>
+        <div class="field full"><label for="c-note">Order comment</label><input id="c-note" name="note" maxlength="500" placeholder="Optional"></div>
+      </div>
+      <div class="sum"><div class="sum__row"><span>Delivery</span><span>Free</span></div><div class="sum__total"><span>Total</span><b id="cart-total"></b></div></div>
+      <label class="cart__ok" for="c-terms"><input type="checkbox" id="c-terms" name="terms" required> <span>I accept the <a href="terms">terms of sale</a> and the <a href="privacy">privacy policy</a>.</span></label>
+      <button class="btn btn--block" type="submit" id="cart-pay"><span>Pay</span> <i class="ar" aria-hidden="true"></i></button>
+      <p class="pdp__fine">You pay in euro on the secure Stripe page. We do not see your card details.</p>
+      <div id="cart-note" aria-live="polite"></div>
+    </form>
+  </div>
+</main>
+<main class="view cart cart--msg wrap" data-view="thank-you" hidden>
+  <p class="lab" id="ty-order"></p>
+  <div data-h1 role="heading" aria-level="2">Thank you</div>
+  <p id="ty-text" aria-live="polite"></p>
+  <a class="btn" href="catalogue">Catalogue <span class="ar" aria-hidden="true"></span></a>
+</main>
+<main class="view cart cart--msg wrap" data-view="payment-cancelled" hidden>
+  <div data-h1 role="heading" aria-level="2">Payment cancelled</div>
+  <p>You have not been charged. Your bag is saved.</p>
+  <a class="btn" href="cart">Back to your bag <span class="ar" aria-hidden="true"></span></a>
 </main></script>
 <script>(function(){
   window.__PAGE="bag-bronx";
@@ -942,10 +985,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="data.js?v=dd75b0d1"></script>
-<script src="bbox.js?v=85ad25a3"></script>
-<script src="spots.js?v=29c29c7f"></script>
-<script src="recolor.js?v=2b789b2b"></script>
+<script src="data.js?v=27ea1f13"></script>
+<script src="bbox.js?v=3c287979"></script>
+<script src="spots.js?v=4de7a400"></script>
+<script src="recolor.js?v=cbd0b81b"></script>
+<script src="pricing.js?v=6f2030ef"></script>
+<script src="cart.js?v=bb5cda39"></script>
 <script src="app.js?v=cc1014cf"></script>
 <script src="wa.js?v=827c1c6d"></script>
 </body>

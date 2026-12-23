@@ -4,7 +4,7 @@ window.SITE = (() => {
   // Куда отправлять заказы (POST, JSON). Пока пусто: заказ сохраняется в браузере и показывается как «данные для менеджера».
   const ORDER_URL = '';
   // Адрес сервера оплаты (Cloudflare Worker, папка worker/). Пусто — корзины и оплаты на сайте нет, всё работает как раньше.
-  const CHECKOUT_URL = '';
+  const CHECKOUT_URL = 'https://abs-checkout.abs-checkout.workers.dev';
   const ENGRAVE = { s: 10, m: 12, l: 15, logo: 15 }; // € — ответ работодателя: «10–15 € в зависимости от гравировки»
 
   // Палитра кожи (из картинки «Choose your color» в материалах)
