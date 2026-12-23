@@ -977,11 +977,11 @@
       $('#v-main').textContent = PAL[s.main].n;
       $('#v-second').textContent = s.second ? PAL[s.second].n : 'None';
       // цена в валюте покупателя; доставка уже в базовой цене
-      const base = bp(m.price), sizeCost = sz.add ? cv(m.price * sz.add) : 0;
+      const base = m.test ? ce(1) : bp(m.price), sizeCost = sz.add ? cv(m.price * sz.add) : 0; // test: ровно 1 €
       const extraCost = s.extra && m.extra ? ce(m.extra.eur) : 0;
       const engrEur = s.engr === 'text' ? ENGRAVE[s.esize] : s.engr === 'logo' ? ENGRAVE.logo : 0;
       const engrCost = ce(engrEur);
-      const total = base + sizeCost + extraCost + engrCost;
+      const total = m.test ? base : base + sizeCost + extraCost + engrCost;
       $('#pdp-price').textContent = fmt(total);
       const engrLine = s.engr === 'no' ? 'none' : (s.engr === 'text' ? (s.text ? '“' + esc(s.text) + '”' : 'text to add') + ', font ' + FONTS[s.font].n : 'logo or drawing') + ', ' + (s.place === 'other' ? (freeUV ? 'a spot you marked on the bag' : 'spot to mark on the bag') : 'spot ' + s.place);
       $('#pdp-sum').innerHTML = `
