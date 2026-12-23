@@ -14,7 +14,7 @@ const dir = process.env.CONCEPT_DIR ? path.resolve(process.env.CONCEPT_DIR) : pa
 // ---- данные сайта: data.js написан для браузера, исполняем его с подставным window ----
 const win = {};
 new Function('window', 'document', fs.readFileSync(path.join(dir, 'data.js'), 'utf8'))(win, {});
-const { META, MODELS, CATS, RATE, productMeta, CHECKOUT_URL } = win.SITE;
+const { META, MODELS, HIDDEN, CATS, RATE, productMeta, CHECKOUT_URL } = win.SITE;
 // Корзина и оплата лежат в page.html между <!--pay--> и <!--/pay-->. Пока CHECKOUT_URL пуст, в сборку они не попадают.
 const src = fs.readFileSync(path.join(dir, 'page.html'), 'utf8').replace(/\r\n/g, '\n').replace(/<!--pay-->([\s\S]*?)<!--\/pay-->/g, (_, x) => CHECKOUT_URL ? x : '');
 const PAY_PAGES = ['cart', 'thank-you', 'payment-cancelled'];
@@ -40,10 +40,10 @@ for (const route of ['home', 'catalogue', 'travel-bags', 'backpacks', 'messenger
   const [title, desc] = META[route];
   pages.push({ route, view: route, file: route === 'home' ? 'index.html' : route + '.html', url: route === 'home' ? SITE : SITE + route, title, desc, image: HERO });
 }
-for (const m of MODELS) {
+for (const m of MODELS.concat(HIDDEN)) {
   const [title, desc] = productMeta(m);
   const img = fs.existsSync(path.join(dir, 'img', m.colors[0] + '.webp')) ? 'img/' + m.colors[0] + '.webp' : HERO;
-  pages.push({ route: 'bag-' + m.id, view: 'product', model: m, file: 'bag-' + m.id + '.html', url: SITE + 'bag-' + m.id, title, desc, image: img });
+  pages.push({ hidden: !!m.test, route: 'bag-' + m.id, view: 'product', model: m, file: 'bag-' + m.id + '.html', url: SITE + 'bag-' + m.id, title, desc, image: img });
 }
 
 // ---- JSON-LD ----
@@ -70,7 +70,7 @@ function headFor(p) {
   // картинку первого экрана главной предзагружаем только на главной
   if (p.route !== 'home') h = h.replace(/<link rel="preload" as="image"[^>]*>\n?/, '');
   const tags = [
-    ...(PAY_PAGES.includes(p.route) ? ['<meta name="robots" content="noindex">', '<meta name="referrer" content="no-referrer">'] : []),
+    ...(PAY_PAGES.includes(p.route) || p.hidden ? ['<meta name="robots" content="noindex">', '<meta name="referrer" content="no-referrer">'] : []),
     `<link rel="canonical" href="${p.url}">`,
     `<meta property="og:site_name" content="A.B. &amp; Sons Leather">`,
     `<meta property="og:type" content="${p.model ? 'product' : 'website'}">`,
@@ -169,7 +169,7 @@ for (const p of pages) {
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(dir, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + pages.filter(p => !PAY_PAGES.includes(p.route)).map(p => `  <url><loc>${p.url}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  + pages.filter(p => !PAY_PAGES.includes(p.route) && !p.hidden).map(p => `  <url><loc>${p.url}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(dir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
 console.log(`страниц: ${pages.length}, у каждой один <h1>; sitemap.xml и robots.txt записаны; адрес сайта ${SITE}`);

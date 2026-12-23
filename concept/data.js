@@ -139,6 +139,11 @@ window.SITE = (() => {
       features: ['Genuine vintage Crazy Horse leather', 'Stitched with an external seam', 'Two front pockets with faux buckles over mini briefcase locks', 'Soft divider splits the inside into two compartments', 'Internal phone pocket, zippered pocket on the back', 'Rigid bottom, antique bronze hardware', 'Lining in calico, a natural cotton fabric'],
       colors: ['everyday-green', 'everyday-tobacco'] },
   ];
+  // Скрытый товар для проверки оплаты: 1 €, страница bag-test, нигде не показывается и не в sitemap. Убрать после проверки.
+  const HIDDEN = [
+    { id: 'test', test: true, name: 'Test', cat: 'messenger', type: 'Payment', leather: 'Crazy Horse leather', lk: ['crazy-horse'], price: RATE, lead: LEAD, w: 25,
+      sizes: SZ('Test item, 1 EUR'), noCustom: true, features: ['Test item for checking online payment'], colors: ['practic-green'] },
+  ];
 
   const CATS = {
     travel: { route: 'travel-bags', name: 'Travel Bags' },
@@ -217,5 +222,5 @@ window.SITE = (() => {
     `${m.name}: handmade ${m.leather} ${m.type.toLowerCase()}, made to order in ${m.lead}. Choose colour, leather and laser engraving.`,
   ];
 
-  return { ORDER_URL, CHECKOUT_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
+  return { ORDER_URL, CHECKOUT_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, HIDDEN, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
 })();

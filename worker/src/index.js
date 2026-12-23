@@ -88,7 +88,7 @@ async function checkout(req, env) {
         const d = PRICING.describe(config);
         return { quantity: 1, price_data: { currency: 'eur', unit_amount: price.total * 100, product_data: {
           name: d.name, description: [d.leather, d.main + (d.second ? ' + ' + d.second.toLowerCase() : ''), d.size, d.extra, d.engraving && 'engraving: ' + d.engraving].filter(Boolean).join(', ').slice(0, 450),
-          images: [`${env.SITE_URL}/img/${SITE.MODELS.find(m => m.id === config.model).colors[0]}.webp`] } } };
+          images: [`${env.SITE_URL}/img/${PRICING.model(config.model).colors[0]}.webp`] } } };
       }),
       payment_intent_data: { metadata: meta, description: `A.B. & Sons order ${id}`, shipping: { name: customer.name, phone: customer.phone, address: { line1: customer.street, city: customer.city, postal_code: customer.zip, country: customer.country } } },
     }, id);

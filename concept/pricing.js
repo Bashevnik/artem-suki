@@ -8,13 +8,14 @@ window.PRICING = (S => {
   const round5 = v => v >= 100 ? Math.round(v / 5) * 5 : Math.round(v); // как на странице товара
   const has = (list, k) => list.some(x => x[0] === k);
   const str = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
+  const model = id => S.MODELS.concat(S.HIDDEN || []).find(x => x.id === id);
   const bad = m => { throw new Error(m); };
   const frac = v => typeof v === 'number' && v >= 0 && v <= 1 ? Math.round(v * 1000) / 1000 : bad('engraving spot');
 
   // Проверяет выбор покупателя и оставляет только известные поля
   function clean(c) {
     if (!c || typeof c !== 'object') bad('bag');
-    const m = S.MODELS.find(x => x.id === c.model) || bad('model');
+    const m = model(c.model) || bad('model');
     if (!Number.isInteger(c.size) || !m.sizes[c.size] || m.sizes[c.size].add === null) bad('size');
     if (!has(S.LEATHERS, c.leather)) bad('leather');
     const pal = k => S.PALETTE.some(p => p.k === k);
@@ -40,7 +41,8 @@ window.PRICING = (S => {
 
   // Цена одной сумки: строки и сумма, целые евро
   function bag(c, ship) {
-    const m = S.MODELS.find(x => x.id === c.model), sz = m.sizes[c.size], e = c.engraving;
+    const m = model(c.model), sz = m.sizes[c.size], e = c.engraving;
+    if (m.test) return { base: 1, size: 0, extra: 0, engraving: 0, total: 1 }; // тестовый товар: ровно 1 €, без доставки
     const base = round5(m.price / S.RATE) + ship;
     const size = sz.add ? round5(m.price * sz.add / S.RATE) : 0;
     const extra = c.extra ? m.extra.eur : 0;
@@ -51,7 +53,7 @@ window.PRICING = (S => {
 
   // Понятные названия выбора: для корзины, страницы оплаты и письма продавцу
   function describe(c) {
-    const m = S.MODELS.find(x => x.id === c.model), col = k => S.PALETTE.find(p => p.k === k).n, e = c.engraving, sz = m.sizes[c.size];
+    const m = model(c.model), col = k => S.PALETTE.find(p => p.k === k).n, e = c.engraving, sz = m.sizes[c.size];
     const at = e && (e.place.spot ? 'spot ' + e.place.spot : 'a spot marked on the bag');
     return {
       name: `${m.name} ${m.type.toLowerCase()}`, size: sz.label, dims: sz.dims, leather: S.LEATHERS.find(l => l[0] === c.leather)[1],
@@ -59,5 +61,5 @@ window.PRICING = (S => {
       engraving: !e ? null : e.type === 'text' ? `“${e.text}”, font ${e.font}, size ${e.size.toUpperCase()}, ${at}` : `logo or drawing${e.logoText ? ` with “${e.logoText}”` : ''}, ${at}`,
     };
   }
-  return { EUROPE, WORLD, MAX_ITEMS, clean, bag, shipFor, describe, str };
+  return { model, EUROPE, WORLD, MAX_ITEMS, clean, bag, shipFor, describe, str };
 })(window.SITE);

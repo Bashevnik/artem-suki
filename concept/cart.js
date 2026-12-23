@@ -60,7 +60,7 @@
       let d, p;
       try { P.clean(it.config); d = P.describe(it.config); p = price(it.config); } catch (e) { return `<li class="cart__item"><div class="cart__txt"><p>This bag is no longer available.</p><button type="button" class="cart__del" data-del="${it.id}">Remove</button></div></li>`; }
       total += p.total;
-      let src = `img/m/${S.MODELS.find(m => m.id === it.config.model).colors[0]}.webp`;
+      let src = `img/m/${P.model(it.config.model).colors[0]}.webp`;
       if (it.preview) { src = URL.createObjectURL(it.preview); urls.push(src); }
       return `<li class="cart__item"><img src="${src}" alt="${esc(d.name)} in ${esc(d.main.toLowerCase())}" width="240" height="180">
         <div class="cart__txt"><div class="cart__top"><h2><a href="bag-${it.config.model}">${esc(d.name)}</a></h2><b>${eur(p.total)}</b></div>

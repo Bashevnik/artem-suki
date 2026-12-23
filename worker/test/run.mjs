@@ -11,7 +11,7 @@ let fail = 0;
 const srv = await start();
 try {
   writeFileSync(join(tmp, 'vars'), 'STRIPE_SECRET_KEY=sk_test_mock\nSTRIPE_WEBHOOK_SECRET=whsec_mock\nRESEND_API_KEY=re_mock\nORDER_EMAIL=seller@example.com\n');
-  const vars = { SITE_URL: 'http://localhost:8766', ALLOWED_ORIGINS: 'http://localhost:8766', PUBLIC_URL: 'http://localhost:8787', STRIPE_API: 'http://localhost:8790', RESEND_API: 'http://localhost:8790', RETRY_MINUTE_MS: '300' };
+  const vars = { PAYMENTS_MODE: 'test', SITE_URL: 'http://localhost:8766', ALLOWED_ORIGINS: 'http://localhost:8766', PUBLIC_URL: 'http://localhost:8787', STRIPE_API: 'http://localhost:8790', RESEND_API: 'http://localhost:8790', RETRY_MINUTE_MS: '300' };
   const w = run(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'dev', '--port', '8787', '--ip', 'localhost', '--persist-to', join(tmp, 'state'), '--env-file', join(tmp, 'vars'), ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])], { env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   const site = run(process.execPath, ['../tools/serve-pay.js', '8766']);
   const pw = process.env.CHROME_DIR || join(process.env.LOCALAPPDATA || '', 'ms-playwright');

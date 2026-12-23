@@ -1,5 +1,5 @@
 (() => {
-  const { ORDER_URL, CHECKOUT_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
+  const { ORDER_URL, CHECKOUT_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, HIDDEN, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES } = window.SITE;
   const BBOX = window.BBOX || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,7 +7,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (G && ST) G.registerPlugin(ST);
 
-  const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
+  const byId = Object.fromEntries(MODELS.concat(HIDDEN).map(m => [m.id, m]));
   const PAL = Object.fromEntries(PALETTE.map(p => [p.k, p]));
   // Валюта: по региону посетителя (Румыния → леи, остальная Европа → евро), можно переключить в шапке
   const CUR = (() => {
