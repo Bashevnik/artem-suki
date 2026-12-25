@@ -30,6 +30,8 @@
   };
   var G = window.GEO = {
     country: bot ? null : last,
+    // что показать в меню: языки страны, английский и язык открытой страницы; роботу — все
+    langs: function () { var c = G.country; return bot ? LANGS : (MULTI[c] || [LANG_OF[c]]).concat('en', LANG).filter(function (l, i, a) { return LANGS.indexOf(l) >= 0 && a.indexOf(l) === i; }); },
     local: function () { return CUR_OF[G.country] || 'EUR'; },
     currency: function () { return chosen('abs-cur', G.country) || G.local(); },
     choose: function (what, v) { return set(what === 'lang' ? 'abs-lang' : 'abs-cur', v + '@' + (G.country || 'XX')); },

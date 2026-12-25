@@ -52,7 +52,14 @@ window.ABS = (() => {
   const NAMES = (() => { try { const d = new Intl.DisplayNames([LANG], { type: 'currency' }); return c => { const n = d.of(c); return n[0].toUpperCase() + n.slice(1); }; } catch (e) { return c => c; } })();
   function paintLoc() {
     $('.hdr__cur-sum').textContent = CUR;
-    curBox.innerHTML = [...new Set([known(GEO.local()), 'EUR', 'RON'])].map(c => `<button type="button" data-cur="${c}" aria-pressed="${c === CUR}"><b>${c}</b> ${esc(NAMES(c))}</button>`).join('');
+    curBox.innerHTML = [...new Set([known(GEO.local()), 'EUR', 'USD'])].map(c => `<button type="button" data-cur="${c}" aria-pressed="${c === CUR}"><b>${c}</b> ${esc(NAMES(c))}</button>`).join('');
+    paintLangs();
+  }
+  // человеку — язык его страны и английский; в HTML остаются все, их читает поисковик
+  function paintLangs() {
+    const on = GEO.langs(), one = on.length < 2;
+    $$('a[data-lang]').forEach(a => { a.hidden = !on.includes(a.dataset.lang); });
+    $$('.loc__lab--langs,.loc__list--langs,.foot__langs').forEach(e => { e.hidden = one; });
   }
   const locShow = on => { locBox.hidden = !on; locBtn.setAttribute('aria-expanded', String(on)); };
   locBtn.addEventListener('click', () => locShow(locBox.hidden));

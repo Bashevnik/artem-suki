@@ -1209,7 +1209,7 @@ html,body{max-width:100%}
 .loc__lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .loc__lab:nth-of-type(3){margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
 .loc__list{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-@media (min-width:760px){.loc__list--langs{grid-template-columns:repeat(3,1fr)}}
+.hdr .loc__list [hidden],.loc__box [hidden],.foot__langs[hidden],.foot__langs [hidden]{display:none}
 /* греческий и болгарский: в Hanken Grotesk таких букв нет */
 html:is([lang=el],[lang=bg]){--f:"Manrope","Helvetica Neue",Arial,sans-serif}
 #loc-cur{grid-template-columns:1fr}

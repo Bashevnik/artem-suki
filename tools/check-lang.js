@@ -18,12 +18,19 @@ module.exports = async page => {
   await fresh('CH', 'Europe/Zurich', 'fr-CH,fr'); see(await go(''), '/fr/', 'fr', 'CHF', 'Швейцария, браузер на французском');
   await fresh('CH', 'Europe/Zurich', 'en-US,en'); see(await go(''), '/de/', 'de', 'CHF', 'Швейцария, браузер на английском');
   await fresh('BE', 'Europe/Brussels', 'fr-BE,fr'); see(await go(''), '/fr/', 'fr', 'EUR', 'Бельгия, браузер на французском');
+  // меню: только языки страны и английский; валюта страны, евро, доллар
+  for (const [cc, url, ls, cs] of [['IT', '', 'en,it', 'EUR,USD'], ['DE', '', 'en,de', 'EUR,USD'], ['RO', '', 'en,ro', 'RON,EUR,USD'], ['PL', '', 'en,pl', 'PLN,EUR,USD'], ['CH', '', 'en,de,fr,it', 'CHF,EUR,USD'], ['BE', '', 'en,de,fr,nl', 'EUR,USD'], ['US', '', '', 'USD,EUR'], ['GB', '', '', 'GBP,EUR,USD'], ['DE', 'it/', 'en,de,it', 'EUR,USD']]) {
+    await fresh(cc); await go(url);
+    const r = await page.eval(`document.querySelector('.hdr__cur').click();const v=q=>[...document.querySelectorAll(q)].filter(e=>e.offsetWidth);const n=q=>v(q).map(e=>e.dataset.lang||e.dataset.cur).join();return {l:n('.loc__box a'),f:n('.foot__langs a'),c:n('[data-cur]')}`);
+    say(r.l === ls && r.f === ls && r.c === cs, `меню ${cc} /${url}: ${r.l || 'без языков'} · ${r.c}` + (r.f === ls ? '' : ' подвал ' + r.f));
+  }
+  await fresh('IT'); await go('it/'); await pick('cur', 'USD'); see(await st(), '/it/', 'it', 'USD', 'Италия: переключили на доллар');
   await fresh('IT'); see(await go('bag-rome?x=1'), '/it/bag-rome?x=1', 'it', 'EUR', 'внутренняя страница из Италии');
 
   await fresh('RO'); await go(''); await pick('cur', 'EUR'); see(await st(), '/ro/', 'ro', 'EUR', 'Румыния: переключили на евро');
   see(await go('ro/bag-bison'), '/ro/bag-bison', 'ro', 'EUR', 'евро остаётся на другой странице');
   await page.eval(`document.querySelector('.hdr__cur').click()`);
-  say(await page.eval(`return [...document.querySelectorAll('[data-cur]')].map(b=>b.dataset.cur).join()`) === 'RON,EUR', 'в меню Румынии лей и евро');
+  say(await page.eval(`return [...document.querySelectorAll('[data-cur]')].map(b=>b.dataset.cur).join()`) === 'RON,EUR,USD', 'в меню Румынии лей, евро и доллар');
   await pick('cur', 'RON'); see(await st(), '/ro/bag-bison', 'ro', 'RON', 'обратно на леи');
 
   await fresh('IT'); await go(''); await pick('lang', 'en'); await page.wait(700); see(await go(''), '/', 'en', 'EUR', 'Италия выбрала английский: больше не перебрасывает');
