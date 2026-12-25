@@ -1,7 +1,7 @@
 // Адреса всех языков: страница открывается напрямую, в ней один main и один h1, canonical на себя, hreflang взаимные,
 // картинки целы, ничего не вылезает на телефоне. PART=0/3 — треть списка (так быстрее, см. check.js).
 // BASE=https://ab-and-sons.com/ — проверить живой сайт.
-const BASE = process.env.BASE || 'http://localhost:8765/', SITE = 'https://ab-and-sons.com/', LANGS = ['en', 'ro', 'it', 'es', 'de', 'fr'];
+const BASE = process.env.BASE || 'http://localhost:8765/', SITE = 'https://ab-and-sons.com/', LANGS = 'en de fr nl it el es pt fi et lv lt sk sl hr bg pl cs hu ro sv da nb is'.split(' ');
 const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
 module.exports = async page => {
   let ok = 0, bad = 0;
@@ -9,7 +9,7 @@ module.exports = async page => {
   const xml = await (await fetch(BASE + 'sitemap.xml')).text();
   const all = [...xml.matchAll(/<loc>([^<]+)/g)].map(m => m[1].slice(SITE.length)), set = new Set(all);
   say(all.length === set.size && all.length % LANGS.length === 0, `!адресов в sitemap ${all.length}`);
-  const cut = k => { const m = /^(ro|it|es|de|fr)\/(.*)$/.exec(k); return m ? [m[1], m[2]] : ['en', k]; };
+  const cut = k => { const i = k.indexOf('/'), l = k.slice(0, i); return i > 0 && LANGS.includes(l) ? [l, k.slice(i + 1)] : ['en', k]; };
   const at = (l, p) => SITE + (l === 'en' ? '' : l + '/') + p;
   if (part === 0) {
     // переходы кликом, назад и вперёд; до обхода адресов: после 50 страниц Chromium обрезает историю
@@ -43,6 +43,7 @@ module.exports = async page => {
     if (s.img) err.push('битых картинок ' + s.img);
     say(!err.length, '/' + k + ' ' + err.join(', '));
   }
-  const e = page.errors().concat(page.logs()).filter(x => !/ViewTransition/.test(x)); // браузер прерывает плавный переход, когда уходим слишком быстро say(!e.length, '!ошибок в консоли: ' + e.length + ' ' + JSON.stringify(e).slice(0, 300));
+  const e = page.errors().concat(page.logs()).filter(x => !/ViewTransition/.test(x)); // браузер прерывает плавный переход, когда уходим слишком быстро
+  say(!e.length, '!ошибок в консоли: ' + e.length + ' ' + JSON.stringify(e).slice(0, 300));
   console.log(`ИТОГО адреса (часть ${part + 1} из ${parts}): прошло ${ok}, провалено ${bad}`);
 };

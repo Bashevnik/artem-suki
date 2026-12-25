@@ -15,7 +15,14 @@ const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const fail = m => { throw new Error(m); };
 
 // Новый язык: добавить строку сюда, положить src/i18n/<код>.txt и дописать страны в LANG_OF в concept/geo.js
-const LANGS = { en: ['English', 'en_GB'], ro: ['Română', 'ro_RO'], it: ['Italiano', 'it_IT'], es: ['Español', 'es_ES'], de: ['Deutsch', 'de_DE'], fr: ['Français', 'fr_FR'] };
+const LANGS = {
+  en: ['English', 'en_GB'], de: ['Deutsch', 'de_DE'], fr: ['Français', 'fr_FR'], nl: ['Nederlands', 'nl_NL'], it: ['Italiano', 'it_IT'], el: ['Ελληνικά', 'el_GR'],
+  es: ['Español', 'es_ES'], pt: ['Português', 'pt_PT'], fi: ['Suomi', 'fi_FI'], et: ['Eesti', 'et_EE'], lv: ['Latviešu', 'lv_LV'], lt: ['Lietuvių', 'lt_LT'],
+  sk: ['Slovenčina', 'sk_SK'], sl: ['Slovenščina', 'sl_SI'], hr: ['Hrvatski', 'hr_HR'], bg: ['Български', 'bg_BG'], pl: ['Polski', 'pl_PL'], cs: ['Čeština', 'cs_CZ'],
+  hu: ['Magyar', 'hu_HU'], ro: ['Română', 'ro_RO'], sv: ['Svenska', 'sv_SE'], da: ['Dansk', 'da_DK'], nb: ['Norsk', 'nb_NO'], is: ['Íslenska', 'is_IS'],
+};
+// в Hanken Grotesk нет греческих и русских букв: этим языкам — Manrope (см. site.css)
+const FONT = l => l === 'el' || l === 'bg' ? 'Manrope' : 'Hanken+Grotesk';
 
 // ---- данные каталога: data.js написан для браузера, исполняем его с подставным window ----
 const win = {};
@@ -120,7 +127,7 @@ for (const l of Object.keys(LANGS)) {
     // языковые версии: hreflang в голове страницы, ссылки — в меню и подвале
     const alt = Object.keys(LANGS).map(k => [k, up + (k === 'en' ? '' : k + '/') + p.path || './']);
     ins.langs = alt.map(([k, h]) => `<a href="${h}" lang="${k}" hreflang="${k}" data-lang="${k}"${k === l ? ' aria-current="true"' : ''}>${LANGS[k][0]}</a>`).join('');
-    ins.lang = l.toUpperCase();
+    ins.lang = l.toUpperCase(); ins.font = FONT(l);
     ins.trap = '<input name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>'; // приманка для роботов
     ins.dev = l === 'en' ? DEV : '';
     const url = urlOf(l, p);

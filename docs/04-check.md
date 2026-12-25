@@ -6,7 +6,7 @@
 node tools/build-index.js
 node tools/check.js                         # всё сразу, до 4 браузеров параллельно, сервер поднимет сам
 SHOTS=<папка> BRIEF=1 node tools/check.js check-site check-lang
-node tools/check.js check-urls:0/3 check-urls:1/3 check-urls:2/3   # длинные проверки по частям
+node tools/check.js check-urls:0/12 check-urls:1/12 … check-fit:0/8 …   # длинные проверки по частям
 cd worker && npm test                       # оплата с имитацией Stripe
 BASE=https://ab-and-sons.com/ node tools/check.js check-lang       # живой сайт
 ```
@@ -19,8 +19,8 @@ BASE=https://ab-and-sons.com/ node tools/check.js check-lang       # живой 
 |---|---|
 | `check-site` | картинки на страницах, лента на главной, карточка, смена цвета, форма, телефон |
 | `check-lang` | язык и валюта по странам, переключение, роботы, отказ сервиса, возврат после оплаты |
-| `check-urls` | 150 адресов: один main и h1, canonical, взаимные hreflang, вылеты на телефоне; клики, «назад», старые `#`-ссылки |
-| `check-fit` | шесть языков × пять ширин: шапка, кнопки, логотип по центру |
+| `check-urls` | 600 адресов: один main и h1, canonical, взаимные hreflang, вылеты на телефоне; клики, «назад», старые `#`-ссылки |
+| `check-fit` | 24 языка × пять ширин: шапка, кнопки, логотип по центру |
 | `check-colours` | 15 моделей на смену цвета |
 | `check-menu` | шапка на 4 ширинах и витрина |
 

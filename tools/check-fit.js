@@ -3,7 +3,7 @@ const BASE = process.env.BASE || 'http://localhost:8765/', path = require('path'
 const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
 module.exports = async page => {
   let bad = 0, n = 0;
-  for (const l of ['', 'ro/', 'it/', 'es/', 'de/', 'fr/'].filter((_, i) => i % parts === part)) for (const p of ['', 'bag-sheffield', 'cart', 'catalogue']) {
+  for (const l of ' de fr nl it el es pt fi et lv lt sk sl hr bg pl cs hu ro sv da nb is'.split(' ').map(x => x && x + '/').filter((_, i) => i % parts === part)) for (const p of ['', 'bag-sheffield', 'cart', 'catalogue']) {
     await page.size(1440, 900); await page.open(BASE + l + p, '!!window.ABS');
     for (const w of [1440, 1280, 1100, 768, 390]) {
       await page.size(w, 850); await page.wait(250); n++;

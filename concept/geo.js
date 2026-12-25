@@ -4,13 +4,16 @@
 (function () {
   var H = document.documentElement, D = H.dataset, LANG = H.lang, LANGS = D.langs.split(' ');
   var URL_IP = 'https://abs-checkout.abs-checkout.workers.dev/cdn-cgi/trace'; // адрес Cloudflare: в ответе есть loc=IT, своего кода на сервере нет
-  var LANG_OF = { RO: 'ro', MD: 'ro', IT: 'it', SM: 'it', VA: 'it', ES: 'es', AD: 'es', MX: 'es', AR: 'es', CL: 'es', UY: 'es', DE: 'de', AT: 'de', LI: 'de', FR: 'fr', MC: 'fr' };
+  var LANG_OF = { RO: 'ro', MD: 'ro', IT: 'it', SM: 'it', VA: 'it', ES: 'es', AD: 'es', MX: 'es', AR: 'es', CL: 'es', UY: 'es', DE: 'de', AT: 'de', LI: 'de', FR: 'fr', MC: 'fr',
+    NL: 'nl', GR: 'el', CY: 'el', PT: 'pt', BR: 'pt', AO: 'pt', MZ: 'pt', EE: 'et', LV: 'lv', LT: 'lt', SK: 'sk', SI: 'sl', HR: 'hr', BG: 'bg', PL: 'pl', CZ: 'cs', HU: 'hu',
+    SE: 'sv', AX: 'sv', DK: 'da', FO: 'da', GL: 'da', NO: 'nb', SJ: 'nb', IS: 'is' };
   // страны с несколькими языками: берём язык браузера, если он из списка, иначе первый
-  var MULTI = { CH: ['de', 'fr', 'it'], LU: ['fr', 'de'], BE: ['en', 'fr', 'de'] };
+  var MULTI = { CH: ['de', 'fr', 'it'], LU: ['fr', 'de'], BE: ['nl', 'fr', 'de'], FI: ['fi', 'sv'] };
   var CUR_OF = { RO: 'RON', PL: 'PLN', CZ: 'CZK', HU: 'HUF', SE: 'SEK', DK: 'DKK', FO: 'DKK', NO: 'NOK', IS: 'ISK', CH: 'CHF', LI: 'CHF', GB: 'GBP', GG: 'GBP', IM: 'GBP', JE: 'GBP', GI: 'GBP', TR: 'TRY',
     US: 'USD', CA: 'CAD', AU: 'AUD', NZ: 'NZD', JP: 'JPY', KR: 'KRW', HK: 'HKD', SG: 'SGD', IL: 'ILS', MX: 'MXN', BR: 'BRL', ZA: 'ZAR', TH: 'THB', MY: 'MYR', IN: 'INR' }; // остальные платят в евро
   // запасной вариант, если адрес не ответил: страна по часовому поясу
-  var TZ = { Bucharest: 'RO', Chisinau: 'MD', Rome: 'IT', Madrid: 'ES', Berlin: 'DE', Vienna: 'AT', Paris: 'FR', Zurich: 'CH', Brussels: 'BE', Luxembourg: 'LU', Warsaw: 'PL', Prague: 'CZ', Budapest: 'HU', Stockholm: 'SE', Copenhagen: 'DK', Oslo: 'NO', London: 'GB', Istanbul: 'TR' };
+  var TZ = { Bucharest: 'RO', Chisinau: 'MD', Rome: 'IT', Madrid: 'ES', Berlin: 'DE', Vienna: 'AT', Paris: 'FR', Zurich: 'CH', Brussels: 'BE', Luxembourg: 'LU', Warsaw: 'PL', Prague: 'CZ', Budapest: 'HU', Stockholm: 'SE', Copenhagen: 'DK', Oslo: 'NO', London: 'GB', Istanbul: 'TR',
+    Amsterdam: 'NL', Athens: 'GR', Nicosia: 'CY', Lisbon: 'PT', Madeira: 'PT', Azores: 'PT', Canary: 'ES', Helsinki: 'FI', Mariehamn: 'AX', Tallinn: 'EE', Riga: 'LV', Vilnius: 'LT', Bratislava: 'SK', Ljubljana: 'SI', Zagreb: 'HR', Sofia: 'BG', Reykjavik: 'IS', Monaco: 'MC', Vaduz: 'LI', San_Marino: 'SM' };
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var set = function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   var sess = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };

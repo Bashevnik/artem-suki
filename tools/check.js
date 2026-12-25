@@ -2,7 +2,8 @@
 //   node tools/check.js check-site check-lang check-menu …   (без имён — все)
 // Поднимает сайт и по одному Chromium на проверку (не больше 4 сразу), после себя всё закрывает.
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
-const ALL = ['check-site', 'check-lang', 'check-menu', 'check-fit:0/3', 'check-fit:1/3', 'check-fit:2/3', 'check-urls:0/3', 'check-urls:1/3', 'check-urls:2/3', 'check-colours:0/3', 'check-colours:1/3', 'check-colours:2/3'];
+const parts = (f, n) => Array.from({ length: n }, (_, i) => `${f}:${i}/${n}`);
+const ALL = ['check-site', 'check-lang', 'check-menu', ...parts('check-fit', 8), ...parts('check-urls', 12), 'check-colours:0/3', 'check-colours:1/3', 'check-colours:2/3'];
 const list = process.argv.slice(2).length ? process.argv.slice(2) : ALL, LANES = 4, PORT = 8765;
 const kids = new Set(), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-check-'));
 const pw = path.join(process.env.LOCALAPPDATA || '', 'ms-playwright'), ver = fs.readdirSync(pw).filter(x => x.startsWith('chromium_headless_shell')).sort().pop();

@@ -11,12 +11,13 @@ module.exports = async page => {
   const see = (s, p, l, c, t) => say(s.p === p && s.l === l && s.c === c, `${t}: ${s.p} · ${s.l} · ${s.c} · ${s.x}` + (s.p === p && s.l === l && s.c === c ? '' : `  ← ждали ${p} · ${l} · ${c}`));
   await page.size(1280, 800);
 
-  for (const [cc, path, l, c] of [['IT', '/it/', 'it', 'EUR'], ['ES', '/es/', 'es', 'EUR'], ['DE', '/de/', 'de', 'EUR'], ['AT', '/de/', 'de', 'EUR'], ['FR', '/fr/', 'fr', 'EUR'], ['RO', '/ro/', 'ro', 'RON'], ['MD', '/ro/', 'ro', 'EUR'], ['PL', '/', 'en', 'PLN'], ['GB', '/', 'en', 'GBP'], ['US', '/', 'en', 'USD'], ['UA', '/', 'en', 'EUR'], ['PT', '/', 'en', 'EUR']]) {
+  for (const [cc, path, l, c] of [['IT', '/it/', 'it', 'EUR'], ['ES', '/es/', 'es', 'EUR'], ['DE', '/de/', 'de', 'EUR'], ['AT', '/de/', 'de', 'EUR'], ['FR', '/fr/', 'fr', 'EUR'], ['RO', '/ro/', 'ro', 'RON'], ['MD', '/ro/', 'ro', 'EUR'], ['PL', '/pl/', 'pl', 'PLN'], ['NL', '/nl/', 'nl', 'EUR'], ['BE', '/nl/', 'nl', 'EUR'], ['GR', '/el/', 'el', 'EUR'], ['CY', '/el/', 'el', 'EUR'], ['FI', '/fi/', 'fi', 'EUR'], ['EE', '/et/', 'et', 'EUR'], ['LV', '/lv/', 'lv', 'EUR'], ['LT', '/lt/', 'lt', 'EUR'], ['SK', '/sk/', 'sk', 'EUR'], ['SI', '/sl/', 'sl', 'EUR'], ['HR', '/hr/', 'hr', 'EUR'], ['BG', '/bg/', 'bg', 'EUR'], ['CZ', '/cs/', 'cs', 'CZK'], ['HU', '/hu/', 'hu', 'HUF'], ['SE', '/sv/', 'sv', 'SEK'], ['DK', '/da/', 'da', 'DKK'], ['NO', '/nb/', 'nb', 'NOK'], ['IS', '/is/', 'is', 'ISK'], ['GB', '/', 'en', 'GBP'], ['US', '/', 'en', 'USD'], ['UA', '/', 'en', 'EUR'], ['PT', '/pt/', 'pt', 'EUR'], ['IE', '/', 'en', 'EUR']]) {
     await fresh(cc); see(await go(''), path, l, c, 'первый заход из ' + cc);
   }
   await fresh('IT', 'Europe/Bucharest', 'ro-RO,ro'); see(await go(''), '/it/', 'it', 'EUR', 'IP Италии, а компьютер румынский');
   await fresh('CH', 'Europe/Zurich', 'fr-CH,fr'); see(await go(''), '/fr/', 'fr', 'CHF', 'Швейцария, браузер на французском');
   await fresh('CH', 'Europe/Zurich', 'en-US,en'); see(await go(''), '/de/', 'de', 'CHF', 'Швейцария, браузер на английском');
+  await fresh('BE', 'Europe/Brussels', 'fr-BE,fr'); see(await go(''), '/fr/', 'fr', 'EUR', 'Бельгия, браузер на французском');
   await fresh('IT'); see(await go('bag-rome?x=1'), '/it/bag-rome?x=1', 'it', 'EUR', 'внутренняя страница из Италии');
 
   await fresh('RO'); await go(''); await pick('cur', 'EUR'); see(await st(), '/ro/', 'ro', 'EUR', 'Румыния: переключили на евро');
@@ -32,6 +33,7 @@ module.exports = async page => {
   await fresh('IT', 'Europe/Rome', 'it-IT,it', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'); see(await go(''), '/', 'en', 'EUR', 'Googlebot остаётся на английской странице');
   await fresh('RO', 'Europe/Bucharest', 'ro-RO,ro', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'); see(await go('ro/bag-bison'), '/ro/bag-bison', 'ro', 'EUR', 'Googlebot видит евро, как в разметке товара');
   await fresh(null, 'Europe/Rome', 'it-IT,it'); see(await go(''), '/it/', 'it', 'EUR', 'сервис страны не ответил: по часовому поясу Рима');
+  await fresh(null, 'Europe/Athens', 'el-GR,el'); see(await go(''), '/el/', 'el', 'EUR', 'сервис страны не ответил: по часовому поясу Афин');
   await fresh(null, 'Asia/Kolkata'); see(await go(''), '/', 'en', 'EUR', 'сервис не ответил, пояс незнакомый');
 
   // возврат из Stripe на английский адрес
