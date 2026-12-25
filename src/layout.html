@@ -59,7 +59,7 @@
     <label class="lab" for="news-email">Email</label>
     <div class="news__row">
       <input id="news-email" type="email" placeholder="you@example.com" autocomplete="email">
-      <button type="submit">{{ui.19}}</button>
+      <button type="submit">{{ui.19}}</button>{{@trap}}
     </div>
     <p class="news__note" id="news-note" aria-live="polite"></p>
   </form>
@@ -91,7 +91,7 @@
       <div class="pop__row"><div class="field"><label for="pop-email">Email</label><input id="pop-email" name="email" type="email" autocomplete="email" required></div>
       <div class="field"><label for="pop-phone">{{ui.32}}</label><input id="pop-phone" name="phone" type="tel" autocomplete="tel" required></div></div>
       <label class="pop__ok"><input type="checkbox" name="consent" required> <span>{{ui.33|href="privacy"}}</span></label>
-      <button class="btn btn--block" type="submit">{{ui.34}} <span class="ar" aria-hidden="true"></span></button>
+      {{@trap}}<button class="btn btn--block" type="submit">{{ui.34}} <span class="ar" aria-hidden="true"></span></button>
       <p class="pop__note" id="pop-note" aria-live="polite"></p>
     </form>
   </div>
@@ -115,7 +115,7 @@
       <div class="pop__row"><div class="field"><label for="ct-name">{{ui.31}}</label><input id="ct-name" name="name" autocomplete="name" required></div>
       <div class="field"><label for="ct-email">{{ui.43}}</label><input id="ct-email" name="contact" autocomplete="email" required></div></div>
       <div class="field"><label for="ct-msg">{{ui.44}}</label><textarea id="ct-msg" name="message" rows="3" required></textarea></div>
-      <button class="btn btn--block" type="submit">{{ui.45}} <span class="ar" aria-hidden="true"></span></button>
+      {{@trap}}<button class="btn btn--block" type="submit">{{ui.45}} <span class="ar" aria-hidden="true"></span></button>
       <p class="pop__note" id="ct-note" aria-live="polite"></p>
       <p class="pop__wa">{{ui.46}} <a href="{{@wa}}" target="_blank" rel="noopener" data-wa>{{ui.47}}</a></p>
     </form>

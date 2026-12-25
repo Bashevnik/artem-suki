@@ -337,6 +337,24 @@ window.ABS = (() => {
   });
   const labelOf = (x, form) => low($(`label[for="${x.id}"]`, form).textContent.trim());
 
+  // Отправка форм: сервер шлёт письмо на тот же ящик, что и заказы
+  const SUBSCRIBED = () => t('Thank you! You are subscribed. We will email you the code for your free engraving.');
+  async function send(form, note, data, done) {
+    const btn = $('button[type="submit"]', form);
+    if (btn.disabled) return false;
+    btn.disabled = true;
+    note.textContent = t('Sending…');
+    let ok = false, status = 0;
+    try {
+      const r = await fetch(S.CHECKOUT_URL + '/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, trap: form.elements.trap.value, page: (LANG === 'en' ? '' : LANG + '/') + PAGE, lang: LANG }) });
+      ok = r.ok; status = r.status;
+    } catch (e) { /* нет связи */ }
+    btn.disabled = false;
+    note.textContent = ok ? done : status === 429 ? t('Too many attempts. Please wait a minute and try again.') : t('Not sent. Please try again or write to us on WhatsApp.');
+    if (ok) form.reset();
+    return ok;
+  }
+
   const contact = makeDialog($('#contact'), '#ct-name');
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-contact]');
@@ -352,11 +370,14 @@ window.ABS = (() => {
     e.preventDefault();
     const form = e.target, note = $('#ct-note'), bad = $$('input, textarea', form).find(x => !x.checkValidity());
     if (bad) { note.textContent = t('Check the field: {field}.', { field: labelOf(bad, form) }); bad.focus(); return; }
-    note.textContent = t('Concept page: messages are not sent anywhere yet. On the live site this goes to our inbox and messengers.');
+    const f = form.elements;
+    send(form, note, { kind: 'message', topic: f.topic.value, name: f.name.value, contact: f.contact.value, message: f.message.value }, t('Thank you! Your message has been sent. We will reply as soon as we can.'));
   });
   $('#news-form').addEventListener('submit', e => {
     e.preventDefault();
-    $('#news-note').textContent = /.+@.+\..+/.test($('#news-email').value.trim()) ? t('Concept page: subscriptions are not connected yet.') : t('Enter an email address, for example name@example.com.');
+    const email = $('#news-email').value.trim(), note = $('#news-note');
+    if (!/^\S+@\S+\.\S+$/.test(email)) { note.textContent = t('Enter an email address, for example name@example.com.'); return; }
+    send(e.target, note, { kind: 'subscribe', email }, SUBSCRIBED());
   });
   (function initPop() {
     const form = $('#pop-form'), note = $('#pop-note'), dlg = makeDialog($('#pop'), '#pop-name');
@@ -372,8 +393,9 @@ window.ABS = (() => {
       e.preventDefault();
       const bad = $$('input', form).find(x => !x.checkValidity());
       if (bad) { note.textContent = bad.type === 'checkbox' ? t('Please accept the privacy policy to subscribe.') : t('Check the field: {field}.', { field: labelOf(bad, form) }); bad.focus(); return; }
-      try { localStorage.setItem('abs-pop', 'subscribed'); } catch (e2) { /* ok */ }
-      note.textContent = t('Concept page: subscriptions are not connected yet. On the live site the engraving code is sent by email.');
+      const f = form.elements;
+      send(form, note, { kind: 'subscribe', name: f.name.value, email: f.email.value.trim(), phone: f.phone.value }, SUBSCRIBED())
+        .then(ok => { if (ok) try { localStorage.setItem('abs-pop', 'subscribed'); } catch (e2) { /* ok */ } });
     });
     // показываем через 25 секунд на странице или после половины страницы, один раз; в корзине и оплате не мешаем
     if (/^(cart|thank-you|payment-cancelled)$/.test(PAGE)) seen = true;

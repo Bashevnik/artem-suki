@@ -121,6 +121,7 @@ for (const l of Object.keys(LANGS)) {
     const alt = Object.keys(LANGS).map(k => [k, up + (k === 'en' ? '' : k + '/') + p.path || './']);
     ins.langs = alt.map(([k, h]) => `<a href="${h}" lang="${k}" hreflang="${k}" data-lang="${k}"${k === l ? ' aria-current="true"' : ''}>${LANGS[k][0]}</a>`).join('');
     ins.lang = l.toUpperCase();
+    ins.trap = '<input name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>'; // приманка для роботов
     ins.dev = l === 'en' ? DEV : '';
     const url = urlOf(l, p);
     ins.head = [

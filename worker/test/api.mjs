@@ -65,6 +65,23 @@ export default async function () {
   const codes = []; for (let i = 0; i < 13; i++) codes.push((await fetch(API + '/checkout', { method: 'POST', body: 'x', headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.9.9.9' } })).status);
   ok(codes.includes(429), 'частые запросы → 429', codes);
   ok(mails.map(m => m.status).join() === '422,500,200', 'почта отказала дважды → повторы, доставлено ровно одно письмо', mails.map(m => m.status));
+  // формы сайта
+  const form = async (b, h = {}) => { const r = await fetch(API + '/contact', { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b), headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.1.0.' + ++ip, ...h } }); return [r.status, await r.json()]; };
+  const msg = { kind: 'message', topic: 'size', name: '<b>Ann</b>', contact: 'ann@example.com', message: 'Hi\nthere', page: 'it/bag-bison', lang: 'it' }, m0 = mails.length;
+  ok((await form(msg))[0] === 200, 'сообщение принято');
+  const fm = mails.at(-1).body;
+  ok(fm.to[0] === 'seller@example.com' && fm.reply_to === 'ann@example.com' && fm.html.includes('&lt;b&gt;Ann') && !fm.html.includes('<b>Ann') && fm.subject.includes('свой размер') && fm.html.includes('it/bag-bison'), 'письмо на ящик заказов, ответ уйдёт клиенту, ввод экранирован', fm);
+  ok((await form({ ...msg, contact: '+40 725 000 000' }))[0] === 200 && !mails.at(-1).body.reply_to, 'можно оставить телефон');
+  ok((await form({ kind: 'subscribe', email: 'sub@example.com' }))[0] === 200 && /Подписка/.test(mails.at(-1).body.subject), 'подписка принята');
+  ok(mails.length === m0 + 3, 'три письма', mails.length - m0);
+  const bads = [await form({ ...msg, contact: 'x' }), await form({ ...msg, message: ' ' }), await form({ kind: 'subscribe', email: 'a@b' }), await form({ kind: 'x' }), await form('null'), await form('{')];
+  ok(bads.every(x => x[0] === 400), 'пустое и неверное → 400', bads);
+  ok((await form({ ...msg, message: 'x'.repeat(20000) }))[0] === 413, 'слишком длинное → 413');
+  ok((await form({ ...msg, trap: 'spam' }))[0] === 200 && mails.length === m0 + 3, 'робот в скрытом поле: письма нет');
+  ok((await form(msg, { Origin: 'https://evil.example' }))[0] === 403, 'чужой сайт → 403');
+  ctl.mail.push(500); ok((await form(msg))[0] === 502, 'почта не приняла → посетитель видит ошибку');
+  const fc = []; for (let i = 0; i < 8; i++) fc.push((await form({ kind: 'x' }, { 'CF-Connecting-IP': '10.8.8.8' }))[0]);
+  ok(fc.includes(429), 'частые отправки → 429', fc);
   // цена на сервере и на странице товара совпадает у всех моделей — сверяется в browser.mjs
   ok(PRICING.EUROPE.every(c => !PRICING.WORLD.includes(c)), 'списки стран не пересекаются');
   return bad;

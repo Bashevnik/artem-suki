@@ -41,6 +41,14 @@ export class Order extends DurableObject {
     this.ctx.storage.sql.exec('INSERT INTO events VALUES(?)', ev.id);
     return result;
   }
+  // Счётчик писем с форм за день: отдельный объект «forms-<дата>», стирается сам
+  async bump(cap) {
+    const n = (await this.ctx.storage.get('forms') || 0) + 1;
+    if (n > cap) return false;
+    await this.ctx.storage.put('forms', n);
+    await this.ctx.storage.setAlarm(Date.now() + 2 * DAY);
+    return true;
+  }
   async status(token) {
     const o = await this.ctx.storage.get('order');
     return o && o.statusToken === token ? { order: o.id, status: o.status, total: o.total } : null;

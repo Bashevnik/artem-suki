@@ -1,6 +1,6 @@
 // Письмо продавцу об оплаченном заказе (Resend).
 import { PRICING } from './site.js';
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function buildMail(env, o, withFiles) {
   const link = name => `${env.PUBLIC_URL}/files/${o.id}/${name}?k=${o.fileToken}`;
