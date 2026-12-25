@@ -1,0 +1,105 @@
+<main class="view" data-view="catalogue">
+  <section class="chero" style="--tint:#DCD9D0">
+    <div class="wrap chero__text">
+      <nav class="crumbs" aria-label="{{catalogue.1}}"><a href="./">{{catalogue.2}}</a><span aria-hidden="true">/</span><span>{{ui.5}}</span></nav>
+      <h1>{{catalogue.3}}</h1>
+      <div class="cols">
+        <p>{{catalogue.4}}</p>
+        <p>{{catalogue.5}}</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note wrap" id="leather-note" hidden></p>
+
+  <section class="cats wrap" id="cat-cats" aria-label="{{catalogue.6}}">
+    <a class="tile" href="travel-bags" style="--tint:#DFCDBA;--deep:#5A3218">
+      <span class="tile__name">{{ui.11}}</span>
+      <span class="tile__img"><img src="{{@root}}img/bison-tobacco.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" aria-hidden="true">{{@tiles:travel}}</span>
+      <span class="tile__meta"><span>{{catalogue.7}} <span data-lei="900"></span></span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+    <a class="tile" href="backpacks" style="--tint:#D4D2C1;--deep:#34331E">
+      <span class="tile__name">{{ui.3}}</span>
+      <span class="tile__img"><img src="{{@root}}img/jacob-olive.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" aria-hidden="true">{{@tiles:backpack}}</span>
+      <span class="tile__meta"><span>{{catalogue.8}} <span data-lei="750"></span></span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+    <a class="tile" href="messenger-bags" style="--tint:#DECCBE;--deep:#4C2616">
+      <span class="tile__name">{{ui.12}}</span>
+      <span class="tile__img"><img src="{{@root}}img/stylemen-whiskey.webp" alt="" width="1600" height="1067" loading="lazy"></span><span class="tile__all" aria-hidden="true">{{@tiles:messenger}}</span>
+      <span class="tile__meta"><span>{{catalogue.9}} <span data-lei="500"></span></span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+  </section>
+
+  <section class="catban" aria-label="{{catalogue.10}}">
+    <figure class="frame"><img class="par" src="{{@root}}img/life-everyday.webp" alt="{{catalogue.11}}" loading="lazy"></figure>
+  </section>
+
+  <section class="sec sec--line wrap tb">
+    <h2 class="rise">{{catalogue.12}}</h2>
+    <div class="cols">
+      <p>{{catalogue.13}}</p>
+      <p>{{catalogue.14}}</p>
+    </div>
+  </section>
+
+  <section class="wrap split">
+    <figure class="frame frame--cut split__media" style="--tint:#DDCBBC"><img src="{{@root}}img/buffett-whiskey.webp" alt="{{catalogue.15}}" loading="lazy"></figure>
+    <div class="split__body rise">
+      <h2>{{catalogue.16}}</h2>
+      <div class="prose">
+        <p>{{catalogue.17}}</p>
+        <p>{{catalogue.18|href="messenger-bags"|href="backpacks"}}</p>
+      </div>
+      <h3>{{catalogue.19}}</h3>
+      <div class="prose">
+        <p>{{catalogue.20}}</p>
+        <p>{{catalogue.21}}</p>
+      </div>
+      <a class="btn" href="messenger-bags">{{catalogue.22}} <span class="ar" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <section class="sec wrap split split--rev">
+    <figure class="frame frame--cut split__media" style="--tint:#C9D3C7"><img src="{{@root}}img/bronx-green.webp" alt="{{catalogue.23}}" loading="lazy"></figure>
+    <div class="split__body rise">
+      <h2>{{catalogue.24}}</h2>
+      <div class="prose">
+        <p>{{catalogue.25}}</p>
+        <p>{{catalogue.26|href="messenger-bags"}}</p>
+        <p>{{catalogue.27|href="messenger-bags"}}</p>
+      </div>
+      <a class="btn" href="messenger-bags">{{catalogue.28}} <span class="ar" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <section class="wrap split">
+    <figure class="frame split__media"><img class="par" src="{{@root}}img/life-cambridge-stairs.webp" alt="{{home.23}}" loading="lazy"></figure>
+    <div class="split__body rise">
+      <h2>{{catalogue.29}}</h2>
+      <div class="prose">
+        <p>{{catalogue.30}}</p>
+        <p>{{catalogue.31|href="travel-bags"}}</p>
+        <p>{{catalogue.32}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap tb">
+    <h2 class="rise">{{catalogue.33}}</h2>
+    <div class="cols">
+      <p>{{catalogue.34}}</p>
+      <p>{{catalogue.35}}</p>
+    </div>
+    <a class="btn" href="catalogue" data-scroll="#cat-cats">{{catalogue.36}} <span class="ar" aria-hidden="true"></span></a>
+  </section>
+
+  <section class="sec sec--line wrap tb">
+    <h2 class="rise">{{home.74}}</h2>
+    <div class="faq">
+      <details open><summary>{{catalogue.37}}</summary><p>{{catalogue.38}}</p></details>
+      <details><summary>{{catalogue.39}}</summary><p>{{catalogue.40}}</p></details>
+      <details><summary>{{catalogue.41}}</summary><p>{{catalogue.42}}</p></details>
+      <details><summary>{{catalogue.43}}</summary><p>{{catalogue.44}}</p></details>
+    </div>
+  </section>
+</main>

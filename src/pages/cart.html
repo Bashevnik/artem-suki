@@ -1,0 +1,25 @@
+<main class="view cart wrap" data-view="cart">
+  <h1>{{cart.1}}</h1>
+  <div id="cart-empty" hidden><p>{{cart.2}}</p><a class="btn" href="catalogue">{{ui.5}} <span class="ar" aria-hidden="true"></span></a></div>
+  <div id="cart-full" class="cart__grid" hidden>
+    <ul class="cart__items" id="cart-items"></ul>
+    <form id="cart-form" class="cart__form" novalidate>
+      <p class="opt__title">{{cart.3}}</p>
+      <div class="addr">
+        <div class="field full"><label for="c-name">{{ui.31}}</label><input id="c-name" name="name" maxlength="100" autocomplete="name" required></div>
+        <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
+        <div class="field"><label for="c-phone">{{ui.32}}</label><input id="c-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+        <div class="field full"><label for="c-street">{{cart.4}}</label><input id="c-street" name="street" maxlength="200" autocomplete="street-address" required></div>
+        <div class="field"><label for="c-city">{{cart.5}}</label><input id="c-city" name="city" maxlength="100" autocomplete="address-level2" required></div>
+        <div class="field"><label for="c-zip">{{cart.6}}</label><input id="c-zip" name="zip" maxlength="20" autocomplete="postal-code" required></div>
+        <div class="field full"><label for="c-country">{{cart.7}}</label><select id="c-country" name="country" autocomplete="country" required></select></div>
+        <div class="field full"><label for="c-note">{{cart.8}}</label><input id="c-note" name="note" maxlength="500" placeholder="{{cart.9}}"></div>
+      </div>
+      <div class="sum"><div class="sum__row"><span>{{cart.10}}</span><span>{{cart.11}}</span></div><div class="sum__total"><span>{{cart.12}}</span><b id="cart-total"></b></div></div>
+      <label class="cart__ok" for="c-terms"><input type="checkbox" id="c-terms" name="terms" required> <span>{{cart.13|href="terms"|href="privacy"}}</span></label>
+      <button class="btn btn--block" type="submit" id="cart-pay"><span>{{cart.14}}</span> <i class="ar" aria-hidden="true"></i></button>
+      <p class="pdp__fine">{{cart.15}}</p>
+      <div id="cart-note" aria-live="polite"></div>
+    </form>
+  </div>
+</main>

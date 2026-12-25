@@ -1,0 +1,99 @@
+<main class="view" data-view="travel-bags">
+  <section class="chero" style="--tint:#DFCDBA">
+    <div class="wrap chero__text">
+      <nav class="crumbs" aria-label="{{catalogue.1}}"><a href="./">{{catalogue.2}}</a><span aria-hidden="true">/</span><a href="catalogue">{{ui.5}}</a><span aria-hidden="true">/</span><span>{{ui.2}}</span></nav>
+      <h1>{{travel.1}}</h1>
+      <div class="cols">
+        <p>{{travel.2}}</p>
+        <p>{{travel.3}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="tr-list" aria-label="{{ui.11}}">
+    <div class="listing__head"><p class="listing__title">{{ui.11}}<sup class="listing__count">5</sup></p></div>
+    <div class="grid">
+{{@grid:travel}}
+    </div>
+  </section>
+
+  <section class="wrap split">
+    <figure class="frame split__media"><img class="par" src="{{@root}}img/life-cambridge-stairs.webp" alt="{{travel.4}}" loading="lazy"></figure>
+    <div class="split__body rise">
+      <h2>{{home.24}}</h2>
+      <div class="prose">
+        <p>{{travel.5}}</p>
+        <p>{{travel.6}}</p>
+        <p>{{travel.7}}</p>
+      </div>
+      <a class="btn" href="travel-bags" data-scroll="#tr-list">{{travel.8}} <span class="ar" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <section class="sec wrap split split--rev">
+    <figure class="frame split__media"><img class="par" src="{{@root}}img/g/tr-open.webp" alt="{{travel.9}}" loading="lazy"></figure>
+    <div class="split__body rise">
+      <h2>{{travel.10}}</h2>
+      <div class="prose">
+        <p>{{travel.11}}</p>
+        <p>{{travel.12}}</p>
+        <p>{{travel.13}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap split" id="tr-gym">
+    <figure class="frame split__media"><img class="par" src="{{@root}}img/life-sheffield-shoes.webp" alt="{{home.32}}" loading="lazy"></figure>
+    <div class="split__body rise">
+      <h2>{{travel.14}}</h2>
+      <div class="prose">
+        <p>{{travel.15}}</p>
+        <p>{{travel.16}}</p>
+        <p>{{travel.17}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap tb">
+    <h2 class="rise">{{travel.18}}</h2>
+    <div class="prose"><p>{{travel.19}}</p></div>
+    <ol class="steps">
+      <li><span class="steps__n" aria-hidden="true">1</span><p><strong>{{travel.20}}</strong>{{travel.21}}</p></li>
+      <li><span class="steps__n" aria-hidden="true">2</span><p><strong>{{travel.22}}</strong>{{travel.23}}</p></li>
+      <li><span class="steps__n" aria-hidden="true">3</span><div><p><strong>{{travel.24}}</strong>{{travel.25}}</p>
+        <ul>
+          <li>{{travel.26|href="catalogue?leather=crazy-horse"}}</li>
+          <li>{{travel.27|href="catalogue?leather=saffiano"}}</li>
+          <li>{{travel.28|href="catalogue?leather=kentucky"}}</li>
+        </ul></div></li>
+      <li><span class="steps__n" aria-hidden="true">4</span><p><strong>{{travel.29}}</strong>{{travel.30}}</p></li>
+    </ol>
+  </section>
+
+  <section class="sec sec--line wrap tb">
+    <h2 class="rise">{{travel.31}}</h2>
+    <div class="prose"><p>{{travel.32}}</p></div>
+    <ul class="care">
+      <li><strong>{{travel.33}}</strong><p>{{travel.34}}</p></li>
+      <li><strong>{{home.68}}</strong><p>{{travel.35}}</p></li>
+      <li><strong>{{travel.36}}</strong><p>{{travel.37}}</p></li>
+      <li><strong>{{travel.38}}</strong><p>{{travel.39}}</p></li>
+    </ul>
+  </section>
+
+  <section class="sec sec--line wrap tb">
+    <h2 class="rise">{{home.74}}</h2>
+    <div class="faq">
+      <details open><summary>{{travel.40}}</summary><p>{{travel.41}}</p></details>
+      <details><summary>{{travel.42}}</summary><p>{{travel.43}}</p></details>
+      <details><summary>{{travel.44}}</summary><p>{{travel.45|href="catalogue?leather=crazy-horse"|href="catalogue?leather=saffiano"}}</p></details>
+      <details><summary>{{travel.46}}</summary><p>{{travel.47}}</p></details>
+      <details><summary>{{travel.48}}</summary><p>{{travel.49}}</p></details>
+    </div>
+    <div class="xsell">
+      <a class="btn" href="travel-bags" data-scroll="#tr-list">{{travel.50}} <span class="ar" aria-hidden="true"></span></a>
+      <a class="btn btn--line" href="bag-sheffield">{{travel.51}} <span class="ar" aria-hidden="true"></span></a>
+    </div>
+    <p class="xsell">{{travel.52|href="catalogue"|href="catalogue"}}</p>
+  </section>
+</main>

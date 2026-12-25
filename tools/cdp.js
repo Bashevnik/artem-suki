@@ -88,6 +88,12 @@ async function connect() {
       require('fs').writeFileSync(file, Buffer.from(r.data, 'base64'));
       return file;
     },
+    // открыть и дождаться загрузки страницы, скриптов и ответа о стране; быстрее, чем goto с паузой
+    async open(url, ready = 'true', ms = 12000) {
+      await send('Page.navigate', { url });
+      for (const t = Date.now(); Date.now() - t < ms;) { await sleep(60); try { if (await page.eval(`return document.readyState==='complete'&&location.href!=='about:blank'&&(${ready})`)) return true; } catch (e) { /* страница меняется */ } }
+      return false;
+    },
     async wait(ms) { await sleep(ms); },
     errors() { return events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails.text + ' ' + (e.params.exceptionDetails.exception?.description || '')); },
     logs() { return events.filter(e => e.method === 'Console.messageAdded' && e.params.message.level === 'error').map(e => e.params.message.text); },

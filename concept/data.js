@@ -1,9 +1,7 @@
 // Данные каталога. Цены — колонка «продажа РОН» из прайса; размеры, характеристики и сроки — из описаний производителя.
 window.SITE = (() => {
   const RATE = 5.24;            // кросс-курс € → лей из листа «просчет» прайса
-  // Куда отправлять заказы (POST, JSON). Пока пусто: заказ сохраняется в браузере и показывается как «данные для менеджера».
-  const ORDER_URL = '';
-  // Адрес сервера оплаты (Cloudflare Worker, папка worker/). Пусто — корзины и оплаты на сайте нет, всё работает как раньше.
+  // Адрес сервера оплаты (Cloudflare Worker, папка worker/). Без него сайт не собирается.
   const CHECKOUT_URL = 'https://abs-checkout.abs-checkout.workers.dev';
   const ENGRAVE = { s: 10, m: 12, l: 15, logo: 15 }; // € — ответ работодателя: «10–15 € в зависимости от гравировки»
 
@@ -151,25 +149,6 @@ window.SITE = (() => {
     messenger: { route: 'messenger-bags', name: 'Messenger Bags' },
   };
 
-  // Title и Description страниц — дословно из ТЗ
-  const META = {
-    home: ['Premium Leather Bags & Handmade Messengers | Leather Duffle Bag', 'Shop premium genuine leather bags, including handmade leather duffle bags for men. Explore Crazy Horse & Saffiano styles. Find your perfect travel bag and shop today!'],
-    catalogue: ['Leather Computer Bag & Accessories | Best Laptop Bags for Men', 'Explore our premium bag leather catalogue. Shop leather messenger bags, leather backpacks, and the best laptop bags for men. Find your perfect style and shop today!'],
-    'travel-bags': ['Leather Duffle Bag & Travel Gear | Premium Duffle Bag for Men', 'Shop our premium leather duffle bag collection. Perfect leather travel bag, weekender, and gym gear. Find the ideal duffle bag for men and upgrade your style today!'],
-    backpacks: ['Leather Backpacks for Men & Urban Gear | Leather Laptop Backpack', 'Shop the best leather backpacks for men. Upgrade from canvas to a premium leather laptop backpack, rucksack, or travel bag. Find your style and shop today!'],
-    // страница About и юридические — тоже здесь, чтобы сборка и сайт брали текст из одного места
-    about: ['Handmade Leather Bags | Our Story in Premium Genuine Leather', 'Discover the story behind our handmade leather bags. We craft premium genuine leather goods, from Crazy Horse to Saffiano. Explore our commitment to quality today!'],
-    privacy: ['Privacy Policy | A.B. & Sons', 'How A.B. & Sons collects, uses and protects your personal data.'],
-    terms: ['Terms of Sale | A.B. & Sons', 'Terms of sale for handmade leather bags made to order by A.B. & Sons.'],
-    cookies: ['Cookie Policy | A.B. & Sons', 'Which cookies and browser storage the A.B. & Sons website uses.'],
-    // страницы оплаты: выпускаются, только когда заполнен CHECKOUT_URL; в поиск не идут
-    cart: ['Your Bag | A.B. & Sons', 'Review your bag and pay online.'],
-    'thank-you': ['Thank You | A.B. & Sons', 'Your order at A.B. & Sons.'],
-    'payment-cancelled': ['Payment Cancelled | A.B. & Sons', 'The payment was cancelled. Your bag is saved.'],
-    impressum: ['Impressum | A.B. & Sons', 'Legal information about the company behind A.B. & Sons.'],
-    'messenger-bags': ['Leather Laptop Bag & Briefcases | Shop Premium Messenger Bags', 'Shop premium leather laptop bags, briefcases, and messenger bags for men. Find the perfect attache case or laptop messenger bag. Upgrade your style and shop today!'],
-  };
-
   // 10 шрифтов гравировки — по таблице производителя (шрифт.JPG), номера совпадают.
   // Это ближайшие аналоги из Google Fonts; настоящие файлы шрифтов заменят их один к одному.
   const FONTS = [
@@ -198,9 +177,6 @@ window.SITE = (() => {
   // Порядок кадров «видео» на первом экране главной
   const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-green', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
-  // Какая шапка по умолчанию: 'menu' (новая, тестируем первой) или 'classic' (старая)
-  const HEADER = 'classic'; // 12.12: на десктопе обычное меню, бургер остаётся ниже 1180px
-
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
   const VIDEOS = { jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'] };
 
@@ -216,11 +192,5 @@ window.SITE = (() => {
     { f: '8', alt: 'Initials RC engraved on a brown leather bag' },
   ];
 
-  // тайтл и описание страницы товара: одна функция и для сайта, и для сборки статических страниц
-  const productMeta = m => [
-    `${m.name} Handmade Leather ${m.type.toLowerCase()} | A.B. & Sons`,
-    `${m.name}: handmade ${m.leather} ${m.type.toLowerCase()}, made to order in ${m.lead}. Choose colour, leather and laser engraving.`,
-  ];
-
-  return { ORDER_URL, CHECKOUT_URL, HEADER, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, HIDDEN, CATS, META, productMeta, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
+  return { CHECKOUT_URL, RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, HIDDEN, CATS, FONTS, FONTS_CSS, SPOTS, LEATHERS, HERO, VIDEOS, EXAMPLES };
 })();

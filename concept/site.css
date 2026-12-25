@@ -82,10 +82,6 @@ h3{font-size:var(--t-h3);line-height:1.2;letter-spacing:-.012em}
 .frame--cut>img{object-fit:contain;padding:7%}
 .xsell a{font-weight:600}
 p.xsell{margin-top:4px;color:var(--ink-soft)}
-.lineup{position:relative}
-.lineup::after{content:"";position:absolute;left:0;right:0;bottom:74px;height:1px;background:rgba(22,20,15,.22);pointer-events:none}
-.lineup.is-scroll{justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
-.floor{display:none}
 
 /* header */
 .hdr{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);color:var(--cream);transition:background-color .45s var(--ease),color .45s var(--ease),border-color .45s;border-bottom:1px solid transparent}
@@ -249,14 +245,6 @@ p.xsell{margin-top:4px;color:var(--ink-soft)}
 .chero__text{display:grid;gap:clamp(18px,1.8vw,30px);justify-items:start}
 .chero__text h1{max-width:20ch}
 .chero__text .cols{color:var(--ink)}
-.lineup{display:flex;align-items:flex-end;justify-content:center;padding-top:clamp(24px,3vw,56px);min-height:200px}
-.lu{display:flex;flex-direction:column;align-items:center;text-decoration:none;flex:none;position:relative}
-.lu img{width:100%;transition:transform .8s var(--ease)}
-.lu:hover img,.lu:focus-visible img{transform:translateY(-4%)}
-.lu__cap{display:grid;justify-items:center;align-content:start;gap:2px;height:74px;padding:12px 4px 0;text-align:center;white-space:nowrap}
-.lu__cap b{font-size:15px;color:var(--ink)}
-.lu__cap span{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.floor{height:1px;background:rgba(22,20,15,.25)}
 .xsell{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
 
 /* product page */
@@ -439,13 +427,6 @@ h1,h2,h3{letter-spacing:-.03em}
 .hdr .mnav__sub a:hover{color:var(--cream)}
 .mnav__pic{display:grid;place-items:center;background:var(--mc,#5A3218);transition:background-color .6s var(--ease);overflow:hidden}
 .mnav__pic img{width:84%}
-.lineup::after{bottom:96px}
-.lu__pic{display:block;overflow:hidden}
-.lu__pic img{display:block;max-width:none}
-.lu__cap{height:96px;padding-top:14px;gap:3px}
-.lu__cap b{font-size:17px;font-weight:700}
-.lu__cap span{font-size:15px;color:var(--ink-2)}
-.lu__cap .lu__price{font-weight:600;color:var(--ink)}
 @media (max-width:760px){
   .mnav{grid-template-columns:1fr}
   .mnav__pic{display:none}
@@ -493,8 +474,6 @@ html[data-hdr="classic"] .hdr__nav{display:flex}
   .hero__top{padding-top:10px}
   .hero h1{font-size:clamp(26px,7.4vw,34px)}
   .show__head,.tb{gap:16px}
-  .lu__cap b{font-size:15px}
-  .lu__cap span{font-size:13px}
   .pdp__title h1{font-size:40px}
 }
 @media (max-width:380px){ .hdr .hdr__logo{letter-spacing:.1em;font-size:13px} .hdr__tools{gap:8px} }
@@ -557,10 +536,6 @@ html.is-locked .fab{display:none}
 .thumb canvas{display:block;width:100%;height:100%;object-fit:contain}
 
 /* line-up сумок: без «полки», больше воздуха под подписями */
-.lineup::after{display:none}
-.lineup{padding-top:clamp(32px,4vw,72px)}
-.lu__cap{height:auto;padding:clamp(16px,1.6vw,24px) 4px clamp(40px,4.4vw,80px);gap:4px}
-.floor{display:none}
 
 /* меню: две группы ссылок с подписями */
 .mnav__sub{display:flex;flex-wrap:wrap;gap:clamp(24px,3vw,64px);margin-top:clamp(28px,3.4vw,56px);padding-top:clamp(20px,2vw,28px);border-top:1px solid rgba(244,241,234,.14);max-width:680px}
@@ -633,7 +608,6 @@ html.is-locked .fab{display:none}
 }
 /* слайды карусели не перекрывают шапку: их z-index живёт внутри сцены */
 .show__stage{isolation:isolate}
-.lineup:not(.is-scroll){overflow-x:clip}
 .mnav__grp{display:block;flex:none}
 .mnav__row{display:flex;flex-wrap:wrap;gap:4px 24px}
 
@@ -1135,7 +1109,6 @@ html.lb-open{overflow:hidden}
   .pdpbar__name{font-size:15px}
   .show__idx,.show__total,.show__type,.show__color{font-size:14px}
   .lt b,.fopt{font-size:14px}
-  .lu__cap{font-size:14px}
   .sub__hint{font-size:13px}
 
   /* --- характеристики и таблицы не сжимаются в кашу --- */
@@ -1226,5 +1199,28 @@ html,body{max-width:100%}
 }
 @supports not (overflow:clip){
   html,body{overflow-x:hidden}
-  .lineup:not(.is-scroll){overflow-x:hidden}
 }
+
+/* 25.12: язык и валюта в шапке, языки в подвале */
+.loc{position:relative;display:inline-flex}
+.hdr .hdr__cur{white-space:nowrap;font-variant-numeric:tabular-nums}
+.loc__box{position:absolute;right:0;top:calc(100% + 10px);z-index:60;display:grid;gap:8px;width:max-content;min-width:230px;max-width:calc(100vw - 24px);max-height:calc(100svh - var(--hdr) - 24px);overflow-y:auto;padding:18px;background:var(--cream);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 26px 60px -30px rgba(22,20,15,.55)}
+.loc__box[hidden]{display:none}
+.loc__lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.loc__lab:nth-of-type(3){margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+.loc__list{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#loc-cur{grid-template-columns:1fr}
+.hdr .loc__list a,.hdr .loc__list button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:none;border:0;border-radius:var(--r);font:inherit;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;text-decoration:none;color:inherit;text-align:left;cursor:pointer}
+.hdr .loc__list a:hover,.hdr .loc__list button:hover{background:rgba(22,20,15,.07)}
+.hdr .loc__list [aria-current],.hdr .loc__list [aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.foot__langs{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:22px}
+.foot__langs a{color:inherit;text-decoration:none;padding-block:10px;font-size:15px}
+.foot__langs a:hover{text-decoration:underline;text-underline-offset:4px}
+.foot__langs [aria-current]{color:#D2B47B}
+.sum__eur{font-size:14px;color:var(--ink-2)}
+/* кнопка корзины стала обычной ссылкой */
+.hdr__tools>.hdr__bag{text-decoration:none;color:inherit}
+/* переход между страницами: короткое растворение вместо белой вспышки */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

@@ -1,0 +1,197 @@
+<main class="view" data-view="home">
+  <section class="hero" id="top" aria-label="{{home.1}}">
+    <div class="hero__name" aria-hidden="true"><p class="hero__name-line"><span>B</span><span>I</span><span>S</span><span>O</span><span>N</span></p></div>
+    <div class="hero__stage">
+      <div class="hero__scroll">
+        <div class="hero__tilt">
+          <div class="hero__shadow"></div>
+          <img class="hero__bag is-on" src="{{@root}}img/bison-chocolate.webp" srcset="{{@root}}img/m/bison-chocolate.webp 800w, {{@root}}img/bison-chocolate.webp 1600w" sizes="(max-width: 760px) 100vw, 60vw" alt="{{home.2}}" width="1600" height="1067" fetchpriority="high" decoding="async">
+          <img class="hero__bag" alt="" aria-hidden="true" width="1600" height="1067">
+        </div>
+      </div>
+    </div>
+    <div class="hero__top wrap">
+      <h1>{{home.3}}</h1>
+      <p class="hero__note lab">{{home.4}}<br>{{home.5}} <span data-eur="10">10 €</span></p>
+    </div>
+    <div class="hero__bottom wrap">
+      <a class="hero__now" href="bag-bison">
+        <span class="hero__now-model">Bison</span>
+        <span class="hero__now-sub"></span>
+      </a>
+      <div class="hero__ctrl">
+        <p class="hero__count"><b>01</b> / <span>18</span></p>
+        <button class="hero__toggle" type="button" aria-pressed="false">{{home.6}}</button>
+      </div>
+    </div>
+    <div class="hero__progress" aria-hidden="true"><i></i></div>
+  </section>
+
+  <section class="sec wrap intro" aria-label="{{home.7}}">
+    <div class="intro__body rise">
+      <div class="cols">
+        <p>{{home.8}}</p>
+        <p>{{home.9}}</p>
+      </div>
+      <a class="btn" href="catalogue">{{home.10}} <span class="ar" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+
+  <section class="show" id="collection" aria-labelledby="h-discover">
+    <div class="wrap tb">
+      <h2 id="h-discover" class="rise">{{home.11}}</h2>
+      <div class="cols">
+        <p>{{home.12}}</p>
+        <p>{{home.13}}</p>
+      </div>
+    </div>
+    <div class="show__stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{home.14}}">
+      <div class="show__name" aria-hidden="true"><span>BISON</span></div>
+      <div class="show__track"></div>
+      <button class="show__arrow show__arrow--prev" type="button" aria-label="{{home.15}}"><svg viewBox="0 0 22 10" aria-hidden="true"><path d="M0 5h20M16 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <button class="show__arrow show__arrow--next" type="button" aria-label="{{home.16}}"><svg viewBox="0 0 22 10" aria-hidden="true"><path d="M0 5h20M16 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    </div>
+    <div class="show__info wrap" aria-live="polite">
+      <p class="show__idx lab"><span><b>01</b> / <span class="show__total">15</span></span><span class="show__type"></span></p>
+      <div>
+        <p class="show__title">Bison</p>
+        <p class="show__spec"></p>
+      </div>
+      <div class="show__pick">
+        <p class="lab">{{home.17}} <span class="show__color"></span></p>
+        <div class="dots show__colors" role="group" aria-label="{{home.18}}"></div>
+      </div>
+      <div class="show__buy">
+        <p class="price show__price"></p>
+        <a class="btn btn--line show__view" href="bag-bison">{{home.19}} <span class="ar" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="all" aria-label="{{home.20}}">
+    <div class="listing__head">
+      <p class="listing__title">{{home.20}}<sup class="listing__count">15</sup></p>
+      <div class="chips" role="group" aria-label="{{home.21}}">
+        <button class="chip" type="button" data-cat="all" aria-pressed="true">{{home.22}}</button>
+        <button class="chip" type="button" data-cat="travel" aria-pressed="false">{{ui.11}}</button>
+        <button class="chip" type="button" data-cat="backpack" aria-pressed="false">{{ui.3}}</button>
+        <button class="chip" type="button" data-cat="messenger" aria-pressed="false">{{ui.12}}</button>
+      </div>
+    </div>
+    <div class="grid">
+{{@grid:all}}
+    </div>
+  </section>
+
+  <section aria-labelledby="h-duffle">
+    <figure class="frame" style="aspect-ratio:auto;height:clamp(420px,88vh,1000px)"><img class="par" src="{{@root}}img/life-cambridge-stairs.webp" alt="{{home.23}}" loading="lazy"></figure>
+    <div class="sec wrap tb">
+      <h2 id="h-duffle" class="rise">{{home.24}}</h2>
+      <div class="cols">
+        <p>{{home.25}}</p>
+        <p>{{home.26}}</p>
+      </div>
+    </div>
+    <div class="wrap split">
+      <figure class="frame split__media"><img class="par" src="{{@root}}img/life-bison-suit.webp" alt="{{home.27}}" loading="lazy"></figure>
+      <div class="split__body rise">
+        <h3>{{home.28}}</h3>
+        <div class="prose">
+          <p>{{home.29|href="travel-bags"}}</p>
+          <p>{{home.30}}</p>
+        </div>
+        <a class="btn" href="travel-bags">{{home.31}} <span class="ar" aria-hidden="true"></span></a>
+      </div>
+    </div>
+    <div class="sec wrap split split--rev">
+      <figure class="frame split__media"><img class="par" src="{{@root}}img/life-sheffield-shoes.webp" alt="{{home.32}}" loading="lazy"></figure>
+      <div class="split__body rise">
+        <h3>{{home.33}}</h3>
+        <div class="prose">
+          <p>{{home.34|href="travel-bags" data-scroll="#tr-gym"}}</p>
+          <p>{{home.35}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="leather" aria-labelledby="h-leather">
+    <div class="sec wrap tb">
+      <h2 id="h-leather" class="rise">{{home.36}}</h2>
+      <div class="prose"><p>{{home.37}}</p></div>
+    </div>
+    <div class="panels">
+      <article class="lp" tabindex="0">
+        <img class="lp__img" src="{{@root}}img/tex-crazyhorse.webp" alt="{{home.38}}" loading="lazy">
+        <div class="lp__txt">
+          <p class="lab">{{home.39}}</p>
+          <h3>{{home.40|href="catalogue?leather=crazy-horse"}}</h3>
+          <p>{{home.41}}</p>
+          <p>{{home.42}}</p>
+        </div>
+      </article>
+      <article class="lp" tabindex="0">
+        <img class="lp__img" src="{{@root}}img/tex-saffiano.webp" alt="{{home.43}}" loading="lazy">
+        <div class="lp__txt">
+          <p class="lab">{{home.44}}</p>
+          <h3>{{home.45|href="catalogue?leather=saffiano"}}</h3>
+          <p>{{home.46}}</p>
+          <p>{{home.47}}</p>
+        </div>
+      </article>
+      <article class="lp" tabindex="0">
+        <img class="lp__img" src="{{@root}}img/tex-kentucky.webp" alt="{{home.48}}" loading="lazy">
+        <div class="lp__txt">
+          <p class="lab">{{home.49}}</p>
+          <h3>{{home.50|href="catalogue?leather=kentucky"}}</h3>
+          <p>{{home.51}}</p>
+          <p>{{home.52}}</p>
+        </div>
+      </article>
+    </div>
+    <div class="sec wrap">
+      <a class="btn btn--light" href="./" data-scroll="#choose">{{home.53}} <span class="ar" aria-hidden="true"></span></a>
+    </div>
+  </section>
+
+  <section class="sec wrap tb" id="choose" aria-labelledby="h-choose">
+    <h2 id="h-choose" class="rise">{{home.54}}</h2>
+    <div class="prose"><p>{{home.55}}</p></div>
+    <ol class="steps">
+      <li><span class="steps__n" aria-hidden="true">1</span><p><strong>{{home.56}}</strong>{{home.57}}</p></li>
+      <li><span class="steps__n" aria-hidden="true">2</span><p><strong>{{home.58}}</strong>{{home.59}}</p></li>
+      <li><span class="steps__n" aria-hidden="true">3</span><p><strong>{{home.60}}</strong>{{home.61}}</p></li>
+      <li><span class="steps__n" aria-hidden="true">4</span><p><strong>{{home.62}}</strong>{{home.63}}</p></li>
+    </ol>
+  </section>
+
+  <section class="sec sec--line wrap tb" aria-labelledby="h-care">
+    <h2 id="h-care" class="rise">{{home.64}}</h2>
+    <div class="prose"><p>{{home.65}}</p></div>
+    <ul class="care">
+      <li><strong>{{home.66}}</strong><p>{{home.67}}</p></li>
+      <li><strong>{{home.68}}</strong><p>{{home.69}}</p></li>
+      <li><strong>{{home.70}}</strong><p>{{home.71}}</p></li>
+      <li><strong>{{home.72}}</strong><p>{{home.73}}</p></li>
+    </ul>
+  </section>
+
+  <section class="sec sec--line wrap tb" aria-labelledby="h-faq">
+    <h2 id="h-faq" class="rise">{{home.74}}</h2>
+    <div class="faq">
+      <details open><summary>{{home.75}}</summary><p>{{home.76}}</p></details>
+      <details><summary>{{home.77}}</summary><p>{{home.78}}</p></details>
+      <details><summary>{{home.79}}</summary><p>{{home.80}}</p></details>
+      <details><summary>{{home.81}}</summary><p>{{home.82}}</p></details>
+      <details><summary>{{home.83}}</summary><p>{{home.84}}</p></details>
+    </div>
+  </section>
+
+  <a class="mega" href="catalogue">
+    <span class="mega__in wrap">
+      <span class="mega__txt">{{home.85}}</span>
+      <svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    </span>
+  </a>
+</main>
