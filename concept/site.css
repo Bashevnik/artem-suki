@@ -1224,3 +1224,5 @@ html,body{max-width:100%}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+/* телефон: в четырёх языках слово «корзина» длинное, валюту прячем в меню, чтобы логотип остался по центру */
+@media (max-width:480px){html:is([lang=it],[lang=de],[lang=es],[lang=fr]) .hdr__cur-tail{display:none} html:is([lang=it],[lang=de],[lang=es],[lang=fr]) .hdr__bag{font-size:12px;letter-spacing:.02em}}

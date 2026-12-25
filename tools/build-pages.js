@@ -47,7 +47,7 @@ const inCode = new Set(CLIENT.flatMap(f => [...read(path.join(dir, f + '.js')).m
 for (const c of Object.values(CATS)) inCode.add('All ' + c.name.toLowerCase());
 for (const m of MODELS.concat(HIDDEN)) [m.type, m.leather, m.lead, m.extra && m.extra.label, ...m.sizes.flatMap(s => [s.label, s.dims])].forEach(s => s && inCode.add(s));
 PALETTE.forEach(p => inCode.add(p.n));
-const plain = s => !/[A-Za-z]{4}/.test(s); // «48 × 27 × 27 cm · 3 kg» одинаково на всех языках
+const plain = s => !/[A-Za-z]{3}/.test(s.replace(/\{\w+\}/g, '')); // «48 × 27 × 27 cm · 3 kg» одинаково на всех языках
 for (const s of inCode) if (!plain(s) && !KEY[s]) fail(`нет в en.txt строки из скриптов: «${s}»`);
 
 // ---- страницы ----
@@ -76,6 +76,8 @@ function jsonLd(l, p, title, desc, T) {
   return [];
 }
 
+// служебные подписи в подвале: переключатель двух шапок и пометка «Site concept», только на английской версии
+const DEV = '<span class="foot__test">Header for A/B test: <button type="button" data-hdr-set="menu">A · Menu</button> <button type="button" data-hdr-set="classic">B · Classic</button></span><span>Site concept · working brand name</span>';
 let R; // разметка карточек на текущем языке
 const report = [];
 for (const l of Object.keys(LANGS)) {
@@ -119,6 +121,7 @@ for (const l of Object.keys(LANGS)) {
     const alt = Object.keys(LANGS).map(k => [k, up + (k === 'en' ? '' : k + '/') + p.path || './']);
     ins.langs = alt.map(([k, h]) => `<a href="${h}" lang="${k}" hreflang="${k}" data-lang="${k}"${k === l ? ' aria-current="true"' : ''}>${LANGS[k][0]}</a>`).join('');
     ins.lang = l.toUpperCase();
+    ins.dev = l === 'en' ? DEV : '';
     const url = urlOf(l, p);
     ins.head = [
       `<title>${esc(title)}</title>`,

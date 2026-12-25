@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..'), src = path.join(root, 'concept');
-const SKIP = new Set(['page.html', 'options.html']); // исходник сборки и рабочая страница — на сайте им не место
+const SKIP = new Set(['options.html']); // рабочая страница, на сайте ей не место
 const run = (cwd, ...a) => execFileSync('git', a, { cwd, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
 
 const remote = run(root, 'remote', 'get-url', 'origin');

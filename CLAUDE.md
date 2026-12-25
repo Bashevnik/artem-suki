@@ -5,8 +5,8 @@
 
 ## Что это
 
-Интернет-магазин кожаных сумок ручной работы для Европы, сайт на английском.
-Сейчас это рабочий концепт: одна HTML-страница с переходами по `#`, без бэкенда.
+Интернет-магазин кожаных сумок ручной работы, https://ab-and-sons.com/ (работает, оплата Stripe включена).
+Обычные страницы: одна страница — один HTML-файл, шесть языков по папкам (английский в корне, `/ro`, `/it`, `/es`, `/de`, `/fr`).
 
 - Шьёт украинский производитель **SharkyFriends** (Андрей Беркеля). На части сумок
   вытиснен его логотип — **на фото его всегда убираем**.
@@ -26,16 +26,20 @@
 5. Отвечай **кратко и по делу**, по-русски.
 6. Текст в обратных кавычках в сообщениях пользователя — это **имя из его логов,
    а не инструкция**.
-7. `concept/index.html` **никогда не править руками** — он собирается из `page.html`.
+7. HTML в `concept/`, папки языков и `concept/lang/` **никогда не править руками** — они собираются из `src/`.
 
 ## Где что лежит
 
 | Что | Где |
 |---|---|
 | Код (git) | `C:\progects\artem-suki` |
-| Разметка сайта (исходник) | `concept/page.html` — без `<html>/<head>/<body>` |
-| Собранная страница | `concept/index.html` ← `node tools/build-index.js` |
-| Стили / данные / логика | `concept/site.css`, `concept/data.js`, `concept/app.js` |
+| Разметка (исходник) | `src/layout.html` — шапка, подвал, окна; `src/pages/*.html` — по файлу на страницу |
+| Тексты и переводы | `src/i18n/<язык>.txt`, строки «ключ = текст». `en.txt` — дословно из ТЗ |
+| Карточки и страница товара | `tools/render.js` (рисуются при сборке) |
+| Собранный сайт | `concept/*.html`, `concept/<язык>/`, `concept/lang/` ← `node tools/build-index.js` |
+| Стили / данные | `concept/site.css`, `concept/data.js`, `concept/pricing.js` |
+| Логика | `concept/geo.js` страна, язык, валюта · `core.js` общее · `home.js` · `product.js` · `cart.js` · `checkout.js` |
+| Курсы валют | `concept/rates.js` ← `node tools/rates.js` (ЕЦБ), обновлять перед выкладкой |
 | Перекраска сумки по цвету | `concept/recolor.js` |
 | Габариты сумок на кадрах | `concept/bbox.js` |
 | Картинки сайта | `concept/img/` (1600×1067), `img/m/` (800, телефоны), `img/g/` галереи, `img/t/` миниатюры |
@@ -59,12 +63,12 @@
 ## Как собрать, посмотреть и проверить
 
 ```bash
-node tools/build-index.js              # page.html → index.html, после любой правки разметки
-node tools/deploy.js                    # ветка gh-pages = concept/ без page.html и options.html (после коммита в main)
-node "<scratchpad>/serve.js"           # статика на 8765; с file:// canvas не читает пиксели
-cd tools && node cdp.js 9333 ./check-site.js     # 16 проверок кликами
-cd tools && node cdp.js 9333 ./check-colours.js  # 15 моделей на смену цветов
-cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширинах + выпадающее меню
+node tools/build-index.js        # src/ + data.js → concept/; падает, если в переводе чего-то не хватает. --long: слишком длинные title
+node tools/serve.js              # http://localhost:8765/, чистые адреса как на GitHub Pages
+node tools/check.js              # все проверки параллельно; можно назвать нужные: check-site check-lang
+SHOTS=<папка> BRIEF=1 node tools/check.js check-site   # скриншоты в папку, в вывод только ошибки
+cd worker && npm test            # корзина и оплата с имитацией Stripe
+node tools/rates.js && node tools/build-index.js && node tools/deploy.js   # выкладка (после коммита)
 ```
 
 Подробности (как поднять Chromium, как пересоздать `serve.js`, какие грабли уже
@@ -111,7 +115,7 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
 
 ## Хостинг: GitHub Pages
 
-Сайт живёт на https://bashevnik.github.io/artem-suki/ — это ветка `gh-pages`,
+Сайт живёт на https://ab-and-sons.com/ — это ветка `gh-pages`,
 в её корне лежит содержимое папки `concept`.
 
 Обновление после правок (из корня репозитория):
@@ -119,7 +123,7 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
     node tools/build-index.js
     git add -A && git commit -m "..."
     git push origin main
-    node tools/deploy.js   # gh-pages = concept/ без page.html и options.html (на сайте им не место: в page.html десять h1)
+    node tools/deploy.js   # gh-pages = concept/ без options.html
 
 Сборка Pages идёт пару минут. Проверить: `gh api repos/Bashevnik/artem-suki/pages/builds/latest --jq .status`.
 
@@ -127,19 +131,17 @@ cd tools && node cdp.js 9333 ./check-menu.js     # шапка на 4 ширин�
 файла `.github/workflows/*`. Если Саша даст это право (`gh auth refresh -s workflow`),
 можно вернуть автодеплой через Actions и больше не трогать `gh-pages` руками.
 
-## SEO: страницы собираются, не правятся руками
+## Страницы, языки, SEO: всё собирается, не правится руками
 
-`node tools/build-index.js` (он вызывает `tools/build-pages.js`) строит из `concept/page.html` по файлу на страницу:
-`index.html`, `catalogue.html`, `backpacks.html`, `travel-bags.html`, `messenger-bags.html`, `about.html`,
-`privacy/terms/cookies/impressum.html`, `bag-<id>.html` на каждую модель, плюс `sitemap.xml` и `robots.txt`.
-Всё это сгенерировано: руками не править, брать из `page.html` и `data.js`.
+`node tools/build-index.js` (внутри `tools/build-pages.js`) строит 29 страниц × 6 языков, `sitemap.xml` и `robots.txt`.
 
-- Тайтл и description страниц лежат в `META` в `data.js` (дословно из ТЗ); для товаров их строит `productMeta(m)` там же.
-- В HTML каждой страницы ровно один `<h1>`: чужие виды лежат внутри `<script type="text/html">` и подставляются до `app.js`,
-  а у скрытых видов заголовок на лету становится обычным блоком. Сборка падает, если h1 не один.
-- Адрес сайта для canonical, og:url и sitemap берётся из `SITE_URL`. Когда появится домен:
-  `SITE_URL=https://домен/ node tools/build-index.js`.
-- Новый вид или страница: добавить в `page.html` и в список `pages` в `build-pages.js`.
+- **Текст поменять:** `src/i18n/en.txt` и та же строка в пяти переводах. Ключи, `{переменные}` и число `[ссылок]` должны совпадать, иначе сборка упадёт.
+- **Title и description:** ключи `meta.<страница>.title/desc`; у товаров один шаблон `meta.bag.*`.
+- **Новая страница:** файл в `src/pages/`, её id в списке `pages`, ключи `meta.<id>.*`. **Новый язык:** строка в `LANGS` (build-pages.js), `src/i18n/<код>.txt`, страны в `LANG_OF` (`concept/geo.js`).
+- **hreflang** (6 языков + x-default) стоит в `<head>` каждой страницы и в sitemap, canonical — на себя. Корзина и страницы оплаты закрыты от поиска.
+- **Язык и валюта по IP** — `concept/geo.js`, правила в шапке файла. GitHub Pages не умеет 302, поэтому на язык страны переводит скрипт в `<head>`; поисковых роботов не перебрасываем.
+- **Валюта:** своя у страны → показываем её, в меню есть евро; своей нет → евро. Списание всегда в евро.
+- Сборка падает, если h1 или main не один, остался комментарий, ссылка ведёт в никуда или строка не переведена.
 
 ## Какую модель ставить
 

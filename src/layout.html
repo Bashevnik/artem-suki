@@ -27,7 +27,7 @@
       <a class="hdr__about" href="about">{{ui.7}}</a>
       <button class="hide-sm" type="button">{{ui.8}}</button>
       <a class="hdr__bag" href="cart">{{ui.9}} (<span id="bag-count">0</span>)</a>
-      <span class="hdr__pair"><button class="hdr__contact" type="button" data-contact>{{ui.10}}</button><span class="loc"><button class="hdr__cur" type="button" aria-expanded="false" aria-controls="loc" aria-label="{{loc.open}}">{{@lang}} · <span class="hdr__cur-sum">EUR</span></button>
+      <span class="hdr__pair"><button class="hdr__contact" type="button" data-contact>{{ui.10}}</button><span class="loc"><button class="hdr__cur" type="button" aria-expanded="false" aria-controls="loc" aria-label="{{loc.open}}">{{@lang}}<span class="hdr__cur-tail"> · <span class="hdr__cur-sum">EUR</span></span></button>
         <span class="loc__box" id="loc" hidden><span class="loc__lab">{{loc.lang}}</span><span class="loc__list">{{@langs}}</span><span class="loc__lab">{{loc.cur}}</span><span class="loc__list" id="loc-cur"></span></span></span></span>
     </div>
   </div>
@@ -75,7 +75,7 @@
   </div>
   <p class="foot__mark" aria-hidden="true"><span>A.B. &amp; Sons</span></p>
   <nav class="foot__langs" aria-label="{{loc.lang}}">{{@langs}}</nav>
-  <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span><span class="foot__test">Header for A/B test: <button type="button" data-hdr-set="menu">A · Menu</button> <button type="button" data-hdr-set="classic">B · Classic</button></span><span>Site concept · working brand name</span></div>
+  <div class="foot__base"><span>© 2026 A.B. &amp; Sons</span>{{@dev}}</div>
 </footer>
 
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-title" hidden>

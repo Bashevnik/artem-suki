@@ -38,6 +38,8 @@ async function connect() {
   const { send, events, ws } = await connect();
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+  let geoId = null;
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
   const page = {
     send,
     async size(w, h) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 }); },
@@ -94,12 +96,21 @@ async function connect() {
       for (const t = Date.now(); Date.now() - t < ms;) { await sleep(60); try { if (await page.eval(`return document.readyState==='complete'&&location.href!=='about:blank'&&(${ready})`)) return true; } catch (e) { /* страница меняется */ } }
       return false;
     },
+    // ответ «какая это страна»: 'IT', 'RO'… или null — сервис не отвечает. Настоящий адрес из проверок не дёргаем.
+    async geo(cc) {
+      if (geoId) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: geoId });
+      geoId = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{const f=window.fetch;window.fetch=(u,o)=>/cdn-cgi\\/trace/.test(String(u))?${cc ? `Promise.resolve(new Response('ip=0\\nloc=${cc}\\nwarp=off\\n'))` : "Promise.reject(new TypeError('нет сети'))"}:f.call(window,u,o)})()` })).identifier;
+    },
+    async tz(id) { await send('Emulation.setTimezoneOverride', { timezoneId: id }); },
+    async agent(ua, langs = 'en-US,en') { await send('Emulation.setUserAgentOverride', { userAgent: ua || UA, acceptLanguage: langs }); },
+    async clean(url) { await send('Storage.clearDataForOrigin', { origin: new URL(url).origin, storageTypes: 'local_storage,session_storage' }); },
     async wait(ms) { await sleep(ms); },
     errors() { return events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails.text + ' ' + (e.params.exceptionDetails.exception?.description || '')); },
     logs() { return events.filter(e => e.method === 'Console.messageAdded' && e.params.message.level === 'error').map(e => e.params.message.text); },
   };
 
   try {
+    await page.geo('IE'); // Ирландия: английский язык и евро — всё остаётся как на основной версии
     await require(PLAN)(page);
   } catch (e) {
     console.error('СЦЕНАРИЙ УПАЛ:', e.message);

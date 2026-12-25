@@ -11,7 +11,7 @@ module.exports = async page => {
   const click = sel => page.eval(`document.querySelector('${sel}').click();return 1`);
   const open = async (p, sel) => { await page.goto(BASE + p, 100); await until(`return document.readyState==='complete'&&!!document.querySelector('${sel}')`); };
   const add = async () => { await page.eval(`document.querySelector('#pdp-done').innerHTML='';return 1`); await click('#pdp-form button[type=submit]'); return until(`const b=document.querySelector('#pdp-done b');return b&&b.textContent`); };
-  const eur = () => page.eval(`localStorage.setItem('abs-cur','EUR');localStorage.setItem('abs-pop','1');return 1`);
+  const eur = () => page.eval(`localStorage.setItem('abs-pop','1');return 1`);
 
   await page.size(1440, 900);
   await open('bag-bison', '#pdp-form'); await eur(); await open('bag-bison', '#pdp-form');
@@ -21,7 +21,7 @@ module.exports = async page => {
   say(diff === '', 'цены 15 моделей сходятся ' + diff);
   await pick('engr', 'text'); say((await add()) === 'Add the engraving text', 'пустой текст гравировки не пускает');
   await set('#engr-text', 'AB 2026'); await pick('esize', 'l'); await pick('main', 'navy');
-  const far = await page.eval('return !window.ABS_EU'), p1 = far ? 285 : 265, p2 = far ? 495 : 455; // вне европейского часового пояса сайт сразу показывает +40 € вместо +20 €
+  const p1 = 265, p2 = 455; // страна в проверках — Ирландия, доставка по Европе
   say(await until(`return document.querySelector('#pdp-price').textContent.includes('${p1}')`), `страница товара: ${p1} €`); say((await add()) === 'Added to your bag', 'сумка с текстом добавлена');
   await shot('1-added');
   await open('bag-jacob', '#pdp-form'); await pick('engr', 'logo'); say((await add()) === 'Add your logo', 'логотип без файла не пускает');
@@ -38,7 +38,7 @@ module.exports = async page => {
   await click('#cart-pay'); say(await until(`return /accept the terms/.test(document.querySelector('#cart-note').textContent)`), 'без согласия не пускает');
   await click('#c-terms'); await click('#cart-pay'); say(await until(`return location.port==='8790'&&/45500/.test(document.body.textContent)`), 'переход на оплату, 455 €');
   await click('#no'); await until(`return location.pathname==='/payment-cancelled'`);
-  say(await until(`return document.querySelector('#bag-count')?.textContent==='2'&&!document.querySelector('[data-view="payment-cancelled"]').hidden`), 'отмена: страница есть, в корзине по-прежнему 2'); await shot('3-cancelled');
+  say(await until(`return document.querySelector('#bag-count')?.textContent==='2'&&!!document.querySelector('[data-view="payment-cancelled"]')`), 'отмена: страница есть, в корзине по-прежнему 2'); await shot('3-cancelled');
   await click('[data-view="payment-cancelled"] a.btn'); await until(`return document.querySelectorAll('.cart__item').length===2`);
   say(await page.eval(`return document.querySelector('#c-name').value==='Ann Test'&&!document.querySelector('#cart-pay').disabled`), 'адрес после отмены сохранён');
   await page.eval(`const c=document.querySelector('#c-terms');if(!c.checked)c.click();return 1`); await click('#cart-pay'); await until(`return location.port==='8790'&&!!document.querySelector('#ok')`); await click('#ok');

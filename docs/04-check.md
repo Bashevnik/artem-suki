@@ -1,45 +1,28 @@
 # Как смотреть и проверять сайт
 
-## Локальный сервер
+## Быстро
 
 ```bash
 node tools/build-index.js
-node "<scratchpad>/serve.js"     # http://localhost:8765/index.html
+node tools/check.js                         # всё сразу, до 4 браузеров параллельно, сервер поднимет сам
+SHOTS=<папка> BRIEF=1 node tools/check.js check-site check-lang
+node tools/check.js check-urls:0/3 check-urls:1/3 check-urls:2/3   # длинные проверки по частям
+cd worker && npm test                       # оплата с имитацией Stripe
+BASE=https://ab-and-sons.com/ node tools/check.js check-lang       # живой сайт
 ```
 
-Сервер нужен потому, что с `file://` canvas не читает пиксели и перекраска не работает.
-`serve.js` живёт в скрэтчпаде сессии и между сессиями пропадает — пересоздать:
-статика плюс поддержка Range для видео, `root` обязательно через `path.resolve`,
-иначе на Windows несовпадение слэшей даёт 403.
-
-## Браузер: только свой драйвер по CDP
-
-На этой машине **`agent-browser` виснет** на любой команде, которая поднимает браузер,
-даже с `--cdp` к уже запущенному. Расширение Claude in Chrome не подключается.
-Сам Chromium исправен, поэтому ходим по протоколу напрямую.
-
-```bash
-# 1. поднять Chromium с отладочным портом
-"$LOCALAPPDATA/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64/chrome-headless-shell.exe" \
-  --remote-debugging-address=127.0.0.1 --remote-debugging-port=9333 \
-  --user-data-dir=<scratchpad>/cdp-prof --window-size=1440,900 --disable-gpu about:blank &
-
-# 2. прогнать сценарий
-cd tools && node cdp.js 9333 ./check-site.js
-```
-
-`tools/cdp.js` — минимальный драйвер (нужен пакет `ws`). Даёт `goto`, `eval`, `click`,
-`clickSel`, `hover`, `shot`, `size`, чтение ошибок консоли.
-
-## Сценарии
+С `file://` смотреть нельзя: canvas не читает пиксели. Для просмотра руками — `node tools/serve.js`.
+`agent-browser` на этой машине виснет, поэтому ходим в Chromium сами: `tools/cdp.js` (`open`, `eval`, `click`, `hover`, `shot`, `size`, `geo`, `tz`, `agent`).
+`page.geo('IT')` подменяет ответ о стране; по умолчанию в проверках Ирландия (английский, евро).
 
 | Скрипт | Что проверяет |
 |---|---|
-| `check-site.js` | 16 проверок: битые картинки на всех маршрутах, смена кадров в ленте и совпадение имени с файлом, клик по карточке, смена цвета, переходы по меню, логотип, форма контакта, телефон 390 px |
-| `check-colours.js` | обходит все 15 моделей, ставит зелёный корпус и карамельную отделку, смотрит что перекраска сработала |
-| `check-menu.js` | шапка на 1440 / 1280 / 1100 / 390, выпадающая витрина, закрытие по уходу мыши, ошибки консоли |
-
-Скриншоты падают в `<scratchpad>/shots/`.
+| `check-site` | картинки на страницах, лента на главной, карточка, смена цвета, форма, телефон |
+| `check-lang` | язык и валюта по странам, переключение, роботы, отказ сервиса, возврат после оплаты |
+| `check-urls` | 150 адресов: один main и h1, canonical, взаимные hreflang, вылеты на телефоне; клики, «назад», старые `#`-ссылки |
+| `check-fit` | шесть языков × пять ширин: шапка, кнопки, логотип по центру |
+| `check-colours` | 15 моделей на смену цвета |
+| `check-menu` | шапка на 4 ширинах и витрина |
 
 ## Грабли драйвера, уже вылеченные
 
