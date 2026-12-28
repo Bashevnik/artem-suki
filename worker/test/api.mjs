@@ -49,7 +49,7 @@ export default async function () {
   const low = event(s, { amount: 100 }); ok(await (await post(low, sign(low))).text() === 'amount mismatch' && (await st()).status === 'pending', 'webhook с другой суммой не закрывает заказ');
   const wait = event(s, { pay: 'unpaid' }); await post(wait, sign(wait)); ok((await st()).status === 'processing' && !mails.length, 'банк ещё обрабатывает → письма нет');
   ctl.mail = [422, 500];
-  if (!process.env.NO_TG) ctl.tg = [200, 500]; // второму получателю Telegram с первого раза не отвечает
+  if (!process.env.NO_TG) ctl.tgFail = '222'; // второму получателю Telegram с первого раза не отвечает
   const res = await Promise.all([1, 2, 3].map(async () => (await post(raw, sign(raw))).text()));
   ok(res.filter(x => x === 'paid').length === 1 && res.filter(x => x === 'duplicate').length === 2, 'три одинаковых webhook сразу → обработан один', res);
   const good = await until(() => mails.find(m => m.status === 200));
@@ -68,11 +68,13 @@ export default async function () {
   ok(mails.map(m => m.status).join() === '422,500,200', 'почта отказала дважды → повторы, доставлено ровно одно письмо', mails.map(m => m.status));
   const TG = !process.env.NO_TG;
   if (TG) {
-    await until(() => tg.filter(x => x.status === 200).length >= 2);
-    const t = tg.find(x => x.status === 200);
-    ok(tg.map(x => x.chat + ':' + x.status).join() === '111:200,222:500,222:200', 'заказ → Telegram обоим, повтор только тому, кто не получил', tg.map(x => x.chat + ':' + x.status));
-    ok(['У вас новый заказ', 'ТЕСТ', id, want + ' €', 'Bison', 'Rome', 'Гравировка', 'Cluj', 'gift'].every(x => t.text.includes(x)) && !t.text.includes('Str 1') && t.text.includes('&lt;i&gt;Buyer') && t.text.length < 1024 + 200, 'в уведомлении номер, сумма, сумки, город; без улицы, ввод экранирован', t.text);
-    ok(t.method === 'sendPhoto' && t.photo?.type === 'image/png' && t.buttons.some(b => /dashboard\.stripe\.com\/test\/payments\/pi_mock/.test(b.url)), 'картинка сумки из заказа и кнопка на платёж', t);
+    await until(() => tg.filter(x => x.chat === '222' && x.file).length);
+    const log = tg.filter(x => x.chat).map(x => x.chat + ':' + x.status + ':' + x.method), t = tg.find(x => x.chat === '111');
+    ok(log.join() === '111:200:sendPhoto,111:200:sendDocument,222:500:sendPhoto,222:200:sendPhoto,222:200:sendDocument', 'заказ → обоим карточка и файл логотипа; повтор только тому, кто не получил', log);
+    const all = tg.filter(x => x.chat === '111').map(x => x.text).join('\n');
+    ok(['У вас новый заказ', 'ТЕСТ', id, want + ' €', 'Bison', 'Rome', 'Гравировка', 'Str 1', '400 Cluj', 'Romania', '+400', 'buyer@example.com', 'gift', '№ 3', 'точка № 2', '10% слева, 20% сверху', 'pi_mock'].every(x => all.includes(x)) && all.includes('&lt;i&gt;Buyer'), 'в уведомлении все данные заказа, ввод экранирован', all);
+    ok(t.photo?.type === 'image/png' && t.buttons.some(b => /dashboard\.stripe\.com\/test\/payments\/pi_mock/.test(b.url)) && t.buttons.some(b => b.callback_data === `os|${id}|work`), 'картинка сумки из заказа, кнопки статуса и платежа', t.buttons);
+    ok(tg.filter(x => x.file).every(x => /logo-2\.svg/.test(x.file.name)), 'логотип клиента приходит файлом', tg.filter(x => x.file).map(x => x.file.name));
   } else ok(!tg.length, 'без настроек Telegram ничего не шлётся', tg.length);
   // формы сайта
   const form = async (b, h = {}) => { const r = await fetch(API + '/contact', { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b), headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.1.0.' + ++ip, ...h } }); return [r.status, await r.json()]; };
@@ -94,7 +96,7 @@ export default async function () {
   if (TG) {
     await until(() => tg.some(x => /сообщение с сайта/.test(x.text)) && tg.some(x => /подписчик/.test(x.text)));
     const t = tg.find(x => /сообщение с сайта/.test(x.text));
-    ok(t && t.text.includes('У вас новое сообщение с сайта') && t.text.includes('&lt;b&gt;Ann') && t.text.includes('свой размер') && t.text.includes('it/bag-bison') && t.photo?.type === 'image/jpeg' && t.buttons.some(b => b.url.includes('to=ann%40example.com')), 'форма → Telegram с баннером и кнопкой «Ответить»', t);
+    ok(t && t.text.includes('У вас новое сообщение с сайта') && t.text.includes('&lt;b&gt;Ann') && t.text.includes('свой размер') && t.text.includes('it/bag-bison') && t.photo?.type === 'image/jpeg' && t.buttons.some(b => b.url?.includes('to=ann%40example.com')), 'форма → Telegram с баннером и кнопкой «Ответить»', t);
     ok(tg.some(x => /sub@example\.com/.test(x.text) && /подписчик/.test(x.text)), 'подписка → Telegram');
     ok(tg.some(x => x.buttons.some(b => b.url === 'https://wa.me/40725000000')), 'телефон → кнопка WhatsApp');
     ok(tg.some(x => /Письмо на ящик не ушло/.test(x.text)), 'почта не приняла письмо → Telegram всё равно сообщает');
@@ -115,7 +117,7 @@ export default async function () {
     got = await tick();
     ok(got.length === 2 && got.every(x => x.text.includes('У вас новое сообщение на почту')), 'два письма от людей; копия с сайта и рассылка пропущены', got.map(x => x.text));
     ok(/Иван Петров/.test(got[0]?.text) && /Вопрос про рюкзак/.test(got[0].text) && /есть ли синий\?/.test(got[0].text) && !/старая/.test(got[0].text), 'кириллица, base64, без цитаты', got[0]?.text);
-    ok(/Привет/.test(got[1]?.text) && /Café &amp; bag/.test(got[1].text) && !got[0].buttons.length, 'windows-1251 и HTML-письмо', got[1]);
+    ok(/Привет/.test(got[1]?.text) && /Café &amp; bag/.test(got[1].text) && !got[0].buttons.some(b => b.url), 'windows-1251 и HTML-письмо', got[1]);
     ok(!(await tick()).length, 'повторный запуск: ничего нового');
     ok(!inbox.commands.some(c => /^SELECT|STORE|BODY\[/.test(c)), 'ящик только на чтение, письма не помечаются');
     inbox.password = 'changed';

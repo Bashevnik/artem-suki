@@ -8,8 +8,8 @@
   "rules": [{ "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true }],
   // раз в 2 минуты проверяется входящая почта (src/inbox.js); без IMAP_USER/IMAP_PASSWORD ничего не делает
   "triggers": { "crons": ["*/2 * * * *"] },
-  "durable_objects": { "bindings": [{ "name": "ORDERS", "class_name": "Order" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Order"] }],
+  "durable_objects": { "bindings": [{ "name": "ORDERS", "class_name": "Order" }, { "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Order"] }, { "tag": "v2", "new_sqlite_classes": ["Hub"] }],
   "ratelimits": [
     { "name": "CHECKOUT_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
     { "name": "STATUS_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },

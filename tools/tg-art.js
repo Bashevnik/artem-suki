@@ -73,6 +73,6 @@ async function shoot(name, html, w, h, out) {
   fs.mkdirSync(ART, { recursive: true }); fs.mkdirSync(PROFILE, { recursive: true });
   for (const [k, v] of Object.entries(BANNERS)) await shoot(k, banner(v), 1280, 480, ART);
   await shoot('avatar', avatar, 640, 640, PROFILE);
-  await shoot('welcome', welcome, 640, 360, PROFILE);
+  await shoot('welcome', welcome, 640, 360, ART); // бот присылает её после Start
   fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 })();

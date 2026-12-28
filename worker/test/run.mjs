@@ -19,6 +19,7 @@ try {
   const ch = ver && run(join(pw, ver, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe'), ['--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9377', '--user-data-dir=' + join(tmp, 'prof'), '--window-size=1440,900', '--disable-gpu', 'about:blank']);
   await Promise.all([ready('http://localhost:8787/', w), ready('http://localhost:8766/', site), ch && ready('http://127.0.0.1:9377/json/version', ch)]);
   fail += await (await import('./api.mjs')).default();
+  if (!process.env.NO_TG) fail += await (await import('./bot.mjs')).default();
   if (ch) fail += await (await import('./browser.mjs')).default(resolve('..')); else { console.log('Браузера нет: проверка страниц пропущена'); fail++; }
   if (process.env.SHOW_LOG) console.log(w.log.slice(-4000));
 } catch (e) { fail++; console.error(e); }

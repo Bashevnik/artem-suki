@@ -3,7 +3,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { createHmac } from 'node:crypto';
 export const SECRET = 'whsec_mock';
-export const sessions = new Map(), mails = [], tg = [], ctl = { mail: [], tg: [], stripeFail: false };
+export const sessions = new Map(), mails = [], tg = [], ctl = { mail: [], tgFail: null, stripeFail: false };
 export const inbox = { password: 'app pass', validity: 7, letters: [], logins: 0, commands: [] };
 // Почтовый сервер: ровно те команды, что шлёт src/inbox.js, без TLS
 export function startImap() {
@@ -52,10 +52,15 @@ export function start() {
     if (q.url === '/emails') { const status = ctl.mail.shift() || 200; mails.push({ status, key: q.headers['idempotency-key'], body: JSON.parse(b) }); return json({ id: 'm' }, status); }
     const bot = /^\/bot[\w:-]+\/(\w+)$/.exec(q.url);
     if (bot) {
-      const form = await new Response(Buffer.concat(chunks), { headers: { 'Content-Type': q.headers['content-type'] } }).formData();
-      const status = ctl.tg.shift() || 200, photo = form.get('photo');
-      tg.push({ status, method: bot[1], chat: form.get('chat_id'), text: form.get('caption') || form.get('text'), photo: photo ? { type: photo.type, size: photo.size } : null, buttons: JSON.parse(form.get('reply_markup') || '{"inline_keyboard":[]}').inline_keyboard.flat() });
-      return json({ ok: status === 200 }, status);
+      const type = q.headers['content-type'] || '';
+      const p = /json/.test(type) ? JSON.parse(b || '{}') : Object.fromEntries(await new Response(Buffer.concat(chunks), { headers: { 'Content-Type': type } }).formData());
+      const file = p.photo || p.document, chat = p.chat_id === undefined ? undefined : String(p.chat_id);
+      const rm = typeof p.reply_markup === 'string' ? JSON.parse(p.reply_markup) : p.reply_markup;
+      let status = 200;
+      if (ctl.tgFail && chat === ctl.tgFail && /^send/.test(bot[1])) { status = 500; ctl.tgFail = null; }
+      const text = p.caption || p.text || '';
+      tg.push({ status, method: bot[1], chat, text, alert: p.show_alert, photo: p.photo ? { type: file.type, size: file.size } : null, file: p.document ? { name: file.name, type: file.type, text: await file.text() } : null, buttons: (rm?.inline_keyboard || []).flat(), keyboard: rm?.keyboard });
+      return json({ ok: status === 200, result: bot[1] === 'getMe' ? { username: 'ab_mock_bot' } : { message_id: ++n } }, status);
     }
     const m = /^\/(pay|done)\/(\w+)/.exec(q.url), s = m && sessions.get(m[2]);
     if (s && m[1] === 'pay') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(`<h1>Mock Stripe ${s.amount}</h1><a id="ok" href="/done/${s.id}">pay</a> <a id="no" href="${s.p.cancel_url}">back</a>`); }

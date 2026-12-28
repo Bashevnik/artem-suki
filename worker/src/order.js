@@ -1,7 +1,9 @@
 // Один Durable Object = один заказ. Операции внутри идут строго по очереди, поэтому повторный webhook ничего не удвоит.
 import { DurableObject } from 'cloudflare:workers';
 import { buildMail, sendMail } from './mail.js';
-import { orderCard, tgReady, tgSend } from './telegram.js';
+import { orderCard } from './cards.js';
+import { hubOf, tgReady, tgSend } from './telegram.js';
+import { orderFiles } from './bot.js';
 const DAY = 864e5, CHUNK = 1.5e6; // строка SQLite не больше 2 МБ
 const RETRY = [1, 5, 15, 60, 180, 360, 720]; // минуты между попытками отправить письмо или уведомление
 const TG_TRIES = 12; // письмо шлём, пока не уйдёт, а уведомление в Telegram после 12 попыток (~3 суток) бросаем
@@ -81,9 +83,14 @@ export class Order extends DurableObject {
   }
   async tgOrder(o) {
     try {
-      const card = orderCard(this.env, o), name = o.items.find(x => x.preview)?.preview;
-      if (name) card.photo = await this.file(name, o.fileToken) || undefined; // кадр сумки в выбранном цвете с меткой гравировки
-      const r = await tgSend(this.env, card, o.tg.done);
+      const hub = hubOf(this.env);
+      await hub.saveOrder(o);
+      const data = await hub.order(o.id); // со статусом: его могли поменять, пока шли повторы
+      const card = orderCard(this.env, data, true), first = o.items.find(x => x.preview);
+      if (first) card.photo = await this.file(first.preview, o.fileToken) || undefined; // кадр сумки в выбранном цвете с меткой гравировки
+      // остальные картинки и логотипы досылаются следом; первая картинка уже в самой карточке
+      const rest = { ...data, items: data.items.map(it => ({ ...it, preview: card.photo && it.preview === first.preview ? null : it.preview })) };
+      const r = await tgSend(this.env, 'orders', card, o.tg.done, chat => orderFiles(this.env, chat, rest, name => this.file(name, o.fileToken)));
       o.tg.done = r.done;
       o.tg.sent = r.ok;
     } catch (e) { console.error('telegram', o.id, e.message); }
@@ -101,7 +108,4 @@ export class Order extends DurableObject {
     const next = jobs.map(([s]) => s).filter(s => !s.sent).map(s => s.next);
     await this.ctx.storage.setAlarm(next.length ? Math.min(...next) : Date.now() + 400 * DAY);
   }
-  // Где остановилась проверка почты (объект «inbox»)
-  async inbox() { return await this.ctx.storage.get('inbox') || null; }
-  async setInbox(state) { await this.ctx.storage.put('inbox', state); }
 }

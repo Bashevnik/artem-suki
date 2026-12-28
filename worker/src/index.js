@@ -2,9 +2,12 @@
 import { PRICING, SITE } from './site.js';
 import { createSession, verifySignature } from './stripe.js';
 import { DAY_CAP, readForm, sendForm } from './contact.js';
-import { formCard, tgReady, tgSend } from './telegram.js';
+import { messageCard } from './cards.js';
+import { hubOf, tgReady, tgSend } from './telegram.js';
+import { handleUpdate, hookSecret, setupBot } from './bot.js';
 import { checkInbox } from './inbox.js';
 export { Order } from './order.js';
+export { Hub } from './hub.js';
 
 const MB = 1048576, MAX_BODY = 20 * MB, MAX_FILE = 5 * MB;
 const token = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -122,18 +125,39 @@ async function contact(req, env, ctx) {
   if (!await stub(env, 'forms-' + new Date().toISOString().slice(0, 10)).bump(DAY_CAP)) { console.error('forms: дневной предел'); throw new Refuse(503, 'busy'); }
   const r = await sendForm(env, o).catch(e => ({ ok: false, status: e.message }));
   // посетитель не ждёт Telegram; если письмо не ушло, уведомление всё равно отправим
-  if (tgReady(env)) ctx.waitUntil(tgSend(env, formCard(env, o, r.ok)));
+  if (tgReady(env)) ctx.waitUntil(notifyForm(env, o, !r.ok).catch(e => console.error('telegram form', e.message)));
   if (!r.ok) { console.error('form mail', r.status); throw new Refuse(502, 'mail'); }
   return { ok: true };
 }
 
+// Сообщение сохраняется в боте и рассылается тем, у кого есть доступ
+async function notifyForm(env, o, failed) {
+  const hub = hubOf(env), kind = o.kind === 'subscribe' ? 'subscribe' : 'message';
+  const n = await hub.addMessage(kind, { ...o, failed }, crypto.randomUUID());
+  await tgSend(env, kind === 'subscribe' ? 'subs' : 'messages', messageCard(env, await hub.message(n), true));
+}
+
+// Обновления от Telegram. Ошибку не возвращаем: иначе Telegram будет слать то же самое снова и снова.
+async function telegramHook(req, env) {
+  if (!tgReady(env)) return new Response('off', { status: 404 });
+  const enc = new TextEncoder(), got = enc.encode(req.headers.get('X-Telegram-Bot-Api-Secret-Token') || ''), want = enc.encode(await hookSecret(env));
+  if (got.length !== want.length || !crypto.subtle.timingSafeEqual(got, want)) return new Response('forbidden', { status: 403 });
+  if (Number(req.headers.get('Content-Length')) > MB) return new Response('too large', { status: 413 });
+  try { await handleUpdate(env, await req.json()); } catch (e) { console.error('bot', e.stack || e); }
+  return new Response('ok');
+}
+
 export default {
   async scheduled(event, env) {
-    console.log('почта:', await checkInbox(env, stub(env, 'inbox')));
+    if (!tgReady(env)) return;
+    console.log('бот:', await setupBot(env).catch(e => e.message));
+    console.log('почта:', await checkInbox(env, hubOf(env)));
+    await hubOf(env).purge();
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     if (p === '/webhook' && req.method === 'POST') return webhook(req, env);
+    if (p === '/tg' && req.method === 'POST') return telegramHook(req, env);
     if (p.startsWith('/files/') && req.method === 'GET') {
       const [, , id, name] = p.split('/');
       const f = ORDER_RE.test(id) && /^[\w-]+\.\w+$/.test(name || '') ? await stub(env, id).file(name, url.searchParams.get('k')) : null;

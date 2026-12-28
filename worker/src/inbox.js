@@ -2,9 +2,11 @@
 // Ящик открывается только на чтение (EXAMINE, BODY.PEEK): письма не помечаются прочитанными и не трогаются.
 // Без IMAP_USER, IMAP_PASSWORD и настроенного Telegram ничего не делает.
 import { connect } from 'cloudflare:sockets';
-import { mailCard, noteCard, tgReady, tgSend } from './telegram.js';
+import { messageCard } from './cards.js';
+import { tgReady, tgSend } from './telegram.js';
 
 const PER_RUN = 5, PAUSE = 30 * 60e3;
+const note = text => ({ text }); // служебное сообщение без картинки
 const HEADERS = 'FROM SUBJECT MESSAGE-ID CONTENT-TYPE CONTENT-TRANSFER-ENCODING LIST-UNSUBSCRIBE PRECEDENCE AUTO-SUBMITTED';
 
 // Всё читаем как «байт = символ», кодировку разбираем потом по заголовкам письма
@@ -103,7 +105,7 @@ export async function checkInbox(env, box) {
     const login = await imap.cmd(`LOGIN ${q(env.IMAP_USER)} ${q(gmailHost ? env.IMAP_PASSWORD.replace(/\s/g, '') : env.IMAP_PASSWORD)}`);
     if (!login.ok) {
       console.error('imap login', login.status.slice(0, 120));
-      if (!state.warned) await tgSend(env, noteCard('⚠️ <b>Не получается зайти в почту</b>\nПроверьте IMAP_USER и IMAP_PASSWORD (нужен пароль приложения). Пробую раз в полчаса.'));
+      if (!state.warned) await tgSend(env, 'mail', note('⚠️ <b>Не получается зайти в почту</b>\nПроверьте IMAP_USER и IMAP_PASSWORD (нужен пароль приложения). Пробую раз в полчаса.'));
       await box.setInbox({ ...state, warned: true, pause: Date.now() + PAUSE });
       return 'login';
     }
@@ -114,7 +116,7 @@ export async function checkInbox(env, box) {
     // первый запуск: старые письма не пересылаем, начинаем с этого места
     if (state.validity !== validity) {
       await box.setInbox({ validity, last: next - 1 });
-      await tgSend(env, noteCard('📬 <b>Почта подключена</b>\nТеперь буду сообщать о новых письмах.'));
+      await tgSend(env, 'mail', note('📬 <b>Почта подключена</b>\nТеперь буду сообщать о новых письмах.'));
       return 'connected';
     }
     let last = state.last, sent = 0;
@@ -127,8 +129,9 @@ export async function checkInbox(env, box) {
         const head = f.literals.find(l => /HEADER/i.test(l.before))?.data || '', body = f.literals.find(l => /BODY\[TEXT\]/i.test(l.before))?.data || '';
         const m = head && readLetter(head, body);
         if (m && !skip(m, env)) {
-          const r = await tgSend(env, mailCard(m, gmailHost));
-          if (!r.done.length) break; // никто не получил — повторим в следующий раз
+          const n = await box.addMessage('mail', { from: m.from, subject: m.subject, id: m.id, text: m.text.slice(0, 3000), gmail: gmailHost }, `mail-${validity}-${uid}`);
+          const r = await tgSend(env, 'mail', messageCard(env, await box.message(n), true));
+          if (!r.ok && !r.done.length) break; // никто не получил — повторим в следующий раз
           sent++;
         }
         last = uid;
