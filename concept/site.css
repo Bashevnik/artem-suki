@@ -57,6 +57,12 @@ h3{font-size:var(--t-h3);line-height:1.2;letter-spacing:-.012em}
 .tb>h2{max-width:24ch}
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px}
 .split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(28px,3vw,56px) 24px;align-items:center}
+/* ролики на главной: 16:9 и 9:16 рядом — ширины 256:81 дают одну высоту без обрезки */
+.clips{display:grid;grid-template-columns:minmax(0,256fr) minmax(0,81fr);gap:16px;width:100%;max-width:calc((100svh - var(--hdr) - 80px) * 337 / 144 + 16px);justify-self:center;margin-top:clamp(8px,1.6vw,24px)}
+.clip{display:grid;gap:10px;align-content:start;justify-items:start;color:inherit;text-decoration:none;font-weight:600}
+.clip video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--paper-2)}
+.clip--tall video{aspect-ratio:9/16}
+@media (max-width:760px){.clips{grid-template-columns:minmax(0,1fr);gap:24px;max-width:none}}
 .split__media{grid-column:1/7}
 .split__body{grid-column:8/13;display:grid;gap:clamp(18px,1.6vw,26px);justify-items:start}
 .split--rev .split__media{grid-column:7/13;grid-row:1}

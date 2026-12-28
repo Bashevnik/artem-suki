@@ -4,6 +4,26 @@
   const { HERO, BAGS, MODELS } = window.SITE;
   const hero = $('#top');
 
+  /* ---------- ролики под блоком про дорожные сумки ---------- */
+  (function initClips() {
+    const vids = $$('.clip video');
+    if (!vids.length || !('IntersectionObserver' in window)) return;
+    const still = reduce || (navigator.connection && navigator.connection.saveData);
+    // обложка — на подходе к блоку, сам ролик — когда до него долистали: первый экран не тяжелее
+    const near = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.poster = e.target.dataset.poster; near.unobserve(e.target);
+    }), { rootMargin: '600px 0px' });
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (!e.isIntersecting) return v.pause();
+      if (!v.getAttribute('src')) v.src = v.dataset.src;
+      v.muted = true;
+      const p = v.play(); if (p) p.catch(() => {});
+    }), { threshold: 0.35 });
+    vids.forEach(v => { near.observe(v); if (!still) seen.observe(v); });
+  })();
+
   /* ---------- hero "video": bags and colours change fast ---------- */
   const heroLine = $('.hero__name-line');
   const fitHero = () => { fit(heroLine, innerWidth * 0.96, hero.clientHeight * 0.62); };
