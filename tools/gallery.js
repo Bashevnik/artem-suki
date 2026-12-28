@@ -1,6 +1,6 @@
 // Галереи товаров (3 фото на модель) + иллюстрации из ТЗ для страниц категорий
 const sharp = require('sharp'); sharp.cache(false);
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), tags = require('./tags'); // оттиски производителя затираются
 const SRC = 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki/Кож изделия';
 const OUT = '../concept/img/g';
 const D = {
@@ -12,12 +12,11 @@ const D = {
   satchel: 'Сумка мессенджер/Саквояж', stylemen: 'Сумка мессенджер/Сумка Стильмен', everyday: 'Сумка мессенджер/Эвридэй',
 };
 const PICK = {
-  // bison, cambridge и ds переехали в tools/photos.js (кадры по расцветкам)
-  safari: ['табак+тс1.jpeg', 'табак+тс2.jpeg', 'черная5.jpg'],
+  // bison, cambridge, ds и safari переехали в tools/photos.js (кадры по расцветкам)
   sheffield: ['10син.jpg', '2син.jfif', '17син.jpg'], jacob: ['Оливковый10.jpg', 'табак1.jpg', 'шоколад1.jpg'],
   california: ['a3.jpg', 'син+черн2.jpg', 'бордо+корич2.jpeg'], rome: ['язел20.jpg', 'корич7.jpg', 'бордо9.jpg'],
   salvador: ['рыжик8.jpg', 'корич10jpg.jpg', 'черн3.jpg'], buffett: ['виски2.jpg', 'корич2.jpg', 'шок4.jpg'],
-  bronx: ['виски+синий12.jpeg', 'зеленый2.jpeg', 'шоколад12.jpg'], praktik: ['Табак1.jpeg', 'олива6.jpeg', 'бордо11.jpg'],
+  bronx: ['виски+синий12.jpeg', 'зеленый2.jpeg', 'шоколад12.jpg'], praktik: ['виски1.jpeg', 'олива8.jpeg', 'бордо11.jpg'],
   satchel: ['виски-шок4.jpg', 'виски-шок8.jpg', 'шок+черн4.jpg'], stylemen: ['виски+шоколад6.jpg', 'зел+шок 2.jpg', 'олива+шоколад2.jpg'],
   everyday: ['виски1.jpg', 'табак4.jpg', 'олива2.jpg'],
 };
@@ -30,7 +29,7 @@ const norm = s => s.normalize('NFC').toLowerCase();
 const find = (dir, name) => fs.readdirSync(path.join(SRC, dir)).find(f => norm(f) === norm(name));
 async function out(dir, file, id, max) {
   const m = await sharp(path.join(SRC, dir, file)).metadata();
-  await sharp(path.join(SRC, dir, file)).rotate().resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 76, effort: 6 }).toFile(path.join(OUT, id + '.webp'));
+  await (await tags.load(sharp, path.join(SRC, dir, file))).resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 76, effort: 6 }).toFile(path.join(OUT, id + '.webp'));
   return `${m.width}x${m.height}`;
 }
 (async () => {

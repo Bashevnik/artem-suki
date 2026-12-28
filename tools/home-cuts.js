@@ -1,6 +1,6 @@
 // Вырезки для главной и каталога из фото, присланных Артёмом (28.12, «поменять на те, что я дал»).
 // Шаги по отдельности — @imgly и sharp в одном процессе не уживаются:
-//   node home-cuts.js prep && node home-cuts.js bg && node home-cuts.js fin
+//   node home-cuts.js prep && node home-cuts.js bg && node home-cuts.js fin   (после шага можно перечислить id)
 // потом node upscale2.js <id…> && node web-sharp.js <id…>,
 // и node trim-mask2.js <id…> && node spots-xy.js, bbox.js — см. docs/03-photos.md.
 // Запускать из tools/ (там @imgly ищет свои модели).
@@ -8,6 +8,7 @@ const fs = require('fs'), path = require('path');
 const A = p => path.join(__dirname, '..', 'assets', p);
 const SRC = 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki/';
 const ZIP = SRC + 'саит Сумки фото/саит Сумки фото/';
+const tags = require('./tags'); // бирки с тиснением затираются до вырезки
 
 const LIST = {
   'bison-chocolate': ZIP + 'Бизон/Шоколад/шоколад1.jpeg',
@@ -15,7 +16,10 @@ const LIST = {
   'ds-olive': SRC + 'DS олива+черни на Креизи/DS олива+черни на Креизи/Олива-черн2.jpg',
   // упор на боковой карман (отсек для обуви) — просьба Артёма
   'sheffield-navy': SRC + 'Кож изделия/Сумка дорожная/Шефилд (Sport_Gym)/1син.jfif',
+  'safari-whiskey': SRC + 'Сафари зелен+виски/Сафари зелен+виски/зел+виски1.jpeg',
+  'safari-tobacco': SRC + 'Сафари синии+табак/Сафари синии+табак/табак+тс5.jpeg',
 };
+const only = process.argv.slice(3), ids = () => Object.keys(LIST).filter(id => !only.length || only.includes(id));
 
 // точечная ретушь в координатах исходника
 const inside = (poly, x, y) => {
@@ -52,7 +56,22 @@ function inpaint(d, W, [x0, y0, x1, y1], isMark, [dx, dy]) {
   }
 }
 
+const STOOL = [
+  [[202, 320], [184, 326], [166, 340], [152, 356], [140, 374], [136, 392], [137, 408], [142, 426], [150, 434], [160, 440], [180, 443], [200, 445], [240, 442], [280, 439], [320, 435], [360, 432], [400, 430], [430, 427], [430, 420], [480, 412], [520, 406], [532, 411], [550, 405], [570, 398], [580, 392], [582, 383], [594, 372], [600, 358], [601, 340], [595, 320], [593, 300], [593, 338], [592, 352], [588, 356], [580, 360], [570, 363], [552, 369], [530, 372], [510, 377], [496, 379], [482, 384], [460, 388], [440, 392], [420, 395], [404, 399], [376, 401], [376, 404], [360, 409], [340, 413], [320, 416], [300, 419], [284, 424], [268, 430], [264, 432], [254, 428], [246, 420], [238, 410], [229, 400], [221, 390], [214, 380], [207, 360], [203, 340]],
+  [[176, 458], [200, 461], [280, 460], [360, 459], [400, 459], [420, 462], [440, 458], [480, 452], [520, 447], [532, 440], [552, 430], [564, 417], [572, 415], [580, 402], [588, 392], [600, 385], [608, 376], [614, 368], [615, 356], [613, 340], [610, 328], [604, 312], [594, 296], [594, 258], [592, 240], [589, 205], [590, 150], [800, 150], [800, 533], [170, 533]],
+];
+
 const RETOUCH = {
+  'safari-whiskey': (d, W) => {
+    erase(d, W, [100, 150, W - 1, 532], (r, g, b, x, y) => STOOL.some(poly => inside(poly, x + 0.5, y + 0.5)));
+    // верёвки качелей за ручками: серые, кожа — тёплая
+    erase(d, W, [428, 116, 448, 151], () => true);
+    const gap = [[376, 128], [371, 138], [364, 145], [357, 155], [351, 164], [349, 170], [350, 178], [352, 187], [366, 187], [368, 180], [368, 166], [370, 154], [373, 143], [376, 131]];
+    erase(d, W, [345, 125, 378, 188], (r, g, b, x, y) => inside(gap, x + 0.5, y + 0.5));
+    erase(d, W, [442, 158, 450, 179], (r, g, b) => r - b < 26 && r < 150);
+    // мягче тёплый полумрак кафе, чтобы сумка не проваливалась рядом с другими
+    for (let p = 0; p < d.length; p += 4) for (let c = 0; c < 3; c++) d[p + c] = Math.round(255 * Math.pow(d[p + c] / 255, 0.88));
+  },
   'ds-olive': (d, W) => {
     // серый фон в петле ремня справа
     const loop = [[1137, 578], [1152, 590], [1163, 615], [1173, 665], [1173, 697], [1165, 727], [1148, 755], [1118, 760], [1124, 722], [1129, 680], [1133, 640], [1140, 600]];
@@ -77,14 +96,14 @@ const RETOUCH = {
 async function prep() {
   const sharp = require('sharp'); sharp.cache(false);
   for (const d of ['src-png', 'raw-cut']) fs.mkdirSync(A(d), { recursive: true });
-  for (const [id, f] of Object.entries(LIST)) {
-    await sharp(f).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).png().toFile(A(`src-png/${id}.png`));
+  for (const id of ids()) {
+    await (await tags.load(sharp, LIST[id])).resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).png().toFile(A(`src-png/${id}.png`));
     fs.rmSync(A(`raw-cut/${id}.png`), { force: true });
   }
 }
 async function bg() {
   const { removeBackground } = require('@imgly/background-removal-node');
-  for (const id of Object.keys(LIST)) {
+  for (const id of ids()) {
     const blob = await removeBackground(new Blob([fs.readFileSync(A(`src-png/${id}.png`))], { type: 'image/png' }), { model: 'medium', output: { format: 'image/png' } });
     fs.writeFileSync(A(`raw-cut/${id}.png`), Buffer.from(await blob.arrayBuffer()));
     console.log('bg', id);
@@ -94,7 +113,7 @@ async function bg() {
 async function fin() {
   const sharp = require('sharp'); sharp.cache(false);
   fs.mkdirSync(A('clean-cut'), { recursive: true });
-  for (const id of Object.keys(LIST)) {
+  for (const id of ids()) {
     const { data, info } = await sharp(A(`raw-cut/${id}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const W = info.width, H = info.height, N = W * H;
     for (let i = 0; i < N; i++) { const a = data[i * 4 + 3]; data[i * 4 + 3] = a < 110 ? 0 : a > 215 ? 255 : Math.round((a - 110) * 255 / 105); }
