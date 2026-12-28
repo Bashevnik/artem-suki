@@ -5,7 +5,7 @@ const SRC = 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki/Кож изде�
 const OUT = '../concept/img';
 const life = {
   'life-cambridge-stairs': ['Сумка дорожная/Кембридж (DS + доп ремешок + больше)/шоколад1.jpg', 1920],
-  'life-bison-suit': ['Сумка дорожная/Бизон(самая здоровая 3 кармана)/табак14.jpg', 1280],
+  'life-bison-suit': ['../саит Сумки фото/саит Сумки фото/Бизон/Табак/табак4.jpg', 1280], // из присылки 28.12
   'life-sheffield-shoes': ['Сумка дорожная/Шефилд (Sport_Gym)/10син.jpg', 1280],
   'life-everyday': ['Сумка мессенджер/Эвридэй/виски1.jpg', 1800],
   'life-california': ['Рюкзак/Рюкзак Калифорния (почти обычный рюкзак)/a3.jpg', 1588],

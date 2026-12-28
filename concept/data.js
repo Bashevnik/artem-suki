@@ -30,7 +30,7 @@ window.SITE = (() => {
     'cambridge-black':  { model: 'cambridge',  main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Saffiano' },
     'cambridge-chocolate': { model: 'cambridge', main: 'chocolate', second: null,     dark: '#2A1C16', tint: '#D5CCC6' },
     'ds-black':         { model: 'ds',         main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Saffiano' },
-    'ds-green':         { model: 'ds',         main: 'green',    second: 'chocolate', dark: '#1C3226', tint: '#C9D3C7', split: true },
+    'ds-olive':         { model: 'ds',         main: 'olive',    second: 'black',     dark: '#34331E', tint: '#D4D2C1', split: true },
     'safari-tobacco':   { model: 'safari',     main: 'tobacco',  second: 'chocolate', dark: '#2A1C16', tint: '#D5D2CA', split: true },
     'safari-whiskey':   { model: 'safari',     main: 'whiskey',  second: 'green',     dark: '#4A2A1C', tint: '#D9D3C2', split: true },
     'sheffield-navy':   { model: 'sheffield',  main: 'navy',     second: null,        dark: '#182436', tint: '#CAD0DA' },
@@ -86,7 +86,7 @@ window.SITE = (() => {
     { id: 'ds', shots: true, name: 'DS', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: LEAD, w: 48,
       sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Handles sewn around the circumference of the bag', 'Internal pocket for tickets, phone, documents or a gym pass', 'Adjustable shoulder strap made of two layers of leather', 'Metal hardware in matching colours', 'Metal feet protect the bottom from wear', 'Closes along its entire length with a metal zipper'],
-      colors: ['ds-green', 'ds-black'] },
+      colors: ['ds-olive', 'ds-black'] },
     { id: 'safari', name: 'Safari', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse leather and canvas', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 900, lead: LEAD, w: 50,
       sizes: SZ('50 × 28 × 25 cm · 2.5 kg'),
       features: ['Genuine Crazy Horse leather combined with heavy canvas', 'Full-size travel bag', 'Adjustable double-layer leather strap with a shoulder pad', 'External zippered pocket for quick access', 'Internal zippered pocket', 'Corners reinforced with leather patches', 'Thick, soft-touch lining', 'Solid bottom'],
@@ -175,7 +175,7 @@ window.SITE = (() => {
   const LEATHERS = [['crazy-horse', 'Crazy Horse'], ['saffiano', 'Saffiano'], ['kentucky', 'Kentucky']];
 
   // Порядок кадров «видео» на первом экране главной
-  const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-green', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
+  const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
   const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'] };

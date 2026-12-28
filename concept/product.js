@@ -37,7 +37,7 @@
         const x = c.getContext('2d', { willReadFrequently: true });
         x.drawImage(im, 0, 0, w, h);
         const d = x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
-        for (let i = 0; i < w * h; i++) m[i] = d[i * 4] > 127 ? 1 : 0;
+        for (let i = 0; i < w * h; i++) m[i] = d[i * 4] > 127 ? 1 : d[i * 4 + 1] > 127 ? 2 : 0; // 2 — не красить
         res(m);
       } catch (e) { rej(e); }
     };

@@ -318,6 +318,9 @@ async function build(id) {
   if (!method) method = tt && ttShare > 0.06 ? 'colour' : 'thin';
   let m;
   if (method === 'colour') m = ttMask;
+  else if (method === 'dark') {   // чёрная отделка на светлом корпусе: по темноте, оттенок тут не помогает
+    m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = bag[i] && lab[i * 3] < (c.L || 32) && Math.hypot(lab[i * 3 + 1], lab[i * 3 + 2]) < (c.C || 9) ? 1 : 0;
+  }
   else if (method === 'thin') m = thinParts(bag, W, H, bh, c.k);
   else if (method === 'both') {
     m = new Uint8Array(N); const t = thinParts(bag, W, H, bh, c.k);
@@ -375,7 +378,14 @@ async function build(id) {
   for (let i = 0; i < N; i++) if (m[i]) trimPix++;
 
   fs.mkdirSync(C('img/k'), { recursive: true });
-  await sharp(soft, { raw: { width: W, height: H, channels: 1 } })
+  // keepPoly — что не перекрашивать вовсе (чужие вещи в кадре): пишем в зелёный канал, красный там 0
+  let out = soft, channels = 1;
+  if (c.keepPoly) {
+    const keep = new Uint8Array(N), was = m; m = keep; c.keepPoly.forEach(P => poly(P, 1)); m = was;
+    channels = 3; out = Buffer.alloc(N * 3);
+    for (let i = 0; i < N; i++) { const t = keep[i] ? 0 : soft[i]; out[i * 3] = t; out[i * 3 + 1] = keep[i] ? 255 : t; out[i * 3 + 2] = t; }
+  }
+  await sharp(out, { raw: { width: W, height: H, channels } })
     .webp({ lossless: true, effort: 5 }).toFile(C('img/k/' + id + '.webp'));
 
   if (SHEET) {
