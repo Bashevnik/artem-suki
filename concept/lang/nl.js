@@ -43,7 +43,6 @@ window.L10N = {
  "You pay in euro": "Je betaalt in euro",
  "Show fewer engravings": "Minder gravures tonen",
  "Show more engravings": "Meer gravures tonen",
- "Photo {n}": "Foto {n}",
  "Mark the engraving spot": "Geef de graveerplek aan",
  "Click on the bag in the photo where you want the engraving.": "Klik op de tas in de foto op de plek waar je de gravure wilt.",
  "Send us the size you need first. We will reply with the price and timing.": "Stuur ons eerst de gewenste maat. We antwoorden met prijs en levertijd.",

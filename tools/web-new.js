@@ -12,8 +12,6 @@ const CUTS = ['bison-chocolate', 'practic-wine', 'rome-wine', 'salvador-chocolat
 // 2. фото Артёма, снятые в руках: кладём первым кадром в галерею модели
 const GAL = {
   'buffett-1': SRC + '/Сумка мессенджер/Баффет/шок3.jpg',
-  'ds-1': SRC + '/Сумка дорожная/Сумка дорожная DS/зел1.jpg',
-  'cambridge-1': SRC + '/Сумка дорожная/Кембридж (DS + доп ремешок + больше)/шок6.jpg',
   'stylemen-1': DOC + '/image22.png',
 };
 

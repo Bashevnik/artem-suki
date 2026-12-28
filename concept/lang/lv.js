@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Maksājat eiro",
  "Show fewer engravings": "Rādīt mazāk gravējumu",
  "Show more engravings": "Rādīt vairāk gravējumu",
- "Photo {n}": "Fotoattēls {n}",
  "Mark the engraving spot": "Atzīmējiet gravējuma vietu",
  "Click on the bag in the photo where you want the engraving.": "Noklikšķiniet uz somas fotoattēlā tur, kur vēlaties gravējumu.",
  "Send us the size you need first. We will reply with the price and timing.": "Vispirms atsūtiet vajadzīgo izmēru. Atbildēsim ar cenu un termiņu.",

@@ -1,0 +1,28 @@
+// Ролики товаров из папки «саит Сумки фото» → concept/video/*.mp4 (H.264, без звука, faststart) и обложки img/v/.
+// Нужен ffmpeg: FFMPEG=<путь к ffmpeg.exe> node tools/videos.js
+const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
+const sharp = require(process.env.SHARP || 'sharp'); sharp.cache(false);
+const FF = process.env.FFMPEG || 'ffmpeg';
+const SRC = process.env.PHOTOS_SRC || 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki/саит Сумки фото/саит Сумки фото';
+const C = path.join(__dirname, '../concept');
+
+const LIST = {
+  // cut — вырезанный кусок в секундах: там крупно виден кожаный ярлык с тиснением производителя (его на сайте не показываем)
+  'bison-1': { src: 'Бизон/Шоколад/Сумка_дорожная_Бизон_шоколад_ETSY_xm8e3g.mp4', cut: [9.98, 11.81], crf: 27 },
+  'cambridge-1': { src: 'Кэмбридж/Кэмбридж черн Сафьяно/Сафьяно черн.MOV', crf: 28 },
+};
+
+(async () => {
+  for (const [id, v] of Object.entries(LIST)) {
+    const src = path.join(SRC, v.src), out = path.join(C, `video/${id}.mp4`);
+    const filter = v.cut
+      ? `[0:v]trim=end=${v.cut[0]},setpts=PTS-STARTPTS[a];[0:v]trim=start=${v.cut[1]},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1,fps=30[v]`
+      : '[0:v]fps=30[v]';
+    execFileSync(FF, ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-filter_complex', filter, '-map', '[v]', '-an',
+      '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(v.crf), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-map_metadata', '-1', '-movflags', '+faststart', out]);
+    const frame = execFileSync(FF, ['-hide_banner', '-loglevel', 'error', '-ss', '0.2', '-i', out, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 26 });
+    await sharp(frame).webp({ quality: 76, effort: 6 }).toFile(path.join(C, `img/v/${id}.webp`));
+    await sharp(frame).resize(240, 240, { fit: 'cover' }).webp({ quality: 74, effort: 6 }).toFile(path.join(C, `img/v/${id}-t.webp`));
+    console.log(id, `${(fs.statSync(src).size / 1048576).toFixed(1)} → ${(fs.statSync(out).size / 1048576).toFixed(1)} МБ`);
+  }
+})();

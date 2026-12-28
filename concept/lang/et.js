@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Maksate eurodes",
  "Show fewer engravings": "Näita vähem graveeringuid",
  "Show more engravings": "Näita rohkem graveeringuid",
- "Photo {n}": "Foto {n}",
  "Mark the engraving spot": "Märkige graveeringu koht",
  "Click on the bag in the photo where you want the engraving.": "Klõpsake fotol kotti seal, kuhu soovite graveeringut.",
  "Send us the size you need first. We will reply with the price and timing.": "Saatke meile esmalt vajalik suurus. Vastame hinna ja tähtajaga.",

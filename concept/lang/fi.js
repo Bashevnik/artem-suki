@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Maksat euroina",
  "Show fewer engravings": "Näytä vähemmän kaiverruksia",
  "Show more engravings": "Näytä lisää kaiverruksia",
- "Photo {n}": "Kuva {n}",
  "Mark the engraving spot": "Merkitse kaiverruksen paikka",
  "Click on the bag in the photo where you want the engraving.": "Napsauta laukkua kuvassa siitä, mihin haluat kaiverruksen.",
  "Send us the size you need first. We will reply with the price and timing.": "Lähetä meille ensin tarvitsemasi koko. Vastaamme hinnalla ja aikataululla.",

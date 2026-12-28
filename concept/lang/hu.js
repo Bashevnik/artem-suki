@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Euróban fizet",
  "Show fewer engravings": "Kevesebb gravírozás",
  "Show more engravings": "További gravírozások",
- "Photo {n}": "{n}. fotó",
  "Mark the engraving spot": "Jelölje meg a gravírozás helyét",
  "Click on the bag in the photo where you want the engraving.": "Kattintson a fotón a táskára ott, ahová a gravírozást szeretné.",
  "Send us the size you need first. We will reply with the price and timing.": "Előbb küldje el a szükséges méretet. Árral és határidővel válaszolunk.",

@@ -43,7 +43,6 @@ window.L10N = {
  "You pay in euro": "Du betaler i euro",
  "Show fewer engravings": "Vis færre graveringer",
  "Show more engravings": "Vis flere graveringer",
- "Photo {n}": "Bilde {n}",
  "Mark the engraving spot": "Marker graveringens plassering",
  "Click on the bag in the photo where you want the engraving.": "Klikk på vesken på bildet der du vil ha graveringen.",
  "Send us the size you need first. We will reply with the price and timing.": "Send oss først størrelsen du trenger. Vi svarer med pris og leveringstid.",
