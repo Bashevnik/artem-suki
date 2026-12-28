@@ -2,7 +2,7 @@
 
 Бот [@ab_sons_orders_bot](https://t.me/ab_sons_orders_bot), «A.B. & Sons · Заказы». Присылает уведомления и отвечает на команды: заказы, сообщения, статистика, доступ.
 
-**Состояние:** код в ветке `telegram-bot`, проверен локально и вживую на выдуманных заказах, **в прод не выложен** (ждёт ок Саши). Пароля почты ещё нет.
+**Состояние:** Worker с ботом выложен в прод 28.12 (версия `2d4d8d46`, слито в `main`). Бот включится, когда в Cloudflare появятся секреты Telegram; почта — когда будет пароль приложения. Предыдущая версия Worker — `09f4b8d4` (от 25.12).
 
 ## Что умеет
 
@@ -62,19 +62,17 @@ cd worker && node --env-file=.env.telegram test/demo.mjs
 
 Настоящий Telegram, выдуманные заказы, остальное имитируется. Работает, пока запущена команда и пока бот не выложен.
 
-## Выкладка (только после ок)
+## Выкладка и секреты (прод — только после ок)
 
 ```bash
-git checkout main && git merge telegram-bot
 cd worker
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
-npx wrangler secret put IMAP_USER
-npx wrangler secret put IMAP_PASSWORD
 npm run deploy
+npx wrangler secret bulk .env.telegram   # TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID разом, вводит владелец
+npx wrangler secret put IMAP_USER        # почта, когда будет пароль приложения
+npx wrangler secret put IMAP_PASSWORD
 ```
 
-Без почтовых секретов всё работает, кроме проверки почты.
+Без почтовых секретов всё работает, кроме проверки почты. Без секретов Telegram бот выключен, сайт и оплата работают как раньше.
 
 ## Не проверено
 
