@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Mokate eurais",
  "Show fewer engravings": "Rodyti mažiau graviravimų",
  "Show more engravings": "Rodyti daugiau graviravimų",
- "Photo {n}": "Nuotrauka {n}",
  "Mark the engraving spot": "Pažymėkite graviravimo vietą",
  "Click on the bag in the photo where you want the engraving.": "Spustelėkite krepšį nuotraukoje ten, kur norite graviravimo.",
  "Send us the size you need first. We will reply with the price and timing.": "Pirmiausia atsiųskite reikiamą dydį. Atsakysime su kaina ir terminu.",

@@ -42,7 +42,6 @@ window.L10N = {
  "You pay in euro": "Paga em euros",
  "Show fewer engravings": "Ver menos gravações",
  "Show more engravings": "Ver mais gravações",
- "Photo {n}": "Fotografia {n}",
  "Mark the engraving spot": "Marque o local da gravação",
  "Click on the bag in the photo where you want the engraving.": "Clique no saco na fotografia onde quer a gravação.",
  "Send us the size you need first. We will reply with the price and timing.": "Envie-nos primeiro o tamanho de que precisa. Respondemos com preço e prazo.",

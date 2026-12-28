@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Πληρώνετε σε ευρώ",
  "Show fewer engravings": "Λιγότερες χαράξεις",
  "Show more engravings": "Δείτε περισσότερες χαράξεις",
- "Photo {n}": "Φωτογραφία {n}",
  "Mark the engraving spot": "Σημειώστε τη θέση της χάραξης",
  "Click on the bag in the photo where you want the engraving.": "Κάντε κλικ στην τσάντα στη φωτογραφία εκεί που θέλετε τη χάραξη.",
  "Send us the size you need first. We will reply with the price and timing.": "Στείλτε μας πρώτα το μέγεθος που χρειάζεστε. Θα απαντήσουμε με τιμή και χρόνο.",

@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Plaćate u eurima",
  "Show fewer engravings": "Prikaži manje graviranja",
  "Show more engravings": "Prikaži još graviranja",
- "Photo {n}": "Fotografija {n}",
  "Mark the engraving spot": "Označite mjesto graviranja",
  "Click on the bag in the photo where you want the engraving.": "Kliknite na torbu na fotografiji tamo gdje želite graviranje.",
  "Send us the size you need first. We will reply with the price and timing.": "Prvo nam pošaljite potrebnu veličinu. Odgovorit ćemo s cijenom i rokom.",

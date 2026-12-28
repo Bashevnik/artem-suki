@@ -42,7 +42,6 @@ window.L10N = {
  "You pay in euro": "Plătești în euro",
  "Show fewer engravings": "Arată mai puține gravuri",
  "Show more engravings": "Arată mai multe gravuri",
- "Photo {n}": "Fotografia {n}",
  "Mark the engraving spot": "Marchează locul gravurii",
  "Click on the bag in the photo where you want the engraving.": "Dă clic pe geanta din fotografie unde vrei gravura.",
  "Send us the size you need first. We will reply with the price and timing.": "Trimite-ne mai întâi dimensiunea dorită. Îți răspundem cu prețul și termenul.",

@@ -44,7 +44,6 @@ window.L10N = {
  "You pay in euro": "Þú greiðir í evrum",
  "Show fewer engravings": "Sýna færri áletranir",
  "Show more engravings": "Sýna fleiri áletranir",
- "Photo {n}": "Mynd {n}",
  "Mark the engraving spot": "Merktu stað áletrunar",
  "Click on the bag in the photo where you want the engraving.": "Smelltu á töskuna á myndinni þar sem þú vilt áletrunina.",
  "Send us the size you need first. We will reply with the price and timing.": "Sendu okkur fyrst stærðina sem þú þarft. Við svörum með verði og tíma.",

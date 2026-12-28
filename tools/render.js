@@ -1,5 +1,7 @@
 // Разметка карточек и страницы сумки. Работает при сборке: в HTML сразу лежат настоящие ссылки, тексты и цены в евро,
 // а core.js в браузере только переводит цены в валюту посетителя (data-lei — цена модели из прайса, data-eur — сумма в евро).
+const PHOTOS = require('./photos.json'); // галереи по расцветкам, пишет tools/photos.js
+
 module.exports = (SITE, { T, low, soft, root }) => {
   const { RATE, ENGRAVE, SHIP, PALETTE, BAGS, MODELS, CATS, FONTS, LEATHERS, VIDEOS, EXAMPLES } = SITE;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -16,9 +18,11 @@ module.exports = (SITE, { T, low, soft, root }) => {
   function card(m) {
     const id = m.colors[0], b = BAGS[id];
     const dots = m.colors.map((c, k) => `<button type="button" class="dot" style="--c:${PAL[BAGS[c].main].c};background-image:url(${root}${PAL[BAGS[c].main].img});background-size:cover" aria-label="${colorName(c)}" aria-pressed="${k === 0}" data-id="${c}"></button>`).join('');
+    const shot = PHOTOS[m.id] && PHOTOS[m.id][b.main][0]; // фото при наведении: лучший кадр расцветки карточки
+    const hover = shot ? `${m.id}-${b.main}-1` : `${m.id}-1`;
     return `<article class="card" data-cat="${m.cat}" style="--tint:${b.tint};--deep:${b.dark}">
       <a class="card__link" href="bag-${m.id}">
-        <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt" data-src="${root}img/g/${m.id}-1.webp" alt="" decoding="async"></span>
+        <span class="card__img"><img src="${img(id)}" srcset="${ss(id)}" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 31vw" alt="${altOf(id)}" width="1600" height="1067" loading="lazy" decoding="async"><img class="card__alt${shot && shot.h > shot.w ? ' card__alt--tall' : ''}" data-src="${root}img/g/${hover}.webp" alt="" decoding="async"></span>
         <span class="card__row"><span class="card__name">${m.name}</span><span class="card__price">${priceTag(m)}</span></span>
         <span class="card__spec">${T(m.type)} · ${T(m.leather)}<br>${T(m.sizes[0].dims)}</span>
       </a>
@@ -35,6 +39,23 @@ module.exports = (SITE, { T, low, soft, root }) => {
   const BEAR = `<svg class="bear" viewBox="0 0 72 92" aria-hidden="true" focusable="false"><path d="M50 38c-2 9 1 14-5 22" fill="none" stroke="#16140F" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="51" cy="21" rx="13" ry="16.5" fill="#B88A3C"/><path d="M43 15c1.2-5 5-8 9.5-8.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><path d="M48 37.5l3 3.6 3-3.6z" fill="#B88A3C"/><circle cx="17" cy="60" r="7" fill="#8F6038"/><circle cx="45" cy="60" r="7" fill="#8F6038"/><circle cx="17" cy="60" r="3.2" fill="#D9B98C"/><circle cx="45" cy="60" r="3.2" fill="#D9B98C"/><circle cx="31" cy="72" r="19" fill="#9A6A3F"/><ellipse cx="31" cy="78" rx="8.5" ry="6.5" fill="#E2C79C"/><circle cx="24.5" cy="69" r="2.1" fill="#16140F"/><circle cx="37.5" cy="69" r="2.1" fill="#16140F"/><ellipse cx="31" cy="75" rx="3.2" ry="2.3" fill="#16140F"/><path d="M31 77.2v2.2M27.6 80c1.6 1.5 5.2 1.5 6.8 0" fill="none" stroke="#16140F" stroke-width="1.2" stroke-linecap="round"/><circle cx="46.5" cy="59" r="4.4" fill="#9A6A3F"/></svg>`;
 
   // faq — вопросы раздела: тот же текст из ТЗ, что и на странице категории
+  // later — миниатюра скрытой расцветки: браузер качает и скрытые lazy-картинки, поэтому адрес ставит product.js при выборе цвета
+  const thumb = (attrs, src, n, later) => `<button type="button" class="thumb" aria-pressed="false"${attrs}><img ${later ? 'data-src' : 'src'}="${root}img/t/${src}.webp" alt="${T('Photo {n}', { n })}" width="240" height="240" loading="lazy" decoding="async"></button>`;
+  // лента миниатюр после вырезки: фото и видео. У моделей из photos.json — свой набор на каждую расцветку (виден набор
+  // выбранного основного цвета, остальные скрыты), порядок «лучшие слева», ролик стоит сразу после первого кадра
+  function media(m, vids) {
+    const video = vids.map((v, k) => `<button type="button" class="thumb thumb--vid" aria-pressed="false" data-video="${root}${v}" aria-label="${T('Video {n}', { n: k + 1 })}"><img src="${root}${v.replace('video/', 'img/v/').replace('.mp4', '-t.webp')}" alt="" width="240" height="240" loading="lazy" decoding="async"></button>`).join('');
+    const shots = PHOTOS[m.id];
+    if (!shots) return [1, 2, 3].map(k => thumb(` data-src="${root}img/g/${m.gal || m.id}-${k}.webp"`, `${m.gal || m.id}-${k}`, k)).join('') + video;
+    const main = BAGS[m.colors[0]].main;
+    return Object.entries(shots).map(([colour, list]) => list.map((s, k) => {
+      const id = `${m.id}-${colour}-${k + 1}`, hid = colour === main ? '' : ' hidden';
+      const set = s.sw ? ` data-srcset="${root}img/g/m/${id}.webp ${s.sw}w, ${root}img/g/${id}.webp ${s.w}w"` : '';
+      const alt = `${T('{name} leather bag in {colour}', { name: m.name, colour: low(T(PAL[colour].n)) })}, ${low(T('Photo {n}', { n: k + 1 }))}`;
+      return thumb(` data-colour="${colour}" data-src="${root}img/g/${id}.webp"${set}${s.h > s.w ? ' data-tall' : ''} data-alt="${esc(alt)}"${hid}`, id, k + 1, !!hid) + (colour === main && !k ? video : '');
+    }).join('')).join('');
+  }
+
   function product(m, faq) {
     const first = BAGS[m.colors[0]], cat = CATS[m.cat], vids = VIDEOS[m.id] || [], catModels = MODELS.filter(x => x.cat === m.cat);
     const leatherDefault = first.leather ? first.leather.toLowerCase() : 'crazy-horse';
@@ -47,7 +68,7 @@ module.exports = (SITE, { T, low, soft, root }) => {
           <div class="pdp__stage" id="pdp-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${T('Product photos. Arrow keys browse, right-click opens full screen')}">
             <img class="is-cut" id="pdp-img" fetchpriority="high" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067" draggable="false">
             <canvas class="pdp__cv" id="pdp-cv" role="img" hidden></canvas>
-            <video class="pdp__vid" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
+            <video class="pdp__vid${PHOTOS[m.id] ? ' is-whole' : ''}" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
             <p class="engr" id="pdp-engr" hidden></p>
             <img class="engr-logo" id="pdp-logo" alt="" hidden>
             <div class="spots" id="pdp-spots" hidden>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="spot" data-spot="${n}" aria-label="${T('Engraving spot {n}', { n })}">${n}</button>`).join('')}</div>
@@ -63,8 +84,7 @@ module.exports = (SITE, { T, low, soft, root }) => {
           </div>
           <div class="thumbs" role="group" aria-label="${T('Photos')}">
             <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="${root}img/m/${m.colors[0]}.webp" alt="${T('Product view')}"><canvas class="thumb__cv" aria-hidden="true" hidden></canvas></button>
-            ${[1, 2, 3].map(k => `<button type="button" class="thumb" aria-pressed="false" data-src="${root}img/g/${m.gal || m.id}-${k}.webp"><img src="${root}img/t/${m.gal || m.id}-${k}.webp" alt="${T('Photo {n}', { n: k })}" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
-            ${vids.map((v, k) => `<button type="button" class="thumb thumb--vid" aria-pressed="false" data-video="${root}${v}" aria-label="${T('Video {n}', { n: k + 1 })}"><img src="${root}${v.replace('video/', 'img/v/').replace('.mp4', '-t.webp')}" alt="" width="240" height="240" loading="lazy" decoding="async"></button>`).join('')}
+            ${media(m, vids)}
           </div>
         </div>
         <form class="pdp__panel" id="pdp-form" novalidate>

@@ -305,6 +305,7 @@
   function update(e) {
     const s = read();
     curS = s;
+    syncShots(s.main);
     if (view === 'cut') showLook(s);
     const fresh = placeEngraving(s);
     if (fresh && e && /^(engr|place|esize|font)$/.test(e.target.name)) burn();
@@ -365,6 +366,24 @@
     r.checked = true;
     r.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  const thumbAlt = th => th.dataset.alt || `${m.name}, ${low($('img', th).alt)}`;
+  // набор фото следует за основным цветом; если фото этого цвета нет — остаётся набор цвета по умолчанию
+  const shotBtns = $$('.thumb[data-colour]', box);
+  let shotColour = shotBtns.length ? BAGS[m.colors[0]].main : null;
+  function syncShots(main) {
+    if (!shotBtns.length) return;
+    const want = shotBtns.some(b => b.dataset.colour === main) ? main : BAGS[m.colors[0]].main;
+    if (want === shotColour) return;
+    shotColour = want;
+    shotBtns.forEach(b => {
+      b.hidden = b.dataset.colour !== want;
+      const i = $('img', b);
+      if (!b.hidden && i.dataset.src) { i.src = i.dataset.src; delete i.dataset.src; }
+    });
+    const lead = shotBtns.find(b => !b.hidden);
+    lead.after(...$$('.thumb--vid', box)); // ролик всегда сразу после первого фото
+    if (view === 'photo') lead.click(); else syncCount();
+  }
   $$('.thumb', box).forEach(th => th.addEventListener('click', () => {
     $$('.thumb', box).forEach(x => x.setAttribute('aria-pressed', String(x === th)));
     view = th.dataset.video ? 'video' : th.dataset.src === 'cut' ? 'cut' : 'photo';
@@ -377,15 +396,22 @@
       const p = vid.play(); if (p && p.catch) p.catch(() => { /* автоплей заблокирован — есть кнопки управления */ });
     } else vid.pause();
     if (view === 'cut') { pimg.classList.add('is-cut'); lastLook = ''; }
-    else if (view === 'photo') { pimg.classList.remove('is-cut'); pimg.removeAttribute('srcset'); pimg.src = th.dataset.src; pimg.alt = `${m.name}, ${low($('img', th).alt)}`; note.textContent = ''; }
+    else if (view === 'photo') {
+      pimg._swap = (pimg._swap || 0) + 1; // ещё не догрузившаяся вырезка не должна перекрыть выбранное фото
+      pimg.classList.remove('is-cut'); pimg.removeAttribute('srcset');
+      if (th.dataset.srcset) pimg.srcset = th.dataset.srcset;
+      pimg.src = th.dataset.src; pimg.alt = thumbAlt(th); note.textContent = '';
+    }
+    pimg.classList.toggle('is-tall', view === 'photo' && 'tall' in th.dataset); // вертикальный кадр — целиком, без обрезки
     update(); syncCount();
   }));
   // ---- листание: стрелки, клавиши, свайп (зажатие ЛКМ или палец), ПКМ — на весь экран ----
-  const thumbs = $$('.thumb', box), cnt = $('#pdp-count');
-  const idxNow = () => Math.max(0, thumbs.findIndex(x => x.getAttribute('aria-pressed') === 'true'));
-  const syncCount = () => { cnt.textContent = `${idxNow() + 1} / ${thumbs.length}`; };
+  const cnt = $('#pdp-count');
+  const vis = () => $$('.thumb', box).filter(x => !x.hidden); // у расцветок свои наборы: считаем только видимые
+  const idxNow = () => Math.max(0, vis().findIndex(x => x.getAttribute('aria-pressed') === 'true'));
+  const syncCount = () => { cnt.textContent = `${idxNow() + 1} / ${vis().length}`; };
   function go(d) {
-    const th = thumbs[(idxNow() + d + thumbs.length) % thumbs.length], bar = th.parentElement;
+    const thumbs = vis(), th = thumbs[(idxNow() + d + thumbs.length) % thumbs.length], bar = th.parentElement;
     stage.dataset.dir = d > 0 ? 'l' : 'r';
     th.click();
     bar.scrollTo({ left: th.offsetLeft - (bar.clientWidth - th.clientWidth) / 2, behavior: 'smooth' });
@@ -394,14 +420,14 @@
   $('#pdp-prev').addEventListener('click', () => go(-1));
   $('#pdp-next').addEventListener('click', () => go(1));
   stage.addEventListener('keydown', e => { if (e.target !== stage) return; if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
-  const lbItems = () => {
-    const tint = getComputedStyle(stage).backgroundColor;
-    return [{ src: cutUrl ? cv.toDataURL('image/png') : img(shownCut), alt: pimg.alt || m.name, tint }]
-      .concat([1, 2, 3].map(k => ({ src: pic(`img/g/${m.gal || m.id}-${k}.webp`), alt: `${m.name}, ${low(t('Photo {n}', { n: k }))}` })));
+  const openLB = () => {
+    const list = vis().filter(x => !x.dataset.video), tint = getComputedStyle(stage).backgroundColor;
+    lightbox(list.map(th => th.dataset.src === 'cut'
+      ? { src: cutUrl ? cv.toDataURL('image/png') : img(shownCut), alt: pimg.alt || m.name, tint }
+      : { src: th.dataset.src, alt: thumbAlt(th) }), Math.max(0, list.findIndex(x => x.getAttribute('aria-pressed') === 'true')));
   };
-  const openLB = i => lightbox(lbItems(), i);
-  $('#pdp-zoom').addEventListener('click', () => { if (view !== 'video') openLB(view === 'cut' ? 0 : idxNow()); });
-  stage.addEventListener('contextmenu', e => { if (view === 'video' || e.target.closest('video')) return; e.preventDefault(); openLB(view === 'cut' ? 0 : idxNow()); });
+  $('#pdp-zoom').addEventListener('click', () => { if (view !== 'video') openLB(); });
+  stage.addEventListener('contextmenu', e => { if (view === 'video' || e.target.closest('video')) return; e.preventDefault(); openLB(); });
   let sx = 0, sy = 0, sid = null, dragged = false, swallow = false;
   const dragEls = [pimg, cv];
   stage.addEventListener('pointerdown', e => {

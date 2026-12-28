@@ -89,9 +89,10 @@ window.ABS = (() => {
     el.style.fontSize = Math.max(min, Math.min(maxH, 100 * maxW / w)) + 'px';
   };
   function swapImg(el, id) {
-    const p = new Image();
+    const p = new Image(), turn = el._swap = (el._swap || 0) + 1;
     p.src = img(id);
     const done = () => {
+      if (el._swap !== turn) return; // пока грузилось, на это место поставили другой кадр
       el.src = p.src;
       if (el.hasAttribute('srcset')) el.srcset = ss(id);
       el.alt = altOf(id);
@@ -223,7 +224,7 @@ window.ABS = (() => {
     if (!m) return;
     if (!warmed.has(m.id)) {
       warmed.add(m.id);
-      const list = [...m.colors.map(c => small() ? pic(`img/m/${c}.webp`) : img(c)), ...[1, 2, 3].map(k => pic(`img/g/${m.gal || m.id}-${k}.webp`))];
+      const list = [...m.colors.map(c => small() ? pic(`img/m/${c}.webp`) : img(c)), ...(m.shots ? [pic(`img/g/${m.colors[0]}-1.webp`)] : [1, 2, 3].map(k => pic(`img/g/${m.gal || m.id}-${k}.webp`)))];
       list.forEach((src, k) => setTimeout(() => { const im = new Image(); im.decoding = 'async'; im.src = src; }, k * 60));
     }
     const alt = e.type === 'pointerover' && e.pointerType === 'mouse' && a.querySelector('.card__alt[data-src]'); // фото при наведении — только если наводят мышью
