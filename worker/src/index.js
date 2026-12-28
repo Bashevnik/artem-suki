@@ -1,7 +1,9 @@
-// Оплата A.B. & Sons: заказ с сайта → Stripe Checkout → webhook → письмо продавцу.
+// Оплата A.B. & Sons: заказ с сайта → Stripe Checkout → webhook → письмо и Telegram продавцу.
 import { PRICING, SITE } from './site.js';
 import { createSession, verifySignature } from './stripe.js';
 import { DAY_CAP, readForm, sendForm } from './contact.js';
+import { formCard, tgReady, tgSend } from './telegram.js';
+import { checkInbox } from './inbox.js';
 export { Order } from './order.js';
 
 const MB = 1048576, MAX_BODY = 20 * MB, MAX_FILE = 5 * MB;
@@ -109,7 +111,7 @@ async function webhook(req, env) {
   return new Response(r);
 }
 
-async function contact(req, env) {
+async function contact(req, env, ctx) {
   if (!env.RESEND_API_KEY || !env.ORDER_EMAIL) throw new Refuse(503, 'not_configured');
   const raw = await req.text();
   if (raw.length > 16384) throw new Refuse(413, 'too_large');
@@ -119,12 +121,17 @@ async function contact(req, env) {
   if (o.bad) throw new Refuse(400, 'invalid', { field: o.bad });
   if (!await stub(env, 'forms-' + new Date().toISOString().slice(0, 10)).bump(DAY_CAP)) { console.error('forms: дневной предел'); throw new Refuse(503, 'busy'); }
   const r = await sendForm(env, o).catch(e => ({ ok: false, status: e.message }));
+  // посетитель не ждёт Telegram; если письмо не ушло, уведомление всё равно отправим
+  if (tgReady(env)) ctx.waitUntil(tgSend(env, formCard(env, o, r.ok)));
   if (!r.ok) { console.error('form mail', r.status); throw new Refuse(502, 'mail'); }
   return { ok: true };
 }
 
 export default {
-  async fetch(req, env) {
+  async scheduled(event, env) {
+    console.log('почта:', await checkInbox(env, stub(env, 'inbox')));
+  },
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     if (p === '/webhook' && req.method === 'POST') return webhook(req, env);
     if (p.startsWith('/files/') && req.method === 'GET') {
@@ -153,7 +160,7 @@ export default {
       }
       if (p === '/contact' && req.method === 'POST') {
         if (!(await env.FORM_LIMIT.limit({ key: ip })).success) throw new Refuse(429, 'too_many');
-        return json(await contact(req, env));
+        return json(await contact(req, env, ctx));
       }
       return json({ error: 'method' }, 405);
     } catch (e) {

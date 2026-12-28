@@ -4,6 +4,10 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
+  // баннеры уведомлений Telegram вшиваются в Worker (рисует tools/tg-art.js)
+  "rules": [{ "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true }],
+  // раз в 2 минуты проверяется входящая почта (src/inbox.js); без IMAP_USER/IMAP_PASSWORD ничего не делает
+  "triggers": { "crons": ["*/2 * * * *"] },
   "durable_objects": { "bindings": [{ "name": "ORDERS", "class_name": "Order" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Order"] }],
   "ratelimits": [

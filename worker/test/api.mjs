@@ -1,4 +1,4 @@
-import { sessions, mails, ctl, event, post, sign } from './mock.mjs';
+import { sessions, mails, tg, inbox, ctl, event, post, sign } from './mock.mjs';
 import { PRICING } from '../src/site.js';
 const API = 'http://localhost:8787', ORIGIN = 'http://localhost:8766';
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, ...Array(50).fill(7)]);
@@ -49,6 +49,7 @@ export default async function () {
   const low = event(s, { amount: 100 }); ok(await (await post(low, sign(low))).text() === 'amount mismatch' && (await st()).status === 'pending', 'webhook с другой суммой не закрывает заказ');
   const wait = event(s, { pay: 'unpaid' }); await post(wait, sign(wait)); ok((await st()).status === 'processing' && !mails.length, 'банк ещё обрабатывает → письма нет');
   ctl.mail = [422, 500];
+  if (!process.env.NO_TG) ctl.tg = [200, 500]; // второму получателю Telegram с первого раза не отвечает
   const res = await Promise.all([1, 2, 3].map(async () => (await post(raw, sign(raw))).text()));
   ok(res.filter(x => x === 'paid').length === 1 && res.filter(x => x === 'duplicate').length === 2, 'три одинаковых webhook сразу → обработан один', res);
   const good = await until(() => mails.find(m => m.status === 200));
@@ -65,6 +66,14 @@ export default async function () {
   const codes = []; for (let i = 0; i < 13; i++) codes.push((await fetch(API + '/checkout', { method: 'POST', body: 'x', headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.9.9.9' } })).status);
   ok(codes.includes(429), 'частые запросы → 429', codes);
   ok(mails.map(m => m.status).join() === '422,500,200', 'почта отказала дважды → повторы, доставлено ровно одно письмо', mails.map(m => m.status));
+  const TG = !process.env.NO_TG;
+  if (TG) {
+    await until(() => tg.filter(x => x.status === 200).length >= 2);
+    const t = tg.find(x => x.status === 200);
+    ok(tg.map(x => x.chat + ':' + x.status).join() === '111:200,222:500,222:200', 'заказ → Telegram обоим, повтор только тому, кто не получил', tg.map(x => x.chat + ':' + x.status));
+    ok(['У вас новый заказ', 'ТЕСТ', id, want + ' €', 'Bison', 'Rome', 'Гравировка', 'Cluj', 'gift'].every(x => t.text.includes(x)) && !t.text.includes('Str 1') && t.text.includes('&lt;i&gt;Buyer') && t.text.length < 1024 + 200, 'в уведомлении номер, сумма, сумки, город; без улицы, ввод экранирован', t.text);
+    ok(t.method === 'sendPhoto' && t.photo?.type === 'image/png' && t.buttons.some(b => /dashboard\.stripe\.com\/test\/payments\/pi_mock/.test(b.url)), 'картинка сумки из заказа и кнопка на платёж', t);
+  } else ok(!tg.length, 'без настроек Telegram ничего не шлётся', tg.length);
   // формы сайта
   const form = async (b, h = {}) => { const r = await fetch(API + '/contact', { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b), headers: { Origin: ORIGIN, 'CF-Connecting-IP': '10.1.0.' + ++ip, ...h } }); return [r.status, await r.json()]; };
   const msg = { kind: 'message', topic: 'size', name: '<b>Ann</b>', contact: 'ann@example.com', message: 'Hi\nthere', page: 'it/bag-bison', lang: 'it' }, m0 = mails.length;
@@ -82,6 +91,37 @@ export default async function () {
   ctl.mail.push(500); ok((await form(msg))[0] === 502, 'почта не приняла → посетитель видит ошибку');
   const fc = []; for (let i = 0; i < 8; i++) fc.push((await form({ kind: 'x' }, { 'CF-Connecting-IP': '10.8.8.8' }))[0]);
   ok(fc.includes(429), 'частые отправки → 429', fc);
+  if (TG) {
+    await until(() => tg.some(x => /сообщение с сайта/.test(x.text)) && tg.some(x => /подписчик/.test(x.text)));
+    const t = tg.find(x => /сообщение с сайта/.test(x.text));
+    ok(t && t.text.includes('У вас новое сообщение с сайта') && t.text.includes('&lt;b&gt;Ann') && t.text.includes('свой размер') && t.text.includes('it/bag-bison') && t.photo?.type === 'image/jpeg' && t.buttons.some(b => b.url.includes('to=ann%40example.com')), 'форма → Telegram с баннером и кнопкой «Ответить»', t);
+    ok(tg.some(x => /sub@example\.com/.test(x.text) && /подписчик/.test(x.text)), 'подписка → Telegram');
+    ok(tg.some(x => x.buttons.some(b => b.url === 'https://wa.me/40725000000')), 'телефон → кнопка WhatsApp');
+    ok(tg.some(x => /Письмо на ящик не ушло/.test(x.text)), 'почта не приняла письмо → Telegram всё равно сообщает');
+
+    // входящая почта по расписанию
+    const tick = async () => { const n = tg.length; await fetch(API + '/__scheduled?cron=' + encodeURIComponent('*/2 * * * *')); await new Promise(r => setTimeout(r, 700)); return tg.slice(n).filter(x => x.chat === '111'); };
+    const letter = (uid, from, subject, body, extra = '') => ({ uid, head: `From: ${from}\r\nSubject: ${subject}\r\nMessage-ID: <m${uid}@example.com>\r\n${extra}`, body });
+    const b64 = s => Buffer.from(s).toString('base64'), plain = 'Content-Type: text/plain; charset=utf-8';
+    inbox.letters.push(letter(5, 'old@example.com', 'old', 'old', plain));
+    let got = await tick();
+    ok(got.length === 1 && /Почта подключена/.test(got[0].text), 'первый запуск: только «почта подключена», старые письма не пересылаются', got);
+    inbox.letters.push(
+      letter(11, `=?UTF-8?B?${b64('Иван Петров')}?= <ivan@example.com>`, `=?UTF-8?B?${b64('Вопрос про рюкзак')}?=`, `--zz\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64('Здравствуйте, есть ли синий?\n\n> старая переписка')}\r\n--zz\r\nContent-Type: text/html\r\n\r\n<p>x</p>\r\n--zz--\r\n`, 'Content-Type: multipart/alternative; boundary="zz"'),
+      letter(12, 'Orders <orders@mail.ab-and-sons.com>', 'site copy', 'x', plain),
+      letter(13, 'news@shop.example', 'sale', 'x', plain + '\r\nList-Unsubscribe: <https://example.com>'),
+      letter(14, 'Anna <anna@example.com>', '=?windows-1251?Q?=CF=F0=E8=E2=E5=F2?=', '<style>p{}</style><p>Caf=C3=A9 &amp; <b>bag</b></p>', 'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable'),
+    );
+    got = await tick();
+    ok(got.length === 2 && got.every(x => x.text.includes('У вас новое сообщение на почту')), 'два письма от людей; копия с сайта и рассылка пропущены', got.map(x => x.text));
+    ok(/Иван Петров/.test(got[0]?.text) && /Вопрос про рюкзак/.test(got[0].text) && /есть ли синий\?/.test(got[0].text) && !/старая/.test(got[0].text), 'кириллица, base64, без цитаты', got[0]?.text);
+    ok(/Привет/.test(got[1]?.text) && /Café &amp; bag/.test(got[1].text) && !got[0].buttons.length, 'windows-1251 и HTML-письмо', got[1]);
+    ok(!(await tick()).length, 'повторный запуск: ничего нового');
+    ok(!inbox.commands.some(c => /^SELECT|STORE|BODY\[/.test(c)), 'ящик только на чтение, письма не помечаются');
+    inbox.password = 'changed';
+    got = await tick(); const again = await tick();
+    ok(got.length === 1 && /Не получается зайти/.test(got[0].text) && !again.length && inbox.logins === 4, 'неверный пароль: одно предупреждение и пауза', [got, again, inbox.logins]);
+  }
   // цена на сервере и на странице товара совпадает у всех моделей — сверяется в browser.mjs
   ok(PRICING.EUROPE.every(c => !PRICING.WORLD.includes(c)), 'списки стран не пересекаются');
   return bad;
