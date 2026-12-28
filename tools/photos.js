@@ -1,24 +1,37 @@
-// Галереи из папки «саит Сумки фото»: по расцветкам, в порядке от лучшего кадра к худшему.
+// Галереи из фото производителя (папка artem_suki): по расцветкам, в порядке от лучшего кадра к худшему.
 // Порядок = порядок в списке. Поменяли список — запустить `node tools/photos.js`, затем `node tools/build-index.js`.
 // Пишет concept/img/g/<модель>-<цвет>-<место>.webp (до 1600 px), g/m/ (до 900 px, телефоны),
 // img/t/ (миниатюры 240 px) и tools/photos.json с размерами — по нему render.js строит галерею.
 const sharp = require(process.env.SHARP || 'sharp'); sharp.cache(false);
 const fs = require('fs'), path = require('path');
-const SRC = process.env.PHOTOS_SRC || 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki/саит Сумки фото/саит Сумки фото';
+const SRC = process.env.PHOTOS_SRC || 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki';
+const ZIP = 'саит Сумки фото/саит Сумки фото/'; // первый архив: Бизон и Кембридж
+const twice = d => `${d}/${d}`; // новые папки DS распакованы «папка в папке»
 const IMG = path.join(__dirname, '../concept/img');
 
 // [папка, начало имени, номера по местам]. Номер '' — файл без цифры.
+// Если у расцветки кадры из двух папок — список из таких троек, по порядку.
 const SETS = {
   bison: {
-    chocolate: ['Бизон/Шоколад', 'шоколад', [1, 2, 5, 6, 4, 3, 7]],
-    wine: ['Бизон/Бордо (Burgundy)', 'Бордо', [1, 2, 3, 4]],
-    green: ['Бизон/Зеленыи', 'зеленая', ['', 1, 3, 5, 2, 4]],
-    tobacco: ['Бизон/Табак', 'табак', [1, 2, 4, 6, 3, 5]],
-    olive: ['Бизон/Оливковыи', 'олива', [4, 2, 11, 13]],
+    chocolate: [ZIP + 'Бизон/Шоколад', 'шоколад', [1, 2, 5, 6, 4, 3, 7]],
+    wine: [ZIP + 'Бизон/Бордо (Burgundy)', 'Бордо', [1, 2, 3, 4]],
+    green: [ZIP + 'Бизон/Зеленыи', 'зеленая', ['', 1, 3, 5, 2, 4]],
+    tobacco: [ZIP + 'Бизон/Табак', 'табак', [1, 2, 4, 6, 3, 5]],
+    olive: [ZIP + 'Бизон/Оливковыи', 'олива', [4, 2, 11, 13]],
   },
   cambridge: {
-    chocolate: ['Кэмбридж/Кэмбридж шокол КреизиХорс', 'шок', [3, 6, 5, 1, 4, 2, 8, 7]],
-    black: ['Кэмбридж/Кэмбридж черн Сафьяно', ['саф', 'стр'], [2, 1, 4, 6, 7, 3, 5]],
+    chocolate: [ZIP + 'Кэмбридж/Кэмбридж шокол КреизиХорс', 'шок', [3, 6, 5, 1, 4, 2, 8, 7]],
+    black: [ZIP + 'Кэмбридж/Кэмбридж черн Сафьяно', ['саф', 'стр'], [2, 1, 4, 6, 7, 3, 5]],
+  },
+  ds: {
+    green: [twice('DS зеленыи+шоколад Креизи'), 'зел', [1, 3, 5, 2, 4]],
+    // чёрных в новых папках нет — кадры из прежней присылки
+    black: ['Кож изделия/Сумка дорожная/Сумка дорожная DS', 'черная', [4, 1, 2, 5, 3]],
+    whiskey: [
+      [twice('DS виски+шоколад Креизи'), 'виски+шок', [1, 2, 3, 5, 4]], // Crazy Horse, студийные
+      [twice('DS виски на Кентуки'), 'лак', [2, 1, 3, 5, 4]],           // Kentucky, из мастерской
+    ],
+    olive: [twice('DS олива+черни на Креизи'), 'Олива-черн', [1, 2, 4, 3]],
   },
 };
 
@@ -36,10 +49,11 @@ function find(dir, prefix, n) {
   let before = 0, after = 0;
   for (const [model, colours] of Object.entries(SETS)) {
     out[model] = {};
-    for (const [colour, [dir, prefix, order]] of Object.entries(colours)) {
+    for (const [colour, spec] of Object.entries(colours)) {
       out[model][colour] = [];
-      for (let k = 0; k < order.length; k++) {
-        const src = find(dir, prefix, order[k]), id = `${model}-${colour}-${k + 1}`;
+      const files = (Array.isArray(spec[0]) ? spec : [spec]).flatMap(([dir, prefix, order]) => order.map(n => find(dir, prefix, n)));
+      for (let k = 0; k < files.length; k++) {
+        const src = files[k], id = `${model}-${colour}-${k + 1}`;
         const save = (file, max, q) => sharp(src).rotate().resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp({ quality: q, effort: 6, smartSubsample: true }).toFile(path.join(IMG, file));
         const full = await save(`g/${id}.webp`, 1600, 78);
         const small = Math.max(full.width, full.height) > 900 ? await save(`g/m/${id}.webp`, 900, 76) : null;

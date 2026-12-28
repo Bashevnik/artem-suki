@@ -83,7 +83,7 @@ window.SITE = (() => {
       sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Dimensions meet international carry-on standards', 'Vintage leather, 1.5–1.7 mm thick', 'Ergonomic, adjustable handles', 'Adjustable shoulder strap with a double-layer leather overlay', 'Strap for securing the bag to a rolling suitcase', 'External open pocket for quick access', 'Internal leather zippered pocket for documents and valuables', 'Corners reinforced with additional patches', 'Rigid bottom with metal feet'],
       colors: ['cambridge-chocolate', 'cambridge-black'] },
-    { id: 'ds', name: 'DS', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: LEAD, w: 48,
+    { id: 'ds', shots: true, name: 'DS', cat: 'travel', type: 'Travel bag', leather: 'Crazy Horse or Saffiano leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 1000, lead: LEAD, w: 48,
       sizes: SZ('48 × 27 × 27 cm · 3 kg'),
       features: ['Vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Handles sewn around the circumference of the bag', 'Internal pocket for tickets, phone, documents or a gym pass', 'Adjustable shoulder strap made of two layers of leather', 'Metal hardware in matching colours', 'Metal feet protect the bottom from wear', 'Closes along its entire length with a metal zipper'],
       colors: ['ds-green', 'ds-black'] },

@@ -12,8 +12,8 @@ const D = {
   satchel: 'Сумка мессенджер/Саквояж', stylemen: 'Сумка мессенджер/Сумка Стильмен', everyday: 'Сумка мессенджер/Эвридэй',
 };
 const PICK = {
-  // bison и cambridge переехали в tools/photos.js (кадры по расцветкам)
-  ds: ['черная1.jpeg', 'Олива-черн2.jpg', 'черная5.jpeg'], safari: ['табак+тс1.jpeg', 'табак+тс2.jpeg', 'черная5.jpg'],
+  // bison, cambridge и ds переехали в tools/photos.js (кадры по расцветкам)
+  safari: ['табак+тс1.jpeg', 'табак+тс2.jpeg', 'черная5.jpg'],
   sheffield: ['10син.jpg', '2син.jfif', '17син.jpg'], jacob: ['Оливковый10.jpg', 'табак1.jpg', 'шоколад1.jpg'],
   california: ['a3.jpg', 'син+черн2.jpg', 'бордо+корич2.jpeg'], rome: ['язел20.jpg', 'корич7.jpg', 'бордо9.jpg'],
   salvador: ['рыжик8.jpg', 'корич10jpg.jpg', 'черн3.jpg'], buffett: ['виски2.jpg', 'корич2.jpg', 'шок4.jpg'],
