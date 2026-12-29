@@ -604,6 +604,7 @@ d.136 = Se transforme en sac à dos : il suffit de déplacer les bretelles
 d.137 = Se porte à la main, à l’épaule ou sur le dos
 d.138 = Deux poches latérales : une à rabat avec boucle et une ouverte à bouton magnétique
 d.139 = Fermeture à larges dents polies qui ne rayent ni les mains ni les objets
+d.140 = Poche zippée à l’avant, sur le rabat, et une autre au dos
 bag.1 = Sac en cuir {name}, couleur {colour}
 bag.2 = couleurs
 bag.3 = Photos du produit. Les flèches font défiler, le clic droit ouvre le plein écran

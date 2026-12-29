@@ -604,6 +604,7 @@ d.136 = Pretvara se u ruksak: samo premjestite naramenice
 d.137 = Nosi se za ručke, preko ramena ili na leđima
 d.138 = Dva bočna džepa: jedan s preklopom i kopčom i jedan otvoreni s magnetnim gumbom
 d.139 = Patentni zatvarač sa širokim poliranim zupcima koji ne grebu ruke ni stvari
+d.140 = Džep s patentnim zatvaračem sprijeda na preklopu i još jedan straga
 bag.1 = Kožna torba {name}, boja {colour}
 bag.2 = boje
 bag.3 = Fotografije proizvoda. Listajte strelicama, desni klik otvara cijeli zaslon

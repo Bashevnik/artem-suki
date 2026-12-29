@@ -604,6 +604,7 @@ d.136 = Hátizsákká alakítható: csak át kell helyezni a pántokat
 d.137 = Fogantyúnál fogva, vállon vagy háton is hordható
 d.138 = Két oldalzseb: egy csatos fedővel és egy nyitott mágneses patenttal
 d.139 = Széles, polírozott fogú cipzár, amely nem karcolja sem a kezet, sem a holmikat
+d.140 = Cipzáras zseb elöl a fedőlapon, és még egy hátul
 bag.1 = {name} bőrtáska, szín: {colour}
 bag.2 = színek
 bag.3 = Termékfotók. Lapozzon a nyilakkal, jobb kattintásra teljes képernyő nyílik

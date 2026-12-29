@@ -51,6 +51,8 @@ window.SITE = (() => {
     'bronx-navy':       { model: 'bronx',      main: 'navy',     second: null,        dark: '#182134', tint: '#CBD0D8' },
     'bronx-caramel':    { model: 'bronx',      main: 'caramel',  second: null,        dark: '#5A3315', tint: '#E0CEBA' },
     'bronx-whiskey':    { model: 'bronx',      main: 'whiskey',  second: 'wine',      dark: '#3A1A28', tint: '#DCCDBC', split: true },
+    'roger-tobacco':    { model: 'roger',      main: 'tobacco',  second: null,        dark: '#5A3218', tint: '#DFCDBA' },
+    'roger-chocolate':  { model: 'roger',      main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'practic-green':    { model: 'praktik',    main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'practic-wine':     { model: 'praktik',    main: 'wine',     second: null,        dark: '#361426', tint: '#D8C8D1' },
     'satchel-whiskey':  { model: 'satchel',    main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE', split: true },
@@ -125,6 +127,10 @@ window.SITE = (() => {
       sizes: MSG_SIZES(33, 11),
       features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Two zippered pockets on the front, a wide zippered pocket on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
       colors: ['bronx-whiskey', 'bronx-green', 'bronx-navy', 'bronx-caramel'] },
+    { id: 'roger', shots: true, name: 'Roger', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 38,
+      sizes: MSG_SIZES(33, 10),
+      features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Zippered pocket on the front of the flap and another on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
+      colors: ['roger-tobacco', 'roger-chocolate'] },
     { id: 'praktik', name: 'Praktik', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 500, lead: LEAD, w: 25,
       sizes: SZ('25 × 28 × 10 cm'), noCustom: true, // Практик: размер не меняем (п. 26)
       features: ['Vintage Crazy Horse leather', 'Two main compartments and an internal phone pocket', 'Flap closes on hidden neodymium magnets', 'Fits a 13″ laptop or tablet', 'All-leather adjustable shoulder strap', 'Rigid bottom', 'Long or short flap on request'],
@@ -183,7 +189,7 @@ window.SITE = (() => {
   const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
-  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'] };
+  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'] };
 
   // Примеры гравировок: сначала рисунки и логотипы, чтобы было видно, что гравируем не только буквы
   const EXAMPLES = [

@@ -604,6 +604,7 @@ d.136 = Muutub seljakotiks: tõsta lihtsalt rihmad ümber
 d.137 = Kanna sangadest, õlal või seljas
 d.138 = Kaks küljetaskut: pandlaga klapiga tasku ja magnetkinnisega avatud tasku
 d.139 = Laiade poleeritud hammastega lukk, mis ei kriimusta käsi ega asju
+d.140 = Lukuga tasku klapi esiküljel ja teine taga
 bag.1 = Nahkkott {name}, värv: {colour}
 bag.2 = värvi
 bag.3 = Tootefotod. Sirvige nooltega, parem nupp avab täisekraanil

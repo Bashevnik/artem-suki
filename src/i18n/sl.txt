@@ -604,6 +604,7 @@ d.136 = Spremeni se v nahrbtnik: samo prestavite naramnice
 d.137 = Nosite jo za ročaje, čez ramo ali na hrbtu
 d.138 = Dva stranska žepa: eden s poklopcem in zaponko ter odprt z magnetnim gumbom
 d.139 = Zadrga s širokimi poliranimi zobci, ki ne opraskajo rok ne stvari
+d.140 = Žep z zadrgo spredaj na poklopcu in še en zadaj
 bag.1 = Usnjena torba {name}, barva {colour}
 bag.2 = barve
 bag.3 = Fotografije izdelka. Listajte s puščicama, desni klik odpre celozaslonski prikaz

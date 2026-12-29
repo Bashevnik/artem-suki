@@ -604,6 +604,7 @@ d.136 = Muuttuu repuksi: siirrä vain hihnat
 d.137 = Kanna kahvoista, olalla tai selässä
 d.138 = Kaksi sivutaskua: soljellinen läppätasku ja avoin tasku magneettinepparilla
 d.139 = Vetoketjussa leveät kiillotetut hampaat, jotka eivät naarmuta käsiä eivätkä tavaroita
+d.140 = Vetoketjutasku läpän etupuolella ja toinen takana
 bag.1 = Nahkalaukku {name}, väri: {colour}
 bag.2 = väriä
 bag.3 = Tuotekuvat. Selaa nuolinäppäimillä, oikea painike avaa koko näytön

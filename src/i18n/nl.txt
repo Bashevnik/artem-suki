@@ -604,6 +604,7 @@ d.136 = Wordt een rugzak: verplaats gewoon de riemen
 d.137 = Te dragen aan de handgrepen, over de schouder of op de rug
 d.138 = Twee zijvakken: een met klep en gesp en een open vak met magneetsluiting
 d.139 = Rits met brede gepolijste tanden die uw handen en spullen niet krassen
+d.140 = Ritsvak voorop de klep en nog een aan de achterkant
 bag.1 = Leren tas {name}, kleur {colour}
 bag.2 = kleuren
 bag.3 = Productfoto’s. Blader met de pijltjestoetsen, rechtsklik opent het volledige scherm

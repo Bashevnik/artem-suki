@@ -604,6 +604,7 @@ d.136 = Zmienia się w plecak: wystarczy przełożyć paski
 d.137 = Noszona za uchwyty, na ramieniu lub na plecach
 d.138 = Dwie boczne kieszenie: jedna z klapką na sprzączkę, druga otwarta na zatrzask magnetyczny
 d.139 = Zamek o szerokich polerowanych ząbkach, które nie rysują dłoni ani rzeczy
+d.140 = Kieszeń na zamek z przodu na klapie i druga z tyłu
 bag.1 = Skórzana torba {name}, kolor {colour}
 bag.2 = kolory
 bag.3 = Zdjęcia produktu. Strzałki przełączają, prawy przycisk otwiera pełny ekran

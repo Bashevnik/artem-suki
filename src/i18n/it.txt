@@ -604,6 +604,7 @@ d.136 = Diventa uno zaino: basta spostare le cinghie
 d.137 = Si porta a mano, a spalla o sulla schiena
 d.138 = Due tasche laterali: una con patta e fibbia e una aperta con bottone magnetico
 d.139 = Cerniera con denti larghi e lucidati che non graffiano le mani né gli oggetti
+d.140 = Tasca con zip davanti sulla patta e un’altra sul retro
 bag.1 = Borsa in pelle {name}, colore {colour}
 bag.2 = colori
 bag.3 = Foto del prodotto. Scorri con i tasti freccia, clic destro per lo schermo intero

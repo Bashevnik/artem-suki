@@ -604,6 +604,7 @@ d.136 = Transforma-se em mochila: basta mudar as alças de posição
 d.137 = Leva-se pelas pegas, ao ombro ou às costas
 d.138 = Dois bolsos laterais: um com pala e fivela e outro aberto com mola magnética
 d.139 = Fecho com dentes largos e polidos que não arranham as mãos nem os objetos
+d.140 = Bolso com fecho à frente, na aba, e outro atrás
 bag.1 = {name} em pele, cor {colour}
 bag.2 = cores
 bag.3 = Fotografias do produto. Percorra com as setas, o botão direito abre em ecrã inteiro

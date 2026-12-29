@@ -604,6 +604,7 @@ d.136 = Promění se v batoh: stačí přepnout popruhy
 d.137 = Nosí se za ucha, přes rameno nebo na zádech
 d.138 = Dvě boční kapsy: jedna s klopou a přezkou a jedna otevřená na magnetický cvok
 d.139 = Zip se širokými leštěnými zoubky, které nepoškrábou ruce ani věci
+d.140 = Kapsa na zip vpředu na klopě a další vzadu
 bag.1 = Kožená taška {name}, barva {colour}
 bag.2 = barvy
 bag.3 = Fotografie produktu. Procházejte šipkami, pravé tlačítko otevře celou obrazovku

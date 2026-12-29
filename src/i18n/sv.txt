@@ -604,6 +604,7 @@ d.136 = Blir en ryggsäck: flytta bara på remmarna
 d.137 = Bärs i handtagen, över axeln eller på ryggen
 d.138 = Två sidofickor: en med lock och spänne och en öppen med magnetknapp
 d.139 = Blixtlås med breda polerade tänder som inte repar händer eller saker
+d.140 = Dragkedjeficka framtill på locket och en till på baksidan
 bag.1 = Läderväskan {name}, färg {colour}
 bag.2 = färger
 bag.3 = Produktfoton. Bläddra med piltangenterna, högerklick öppnar helskärm

@@ -604,6 +604,7 @@ d.136 = Premení sa na ruksak: stačí prepnúť popruhy
 d.137 = Nosí sa za rúčky, na pleci alebo na chrbte
 d.138 = Dve bočné vrecká: jedno s chlopňou a prackou a jedno otvorené na magnetický cvok
 d.139 = Zips so širokými leštenými zúbkami, ktoré nepoškriabu ruky ani veci
+d.140 = Vrecko na zips vpredu na chlopni a ďalšie vzadu
 bag.1 = Kožená taška {name}, farba {colour}
 bag.2 = farby
 bag.3 = Fotografie produktu. Prechádzajte šípkami, pravé tlačidlo otvorí celú obrazovku

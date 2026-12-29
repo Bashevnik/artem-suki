@@ -604,6 +604,7 @@ d.136 = Blir til en ryggsekk: bare flytt remmene
 d.137 = Bæres i håndtakene, over skulderen eller på ryggen
 d.138 = To sidelommer: en med klaff og spenne og en åpen med magnetknapp
 d.139 = Glidelås med brede polerte tenner som ikke riper opp hender eller ting
+d.140 = Glidelåslomme foran på klaffen og en til bak
 bag.1 = Skinnvesken {name}, farge {colour}
 bag.2 = farger
 bag.3 = Produktbilder. Bla med piltastene, høyreklikk åpner fullskjerm

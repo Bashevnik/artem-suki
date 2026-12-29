@@ -604,6 +604,7 @@ d.136 = Virsta kuprine: tereikia perkelti diržus
 d.137 = Nešiojama už rankenų, ant peties arba ant nugaros
 d.138 = Dvi šoninės kišenės: viena su atvartu ir sagtimi, kita atvira su magnetine spaustuke
 d.139 = Užtrauktukas plačiais poliruotais dantukais, nebraižančiais nei rankų, nei daiktų
+d.140 = Kišenė su užtrauktuku atvarto priekyje ir dar viena nugarėlėje
 bag.1 = Odinis krepšys {name}, spalva: {colour}
 bag.2 = spalvos
 bag.3 = Prekės nuotraukos. Verskite rodyklėmis, dešinysis mygtukas atidaro per visą ekraną

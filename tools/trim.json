@@ -8,6 +8,16 @@
   "pick": "large",
   "note": "то же: клапан и карман отделкой"
  },
+ "roger-tobacco": {
+  "method": "thin",
+  "k": 0.065,
+  "note": "кадр 29.12: цвет один, отделка — ручка и язычки ремня"
+ },
+ "roger-chocolate": {
+  "method": "thin",
+  "k": 0.065,
+  "note": "кадр 29.12: цвет один, отделка — ручка и язычки ремня"
+ },
  "transformer-navy": {
   "method": "colour",
   "pick": "small",

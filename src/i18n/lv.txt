@@ -604,6 +604,7 @@ d.136 = Pārvēršas mugursomā: tikai pārvietojiet siksnas
 d.137 = Nesama aiz rokturiem, plecā vai uz muguras
 d.138 = Divas sānu kabatas: viena ar atloku un sprādzi, otra atvērta ar magnētisko pogu
 d.139 = Rāvējslēdzējs ar platiem pulētiem zobiņiem, kas neskrāpē ne rokas, ne mantas
+d.140 = Kabata ar rāvējslēdzēju atloka priekšpusē un vēl viena aizmugurē
 bag.1 = Ādas soma {name}, krāsa: {colour}
 bag.2 = krāsas
 bag.3 = Produkta fotoattēli. Šķirstiet ar bultiņām, labā poga atver pilnekrānā
