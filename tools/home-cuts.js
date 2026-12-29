@@ -21,6 +21,7 @@ const LIST = {
   // Трансформер: кадр один с карманом спереди; берём полосу с сумкой
   'roger-chocolate': SRC + '20261229-140854/Роджер шоколад/Роджер шоколад/шок5.jpg',
   'roger-tobacco': SRC + '20261229-140854/Роджер табак/Роджер табак/2табак.jpg',
+  'satchel-chocolate': SRC + 'Саквояж шоколад+черн/Саквояж шоколад+черн/шок+черн2.jpg',
   'transformer-navy': [SRC + 'Сумка-Трансформер/Сумка-Трансформер/5синии+табак.JPG', { left: 0, top: 250, width: 800, height: 700 }],
 };
 const only = process.argv.slice(3), ids = () => Object.keys(LIST).filter(id => !only.length || only.includes(id));
