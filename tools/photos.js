@@ -7,6 +7,7 @@ const fs = require('fs'), path = require('path'), tags = require('./tags'); // �
 const SRC = process.env.PHOTOS_SRC || 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki';
 const ZIP = 'саит Сумки фото/саит Сумки фото/'; // первый архив: Бизон и Кембридж
 const twice = d => `${d}/${d}`; // новые папки распакованы «папка в папке»
+const SALV = 'Кож изделия/Рюкзак/рюкзак Сальвадор (обычный + карман)';
 const EVERY = 'Кож изделия/Сумка мессенджер/Эвридэй';
 const IMG = path.join(__dirname, '../concept/img');
 
@@ -56,6 +57,11 @@ const SETS = {
     whiskey: [twice('Баффет виски'), 'виски', [1, 2, 3, 5, 4]],
     black: [twice('Баффет черныи'), 'черный', [4, 3, 1, 2, 5, 6, 7]],
     tobacco: [twice('Баффет табак'), 'табак', [6, 3, 1, 2, 5, 4]],
+  },
+  salvador: {
+    chocolate: [[SALV, 'шок', [3]], [SALV, 'корич', [7, 12, 4, 16]]],
+    tobacco: [SALV, 'рыжик', [1, 4, 12, 8, 9, 10]],
+    black: [SALV, 'черн', [1, 5, 7, 12, 9]], // кожа Kentucky
   },
   satchel: {
     // кадр 7 с надписью поверх фото и мелкий кадр 1 не берём

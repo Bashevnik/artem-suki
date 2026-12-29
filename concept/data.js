@@ -43,7 +43,8 @@ window.SITE = (() => {
     'california-caramel': { model: 'california', main: 'caramel', second: null,        dark: '#5A3315', tint: '#E0CEBA' },
     'rome-brown':       { model: 'rome',       main: 'chocolate',second: null,        dark: '#401E0E', tint: '#DBCABE' },
     'rome-wine':        { model: 'rome',       main: 'wine',     second: null,        dark: '#381622', tint: '#D8C8CE' },
-    'salvador-caramel': { model: 'salvador',   main: 'caramel',  second: null,        dark: '#653A17', tint: '#E2D0BB' },
+    'salvador-black':   { model: 'salvador',   main: 'black',    second: null,        dark: '#1A1A1B', tint: '#D2D1CD', leather: 'Kentucky' },
+    'salvador-tobacco': { model: 'salvador',   main: 'tobacco',  second: null,        dark: '#5A3218', tint: '#DFCDBA' },
     'salvador-chocolate': { model: 'salvador', main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'buffett-whiskey':  { model: 'buffett',    main: 'whiskey',  second: null,        dark: '#482513', tint: '#DDCBBC' },
     'buffett-chocolate':{ model: 'buffett',    main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
@@ -116,10 +117,10 @@ window.SITE = (() => {
       extra: { label: 'Red lining', eur: 3 },
       features: ['Shiny Kentucky leather', 'Separate compartment for a tablet or 15.6″ laptop', 'Exterior zippered pocket, 16 × 17 × 3.5 cm', 'Zippered pocket for phone and documents', 'Adjustable shoulder straps', 'Lining in calico, a natural cotton fabric', 'Metal hardware'],
       colors: ['rome-wine', 'rome-brown'] },
-    { id: 'salvador', name: 'Salvador', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 30,
+    { id: 'salvador', shots: true, name: 'Salvador', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 30,
       sizes: SZ('30 × 42 × 17 cm'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Holds essentials and a 15.6″ laptop', 'Front zippered pocket', 'One large zippered compartment with internal pockets', 'Adjustable straps with padded shoulders', 'Carry loop for one hand', 'Lining in calico, a natural cotton fabric'],
-      colors: ['salvador-chocolate', 'salvador-caramel'] },
+      colors: ['salvador-chocolate', 'salvador-tobacco', 'salvador-black'] },
     { id: 'buffett', shots: true, name: 'Buffett', cat: 'messenger', type: 'Laptop bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 40,
       sizes: SZ('40 × 27 cm · bottom 18 cm, top 10 cm'),
       features: ['Calfskin with a vintage effect', 'Size meets carry-on standards', 'Main compartment, laptop pocket and two small pockets', 'Two front pockets with mini briefcase locks under the buckles', 'Large zippered section above the pockets and a zippered pocket on the back', 'Strap to fix the bag on a suitcase handle', 'All-leather adjustable shoulder strap', 'Antique bronze hardware, full-length metal zipper'],
@@ -190,7 +191,7 @@ window.SITE = (() => {
   const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
-  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'] };
+  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'], satchel: ['video/satchel-1.mp4'], salvador: ['video/salvador-1.mp4'] };
 
   // Примеры гравировок: сначала рисунки и логотипы, чтобы было видно, что гравируем не только буквы
   const EXAMPLES = [
