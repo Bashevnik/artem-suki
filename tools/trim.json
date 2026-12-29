@@ -8,6 +8,11 @@
   "pick": "large",
   "note": "то же: клапан и карман отделкой"
  },
+ "transformer-navy": {
+  "method": "colour",
+  "pick": "small",
+  "note": "кадр 29.12: табачная отделка — дополнительный цвет, тёмно-синяя кожа — основной"
+ },
  "safari-tobacco": {
   "method": "colour",
   "pick": "small",

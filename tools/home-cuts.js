@@ -18,6 +18,8 @@ const LIST = {
   'sheffield-navy': SRC + 'Кож изделия/Сумка дорожная/Шефилд (Sport_Gym)/1син.jfif',
   'safari-whiskey': SRC + 'Сафари зелен+виски/Сафари зелен+виски/зел+виски1.jpeg',
   'safari-tobacco': SRC + 'Сафари синии+табак/Сафари синии+табак/табак+тс5.jpeg',
+  // Трансформер: кадр один с карманом спереди; берём полосу с сумкой
+  'transformer-navy': [SRC + 'Сумка-Трансформер/Сумка-Трансформер/5синии+табак.JPG', { left: 0, top: 250, width: 800, height: 700 }],
 };
 const only = process.argv.slice(3), ids = () => Object.keys(LIST).filter(id => !only.length || only.includes(id));
 
@@ -61,7 +63,49 @@ const STOOL = [
   [[176, 458], [200, 461], [280, 460], [360, 459], [400, 459], [420, 462], [440, 458], [480, 452], [520, 447], [532, 440], [552, 430], [564, 417], [572, 415], [580, 402], [588, 392], [600, 385], [608, 376], [614, 368], [615, 356], [613, 340], [610, 328], [604, 312], [594, 296], [594, 258], [592, 240], [589, 205], [590, 150], [800, 150], [800, 533], [170, 533]],
 ];
 
+// кусок круглой ручки по кривой Безье: кожа берётся с видимого участка той же ручки (ref), так что тень и зерно свои
+function tube(d, W, orig, [p0, c1, c2, p3], r, ref) {
+  const bez = t => [0, 1].map(k => (1 - t) ** 3 * p0[k] + 3 * (1 - t) ** 2 * t * c1[k] + 3 * (1 - t) * t * t * c2[k] + t ** 3 * p3[k]);
+  const pts = Array.from({ length: 241 }, (_, i) => bez(i / 240)), len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const rl = Math.hypot(ref[1][0] - ref[0][0], ref[1][1] - ref[0][1]), u = [(ref[1][0] - ref[0][0]) / rl, (ref[1][1] - ref[0][1]) / rl];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  // ширина самой кожи на образце в каждой точке: брать только из неё, иначе по краю лезет мусор из прозрачных пикселей
+  const at0 = along => [ref[0][0] + u[0] * along, ref[0][1] + u[1] * along];
+  const span = Array.from({ length: Math.floor(rl) + 1 }, (_, i) => {
+    const [cx, cy] = at0(i), solid = t => orig[(Math.round(cy + u[0] * t) * W + Math.round(cx - u[1] * t)) * 4 + 3] >= 250;
+    let lo = 0, hi = 0;
+    while (lo > -14 && solid(lo - 1)) lo--;
+    while (hi < 14 && solid(hi + 1)) hi++;
+    return [(lo + hi) / 2, Math.max(0, (hi - lo) / 2 - 1.5)];
+  });
+  each(Math.floor(Math.min(...xs) - r - 1), Math.floor(Math.min(...ys) - r - 1), Math.ceil(Math.max(...xs) + r + 1), Math.ceil(Math.max(...ys) + r + 1), W, (p, x, y) => {
+    let best = 1e9, at = 0;
+    for (let i = 0; i < pts.length; i++) { const q = (x - pts[i][0]) ** 2 + (y - pts[i][1]) ** 2; if (q < best) { best = q; at = i; } }
+    const dist = Math.sqrt(best), a = Math.max(0, Math.min(1, r + 0.5 - dist));
+    if (!a) return;
+    const n = pts[Math.min(240, at + 1)], m = pts[Math.max(0, at - 1)];
+    let along = len[at] % (2 * rl); if (along > rl) along = 2 * rl - along;
+    const [mid, half] = span[Math.floor(along)];
+    const t = mid + Math.sign((n[0] - m[0]) * (y - pts[at][1]) - (n[1] - m[1]) * (x - pts[at][0])) * Math.min(1, dist / r) * half;
+    const sx = Math.round(ref[0][0] + u[0] * along - u[1] * t), sy = Math.round(ref[0][1] + u[1] * along + u[0] * t), q = (sy * W + sx) * 4;
+    const old = d[p + 3] / 255, out = a + old * (1 - a);
+    for (let c = 0; c < 3; c++) d[p + c] = Math.round((orig[q + c] * a + d[p + c] * old * (1 - a)) / out);
+    d[p + 3] = Math.round(out * 255);
+  });
+}
+
 const RETOUCH = {
+  'transformer-navy': (d, W) => {
+    const orig = Buffer.from(d), cut = poly => erase(d, W, [0, 0, W - 1, 699], (r, g, b, x, y) => inside(poly, x + 0.5, y + 0.5));
+    cut([[290, 0], [450, 0], [450, 150], [431, 181], [424, 196], [405, 207], [388, 208], [364, 219], [349, 212], [347, 190], [353, 171], [344, 165], [300, 172]]); // кисть, часы, рукав
+    cut([[342, 201], [378, 196], [376, 240], [366, 300], [352, 330], [337, 326], [329, 290], [329, 232], [336, 212]]); // штанина в просвете ручек
+    cut([[226, 614], [247, 620], [280, 628], [307, 637], [320, 634], [342, 626], [360, 617], [380, 610], [424, 593], [436, 699], [222, 699]]); // нога под сумкой
+    const ref = [[438, 196], [474, 243]];
+    tube(d, W, orig, [[413, 224], [406, 180], [366, 158], [341, 188]], 6, ref); // дальняя ручка
+    tube(d, W, orig, [[344, 187], [357, 143], [409, 141], [434, 188]], 7.5, ref);
+    tube(d, W, orig, [[367, 157], [377, 152], [392, 151], [405, 156]], 10.5, ref); // накладка для ладони
+  },
   'safari-whiskey': (d, W) => {
     erase(d, W, [100, 150, W - 1, 532], (r, g, b, x, y) => STOOL.some(poly => inside(poly, x + 0.5, y + 0.5)));
     // верёвки качелей за ручками: серые, кожа — тёплая
@@ -97,7 +141,10 @@ async function prep() {
   const sharp = require('sharp'); sharp.cache(false);
   for (const d of ['src-png', 'raw-cut']) fs.mkdirSync(A(d), { recursive: true });
   for (const id of ids()) {
-    await (await tags.load(sharp, LIST[id])).resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).png().toFile(A(`src-png/${id}.png`));
+    const [file, box] = [].concat(LIST[id]);
+    let pic = await tags.load(sharp, file);
+    if (box) pic = sharp(await pic.png().toBuffer()).extract(box);
+    await pic.resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).png().toFile(A(`src-png/${id}.png`));
     fs.rmSync(A(`raw-cut/${id}.png`), { force: true });
   }
 }

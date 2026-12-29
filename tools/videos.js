@@ -10,10 +10,16 @@ const LIST = {
   // cut — вырезанный кусок в секундах: там крупно виден кожаный ярлык с тиснением производителя (его на сайте не показываем)
   'bison-1': { src: 'Бизон/Шоколад/Сумка_дорожная_Бизон_шоколад_ETSY_xm8e3g.mp4', cut: [9.98, 11.81], crf: 27 },
   'cambridge-1': { src: 'Кэмбридж/Кэмбридж черн Сафьяно/Сафьяно черн.MOV', crf: 28 },
+  // 29.12: ролики из папок, присланных отдельно (путь от artem_suki)
+  'sheffield-1': { src: '../../Шефилд синии/Шефилд синии/видео син.MOV', crf: 28 },
+  'buffett-1': { src: '../../Баффет шоколад/Баффет шоколад/шок видео1.MOV', crf: 28 },
+  'stylemen-1': { src: '../../Стильмен шоколад/Стильмен шоколад/шок видео.MOV', crf: 28 },
 };
 
 (async () => {
+  const only = process.argv.slice(2); // без аргументов — все ролики
   for (const [id, v] of Object.entries(LIST)) {
+    if (only.length && !only.includes(id)) continue;
     const src = path.join(SRC, v.src), out = path.join(C, `video/${id}.mp4`);
     const filter = v.cut
       ? `[0:v]trim=end=${v.cut[0]},setpts=PTS-STARTPTS[a];[0:v]trim=start=${v.cut[1]},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1,fps=30[v]`

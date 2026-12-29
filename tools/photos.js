@@ -6,10 +6,11 @@ const sharp = require(process.env.SHARP || 'sharp'); sharp.cache(false);
 const fs = require('fs'), path = require('path'), tags = require('./tags'); // бирки с тиснением затираются
 const SRC = process.env.PHOTOS_SRC || 'C:/Users/alexbashevnik/OneDrive/Desktop/artem_suki';
 const ZIP = 'саит Сумки фото/саит Сумки фото/'; // первый архив: Бизон и Кембридж
-const twice = d => `${d}/${d}`; // новые папки DS распакованы «папка в папке»
+const twice = d => `${d}/${d}`; // новые папки распакованы «папка в папке»
+const EVERY = 'Кож изделия/Сумка мессенджер/Эвридэй';
 const IMG = path.join(__dirname, '../concept/img');
 
-// [папка, начало имени, номера по местам]. Номер '' — файл без цифры.
+// [папка, начало имени, номера по местам, конец имени]. Номер '' — файл без цифры.
 // Если у расцветки кадры из двух папок — список из таких троек, по порядку.
 const SETS = {
   bison: {
@@ -40,11 +41,39 @@ const SETS = {
     black: [twice('Сафари черныи'), 'черная', [1, 2, 3, 6, 7, 4, 5]],
     chocolate: [twice('Сафари черныи+шоколад'), 'шок+черн', [2, 1, 3]],
   },
+  sheffield: {
+    navy: [twice('Шефилд синии'), '', [1, 3, 6, 4, 2, 5], 'син'], // первым — открытый боковой отсек
+  },
+  transformer: {
+    navy: [twice('Сумка-Трансформер'), '', [5, 3, 2, 1, 4], 'синии+табак'],
+  },
+  buffett: {
+    chocolate: [twice('Баффет шоколад'), 'шок', [3, 1, 2, 4, 5]],
+    whiskey: [twice('Баффет виски'), 'виски', [1, 2, 3, 5, 4]],
+    black: [twice('Баффет черныи'), 'черный', [4, 3, 1, 2, 5, 6, 7]],
+    tobacco: [twice('Баффет табак'), 'табак', [6, 3, 1, 2, 5, 4]],
+  },
+  stylemen: {
+    whiskey: [twice('Стильмен виски+шоколад'), 'виски+шоколад', [3, 1, 2, 4, 5]],
+    chocolate: [twice('Стильмен шоколад'), 'шок', [5, 1, 3, 2, 4]],
+    wine: [twice('Стильмен бордо+черн'), 'бордо', [1, 2, 3]],
+    green: [twice('Стильмен зеленыи+черныи'), 'зел+ч ', [3, 2, 6, 4, 5]], // «зел+ч 1» всего 310×430 — не берём
+    olive: [twice('Стильмен олива+шоколад'), 'олива+шок', [2, 1, 3]],
+  },
+  everyday: {
+    whiskey: [twice('Эвридеи виски'), 'виски', [2, 1, 4, 3, 5, 6]],
+    navy: [twice('Эвридеи синии'), 'синий', [1, 6, 2, 4, 3, 5]],
+    chocolate: [twice('Эвридеи шоколад'), 'корич', [1, 2, 3, 4, 5]],
+    // зелёного, табачного и оливкового в новой присылке нет — кадры из прежней, чтобы расцветки сайта не остались без фото
+    green: [EVERY, 'зеленый', [1, 2, 3]],
+    tobacco: [EVERY, 'табак', [4]],
+    olive: [EVERY, 'олива', [2]],
+  },
 };
 
 const norm = s => s.normalize('NFC').toLowerCase();
-function find(dir, prefix, n) {
-  const names = [].concat(prefix).flatMap(p => ['jpg', 'jpeg'].map(e => norm(`${p}${n}.${e}`)));
+function find(dir, prefix, n, tail = '') {
+  const names = [].concat(prefix).flatMap(p => ['jpg', 'jpeg'].map(e => norm(`${p}${n}${tail}.${e}`)));
   const f = fs.readdirSync(path.join(SRC, dir)).find(f => names.includes(norm(f)));
   if (!f) throw new Error(`нет кадра ${dir}/${prefix}${n}`);
   return path.join(SRC, dir, f);
@@ -58,7 +87,7 @@ function find(dir, prefix, n) {
     out[model] = {};
     for (const [colour, spec] of Object.entries(colours)) {
       out[model][colour] = [];
-      const files = (Array.isArray(spec[0]) ? spec : [spec]).flatMap(([dir, prefix, order]) => order.map(n => find(dir, prefix, n)));
+      const files = (Array.isArray(spec[0]) ? spec : [spec]).flatMap(([dir, prefix, order, tail]) => order.map(n => find(dir, prefix, n, tail)));
       for (let k = 0; k < files.length; k++) {
         const src = files[k], id = `${model}-${colour}-${k + 1}`;
         const pic = await tags.load(sharp, src);
