@@ -140,7 +140,10 @@
 
   const form = $('#pdp-form'), stage = $('#pdp-stage'), pimg = $('#pdp-img'), cv = $('#pdp-cv'), prevCv = $('#pdp-cpv-cv'), prevImg = $('#pdp-cpv-img'), tcv = $('.thumb[data-src="cut"] canvas', box), timg = $('.thumb[data-src="cut"] img', box), vid = $('#pdp-vid'), engr = $('#pdp-engr'), logo = $('#pdp-logo'), spots = $('#pdp-spots'), laser = $('#pdp-laser'), note = $('#pdp-note'),
     free = $('#pdp-free'), pick = $('#pdp-pick'), ghost = $('#pdp-ghost');
-  let view = 'cut', shownCut = m.colors[0], burnT = 0, logoUrl = null, paintSeq = 0, lastLook = '', cutUrl = false, freeUV = null, curS = null;
+  // есть фото из папок производителя: на странице только они, вырезка — лишь для настроек, которых на фото нет
+  const shotBtns = $$('.thumb[data-colour]', box), cutBtn = $('.thumb[data-src="cut"]', box);
+  const hasShots = colour => shotBtns.some(b => b.dataset.colour === colour);
+  let view = shotBtns.length ? 'photo' : 'cut', lookKey = shotBtns.length ? `${BAGS[m.colors[0]].main}|false` : '', shownCut = m.colors[0], burnT = 0, logoUrl = null, paintSeq = 0, lastLook = '', cutUrl = false, freeUV = null, curS = null;
   const read = () => {
     const fd = new FormData(form), sz = fd.get('size');
     return { size: sz === 'custom' ? 'custom' : +sz, extra: fd.get('extra') === '1', leather: fd.get('leather'), main: fd.get('main'), second: fd.get('second') || null, engr: fd.get('engr'), place: fd.get('place'), esize: fd.get('esize'), text: (fd.get('etext') || '').trim(), font: +fd.get('font') };
@@ -305,8 +308,8 @@
   function update(e) {
     const s = read();
     curS = s;
-    syncShots(s.main);
-    if (view === 'cut') showLook(s);
+    if (shotBtns.length) syncView(s);
+    if (view === 'cut') showLook(read());
     const fresh = placeEngraving(s);
     if (fresh && e && /^(engr|place|esize|font)$/.test(e.target.name)) burn();
     $('#engr-sub').hidden = s.engr === 'no';
@@ -368,11 +371,10 @@
   });
   const thumbAlt = th => th.dataset.alt || `${m.name}, ${low($('img', th).alt)}`;
   // набор фото следует за основным цветом; если фото этого цвета нет — остаётся набор цвета по умолчанию
-  const shotBtns = $$('.thumb[data-colour]', box);
   let shotColour = shotBtns.length ? BAGS[m.colors[0]].main : null;
   function syncShots(main) {
     if (!shotBtns.length) return;
-    const want = shotBtns.some(b => b.dataset.colour === main) ? main : BAGS[m.colors[0]].main;
+    const want = hasShots(main) ? main : BAGS[m.colors[0]].main;
     if (want === shotColour) return;
     shotColour = want;
     shotBtns.forEach(b => {
@@ -383,6 +385,21 @@
     const lead = shotBtns.find(b => !b.hidden);
     lead.after(...$$('.thumb--vid', box)); // ролик всегда сразу после первого фото
     if (view === 'photo') lead.click(); else syncCount();
+  }
+  // цвет без своих кадров или гравировка показываются на вырезке, в остальном — фото из папок
+  function syncView(s) {
+    const key = `${s.main}|${s.engr !== 'no'}`, changed = key !== lookKey;
+    lookKey = key;
+    const needCut = s.engr !== 'no' || !hasShots(s.main);
+    if (changed && needCut && view !== 'cut') cutBtn.click();
+    syncShots(s.main);
+    if (changed && !needCut && view === 'cut') shotBtns.find(b => !b.hidden).click();
+    cutBtn.hidden = !needCut && view !== 'cut';
+    // превью цвета в конструкторе на телефоне: фото этой расцветки, если оно есть
+    if (!needCut && prevImg) {
+      const lead = shotBtns.find(b => !b.hidden);
+      prevCv.hidden = true; prevImg.hidden = false; prevImg.removeAttribute('srcset'); prevImg.src = lead.dataset.src;
+    }
   }
   $$('.thumb', box).forEach(th => th.addEventListener('click', () => {
     $$('.thumb', box).forEach(x => x.setAttribute('aria-pressed', String(x === th)));
@@ -494,7 +511,9 @@
       const x = c.getContext('2d');
       x.fillStyle = getComputedStyle(stage).backgroundColor; x.fillRect(0, 0, W, H);
       const bw = W * 0.94, bh = H * 0.94, ih = Math.min(bh, bw / 1.5), iw = ih * 1.5, il = W * 0.03 + (bw - iw) / 2, it = H * 0.03 + (bh - ih) / 2;
-      x.drawImage(cutUrl ? cv : await loadImg(img(shownCut)), il, it, iw, ih);
+      // картинка заказа всегда в выбранном цвете, даже если на сцене сейчас фото
+      const src = view === 'cut' ? shownCut : pickSrc(s), recoloured = view === 'cut' ? (cutUrl ? cv : null) : await painted(src, s.main).catch(() => null);
+      x.drawImage(recoloured || await loadImg(img(src)), il, it, iw, ih);
       if (pl && pl.set) {
         const X = il + pl.onPhoto.x * iw, Y = it + pl.onPhoto.y * ih, light = LIGHT_ON.includes(s.main), fac = ESIZES[s.esize];
         x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -521,7 +540,7 @@
     const stop = (h, x, el) => { out.innerHTML = `<div class="ordered"><b>${h}</b><span>${x}</span></div>`; if (el) el.focus(); };
     if (s.engr !== 'no' && s.place === 'other' && !freeUV) {
       stop(t('Mark the engraving spot'), t('Click on the bag in the photo where you want the engraving.'));
-      if (view !== 'cut') thumbs[0].click();
+      if (view !== 'cut') cutBtn.click();
       stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }

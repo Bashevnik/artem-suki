@@ -108,15 +108,15 @@ window.SITE = (() => {
       sizes: SZ('29 × 42 × 15 cm · 19 L · 1.5 kg'),
       features: ['Natural vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Five front pockets: two zippered, three with briefcase locks and buckles', 'Two side pockets on the straps with snaps', 'Inside: a 15″ laptop pocket and a small pocket for phone, passport and keys', 'Adjustable straps with padded shoulders', 'Carry loop for one hand', 'Size meets carry-on standards'],
       colors: ['jacob-green', 'jacob-olive', 'jacob-black'] },
-    { id: 'california', name: 'California', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 29,
+    { id: 'california', shots: true, name: 'California', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 29,
       sizes: SZ('29 × 40 × 15 cm'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Holds a 15.6″ laptop', 'One large zippered compartment with internal pockets for documents and a laptop', 'External flap pocket on two briefcase locks, 22 × 26 × 4 cm', 'Metal zipper', 'Adjustable shoulder straps with pads', 'Carry loop for one hand'],
-      colors: ['california-caramel', 'california-navy', 'california-wine'] },
-    { id: 'rome', name: 'Rome', cat: 'backpack', type: 'Backpack', leather: 'Kentucky leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 33,
+      colors: ['california-wine', 'california-navy'] },
+    { id: 'rome', shots: true, name: 'Rome', cat: 'backpack', type: 'Backpack', leather: 'Kentucky leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 33,
       sizes: SZ('33 × 43 × 13 cm'),
       extra: { label: 'Red lining', eur: 3 },
       features: ['Shiny Kentucky leather', 'Separate compartment for a tablet or 15.6″ laptop', 'Exterior zippered pocket, 16 × 17 × 3.5 cm', 'Zippered pocket for phone and documents', 'Adjustable shoulder straps', 'Lining in calico, a natural cotton fabric', 'Metal hardware'],
-      colors: ['rome-wine', 'rome-brown'] },
+      colors: ['rome-wine'] },
     { id: 'salvador', shots: true, name: 'Salvador', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 750, lead: LEAD, w: 30,
       sizes: SZ('30 × 42 × 17 cm'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Holds essentials and a 15.6″ laptop', 'Front zippered pocket', 'One large zippered compartment with internal pockets', 'Adjustable straps with padded shoulders', 'Carry loop for one hand', 'Lining in calico, a natural cotton fabric'],
@@ -191,7 +191,7 @@ window.SITE = (() => {
   const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
-  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'], satchel: ['video/satchel-1.mp4'], salvador: ['video/salvador-1.mp4'] };
+  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'], satchel: ['video/satchel-1.mp4'], salvador: ['video/salvador-1.mp4'], california: ['video/california-1.mp4'], rome: ['video/rome-1.mp4', 'video/rome-2.mp4'] };
 
   // Примеры гравировок: сначала рисунки и логотипы, чтобы было видно, что гравируем не только буквы
   const EXAMPLES = [

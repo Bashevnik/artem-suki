@@ -52,11 +52,20 @@ module.exports = (SITE, { T, low, soft, root }) => {
       const id = `${m.id}-${colour}-${k + 1}`, hid = colour === main ? '' : ' hidden';
       const set = s.sw ? ` data-srcset="${root}img/g/m/${id}.webp ${s.sw}w, ${root}img/g/${id}.webp ${s.w}w"` : '';
       const alt = `${T('{name} leather bag in {colour}', { name: m.name, colour: low(T(PAL[colour].n)) })}, ${low(T('Photo {n}', { n: k + 1 }))}`;
-      return thumb(` data-colour="${colour}" data-src="${root}img/g/${id}.webp"${set}${s.h > s.w ? ' data-tall' : ''} data-alt="${esc(alt)}"${hid}`, id, k + 1, !!hid) + (colour === main && !k ? video : '');
+      const html = thumb(` data-colour="${colour}" data-src="${root}img/g/${id}.webp"${set}${s.h > s.w ? ' data-tall' : ''} data-alt="${esc(alt)}"${hid}`, id, k + 1, !!hid);
+      return (colour === main && !k ? html.replace('aria-pressed="false"', 'aria-pressed="true"') : html) + (colour === main && !k ? video : '');
     }).join('')).join('');
   }
 
   function product(m, faq) {
+    // где есть фото из папок производителя, на странице только они (просьба Артёма 30.12):
+    // вырезка появляется, лишь когда покупатель настраивает то, чего на фото нет (цвет без кадров, гравировку)
+    const lead = PHOTOS[m.id] && PHOTOS[m.id][BAGS[m.colors[0]].main][0];
+    const leadId = lead && `${m.id}-${BAGS[m.colors[0]].main}-1`;
+    const stageImg = lead
+      ? `src="${root}img/g/${leadId}.webp"${lead.sw ? ` srcset="${root}img/g/m/${leadId}.webp ${lead.sw}w, ${root}img/g/${leadId}.webp ${lead.w}w"` : ''}${lead.h > lead.w ? ' class="is-tall"' : ''}`
+      : `class="is-cut" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}"`;
+    const prevSrc = lead ? `src="${root}img/g/${lead.sw ? 'm/' : ''}${leadId}.webp"` : `src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}"`;
     const first = BAGS[m.colors[0]], cat = CATS[m.cat], vids = VIDEOS[m.id] || [], catModels = MODELS.filter(x => x.cat === m.cat);
     const leatherDefault = first.leather ? first.leather.toLowerCase() : 'crazy-horse';
     const defSize = Math.max(0, m.sizes.findIndex(x => x.base)), ESIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']];
@@ -66,7 +75,7 @@ module.exports = (SITE, { T, low, soft, root }) => {
       <div class="pdp__grid">
         <div class="pdp__media">
           <div class="pdp__stage" id="pdp-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${T('Product photos. Arrow keys browse, right-click opens full screen')}">
-            <img class="is-cut" id="pdp-img" fetchpriority="high" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067" draggable="false">
+            <img ${stageImg} id="pdp-img" fetchpriority="high" sizes="(max-width: 1100px) 94vw, 56vw" alt="${altOf(m.colors[0])}" width="1600" height="1067" draggable="false">
             <canvas class="pdp__cv" id="pdp-cv" role="img" hidden></canvas>
             <video class="pdp__vid${PHOTOS[m.id] ? ' is-whole' : ''}" id="pdp-vid" playsinline muted loop controls preload="none" hidden></video>
             <p class="engr" id="pdp-engr" hidden></p>
@@ -83,7 +92,7 @@ module.exports = (SITE, { T, low, soft, root }) => {
             <p class="pdp__note" id="pdp-note"></p>
           </div>
           <div class="thumbs" role="group" aria-label="${T('Photos')}">
-            <button type="button" class="thumb is-cut" aria-pressed="true" data-src="cut"><img src="${root}img/m/${m.colors[0]}.webp" alt="${T('Product view')}"><canvas class="thumb__cv" aria-hidden="true" hidden></canvas></button>
+            <button type="button" class="thumb is-cut" aria-pressed="${!lead}" data-src="cut"${lead ? ' hidden' : ''}><img src="${root}img/m/${m.colors[0]}.webp" alt="${T('Product view')}"><canvas class="thumb__cv" aria-hidden="true" hidden></canvas></button>
             ${media(m, vids)}
           </div>
         </div>
@@ -103,7 +112,7 @@ module.exports = (SITE, { T, low, soft, root }) => {
             <div class="lts">${LEATHERS.map(([v, l]) => radio('leather', v, v === leatherDefault, `<img src="${root}img/lt/${v}.webp" alt="" width="360" height="240" loading="lazy" decoding="async"><b>${l}</b>`, 'lt')).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>3</i>${T('Main colour')}</span><span class="opt__val" id="v-main">${T(PAL[first.main].n)}</span></span></legend>
-            <div class="opt__prev" id="pdp-cpv" aria-hidden="true"><img id="pdp-cpv-img" src="${img(m.colors[0])}" srcset="${ss(m.colors[0])}" sizes="92vw" alt="" width="1600" height="1067" draggable="false"><canvas id="pdp-cpv-cv" hidden></canvas></div>
+            <div class="opt__prev" id="pdp-cpv" aria-hidden="true"><img id="pdp-cpv-img" ${prevSrc} sizes="92vw" alt="" width="1600" height="1067" draggable="false"><canvas id="pdp-cpv-cv" hidden></canvas></div>
             <div class="sws">${PALETTE.map(p => swatch('main', p, first.main, T('Main colour'))).join('')}</div>
           </fieldset>
           <fieldset class="opt"><legend><span class="opt__head"><span class="opt__title"><i>4</i>${T('Secondary colour')}</span><span class="opt__val" id="v-second">${first.second ? T(PAL[first.second].n) : T('None')}</span></span></legend>

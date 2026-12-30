@@ -8,6 +8,8 @@ const SRC = process.env.PHOTOS_SRC || 'C:/Users/alexbashevnik/OneDrive/Desktop/a
 const ZIP = 'саит Сумки фото/саит Сумки фото/'; // первый архив: Бизон и Кембридж
 const twice = d => `${d}/${d}`; // новые папки распакованы «папка в папке»
 const SALV = 'Кож изделия/Рюкзак/рюкзак Сальвадор (обычный + карман)';
+const CAL = 'Кож изделия/Рюкзак/Рюкзак Калифорния (почти обычный рюкзак)';
+const NEW = d => `30-12/Рюкзак ${d}`; // архивы из Telegram 29–30.12
 const EVERY = 'Кож изделия/Сумка мессенджер/Эвридэй';
 const IMG = path.join(__dirname, '../concept/img');
 
@@ -54,9 +56,25 @@ const SETS = {
   },
   buffett: {
     chocolate: [twice('Баффет шоколад'), 'шок', [3, 1, 2, 4, 5]],
-    whiskey: [twice('Баффет виски'), 'виски', [1, 2, 3, 5, 4]],
+    whiskey: [
+      [twice('Баффет виски'), 'виски', [1, 2, 3, 5, 4]],
+      ['30-12/Баффет виски на Кентуки', '', [1, 2, 3, 4, 5, 6]], // Kentucky
+    ],
     black: [twice('Баффет черныи'), 'черный', [4, 3, 1, 2, 5, 6, 7]],
     tobacco: [twice('Баффет табак'), 'табак', [6, 3, 1, 2, 5, 4]],
+  },
+  california: {
+    // три двухцветных архива совпадают байт в байт с файлами из «Кож изделия», берём оттуда
+    wine: [CAL, 'бордо+шокол', [1, 2, 3, 4, 5]],
+    whiskey: [NEW('Калифорния виски'), 'виски', [1, 2, 3, 4, 5, 6]],
+    black: [NEW('Калифорния черныи'), 'черн', [1, 2, 3, 4, 5]],
+    green: [[CAL, 'зел +корич', [0]], [CAL, 'зел+корич', [3, 1, 4, 2]]],
+    navy: [CAL, 'син+черн', [4, 1, 3, 5, 9, 8]],
+  },
+  rome: { // всё на Kentucky
+    wine: [NEW('Рим бордо Кентуки'), 'бордо', [1, 2, 3, 4, 5]],
+    green: [NEW('Рим зеленыи Кентуки'), '', [1, 2, 3, 4, 5], 'зел'],
+    tobacco: [NEW('Рим табак Кентуки'), '', [1, 2, 3, 4, 5, 6], 'табак'],
   },
   salvador: {
     chocolate: [[SALV, 'шок', [3]], [SALV, 'корич', [7, 12, 4, 16]]],
@@ -88,7 +106,7 @@ const SETS = {
 
 const norm = s => s.normalize('NFC').toLowerCase();
 function find(dir, prefix, n, tail = '') {
-  const names = [].concat(prefix).flatMap(p => ['jpg', 'jpeg'].map(e => norm(`${p}${n}${tail}.${e}`)));
+  const names = [].concat(prefix).flatMap(p => ['jpg', 'jpeg', 'png'].map(e => norm(`${p}${n}${tail}.${e}`)));
   const f = fs.readdirSync(path.join(SRC, dir)).find(f => names.includes(norm(f)));
   if (!f) throw new Error(`нет кадра ${dir}/${prefix}${n}`);
   return path.join(SRC, dir, f);
@@ -96,11 +114,14 @@ function find(dir, prefix, n, tail = '') {
 
 (async () => {
   fs.mkdirSync(path.join(IMG, 'g/m'), { recursive: true });
-  const out = {};
+  const only = process.argv.slice(2); // node photos.js rome buffett:whiskey — только эти модели или расцветки, остальное берётся из photos.json
+  const out = only.length ? JSON.parse(fs.readFileSync(path.join(__dirname, 'photos.json'))) : {};
   let before = 0, after = 0;
   for (const [model, colours] of Object.entries(SETS)) {
-    out[model] = {};
-    for (const [colour, spec] of Object.entries(colours)) {
+    const wanted = colour => !only.length || only.includes(model) || only.includes(`${model}:${colour}`);
+    if (!Object.keys(colours).some(wanted)) continue;
+    if (!only.length || only.includes(model)) out[model] = {};
+    for (const [colour, spec] of Object.entries(colours).filter(([c]) => wanted(c))) {
       out[model][colour] = [];
       const files = (Array.isArray(spec[0]) ? spec : [spec]).flatMap(([dir, prefix, order, tail]) => order.map(n => find(dir, prefix, n, tail)));
       for (let k = 0; k < files.length; k++) {
