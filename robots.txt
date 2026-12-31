@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ab-and-sons.com/sitemap.xml
