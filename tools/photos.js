@@ -10,6 +10,7 @@ const twice = d => `${d}/${d}`; // новые папки распакованы 
 const SALV = 'Кож изделия/Рюкзак/рюкзак Сальвадор (обычный + карман)';
 const CAL = 'Кож изделия/Рюкзак/Рюкзак Калифорния (почти обычный рюкзак)';
 const NEW = d => `30-12/Рюкзак ${d}`; // архивы из Telegram 29–30.12
+const NEW31 = d => `31-12/${d}`; // архивы из Telegram 30–31.12
 const EVERY = 'Кож изделия/Сумка мессенджер/Эвридэй';
 const IMG = path.join(__dirname, '../concept/img');
 
@@ -82,6 +83,24 @@ const SETS = {
     green: [NEW('Рим зеленыи Кентуки'), '', [1, 2, 3, 4, 5], 'зел'],
     tobacco: [NEW('Рим табак Кентуки'), '', [1, 2, 3, 4, 5, 6], 'табак'],
   },
+  jacob: {
+    green: [NEW31('Рюкзак Jacob зеленыи'), 'зел', [1, 2, 3, 4, 5]],
+    black: [NEW31('Рюкзак Jacob черныи'), 'черн', [1, 2, 3, 4, 5, 6]],
+    whiskey: [NEW31('Рюкзак Jacob виски'), 'виски', [1, 2, 3, 4, 5, 6]],
+    chocolate: [NEW31('Рюкзак Jacob шоколад'), 'шоколад', [1, 2, 3, 4, 5]], // «шоколад6» — это байт в байт «черн6»
+    tobacco: [NEW31('Рюкзак Jacob табак'), 'табак', [1, 2, 3, 4, 5, 6]],
+    navy: [NEW31('Рюкзак Jacob синии'), 'синий', [1, 2, 3]],
+  },
+  praktik: {
+    wine: [NEW31('Практик бордо'), 'бордо', [1, 2, 3, 4, 5]],
+    chocolate: [NEW31('Практик шоколад'), 'шок', [1, 2, 3, 4, 5, 6]],
+    olive: [NEW31('Практик олива'), 'олива', [1, 2, 3, 4, 5]],
+    navy: [NEW31('Практик синии'), 'синий', [1, 2, 3, 4, 5]],
+  },
+  bronx: {
+    green: [NEW31('Портфель Бронкс зеленыи+шоколад'), 'зел+шок', [1, 2, 3, 4]],
+    whiskey: [NEW31('Портфель Бронкс виски+синии'), ['виски+синий', 'виск+синий'], [1, 2, 3, 4, 5, 6, 7]], // первый файл назван «Виск+Синий1»
+  },
   salvador: {
     chocolate: [[SALV, 'шок', [3]], [SALV, 'корич', [7, 12, 4, 16]]],
     tobacco: [SALV, 'рыжик', [1, 4, 12, 8, 9, 10]],
@@ -112,7 +131,7 @@ const SETS = {
 
 const norm = s => s.normalize('NFC').toLowerCase();
 function find(dir, prefix, n, tail = '') {
-  const names = [].concat(prefix).flatMap(p => ['jpg', 'jpeg', 'png'].map(e => norm(`${p}${n}${tail}.${e}`)));
+  const names = [].concat(prefix).flatMap(p => ['jpg', 'jpeg', 'png', 'webp'].map(e => norm(`${p}${n}${tail}.${e}`)));
   const f = fs.readdirSync(path.join(SRC, dir)).find(f => names.includes(norm(f)));
   if (!f) throw new Error(`нет кадра ${dir}/${prefix}${n}`);
   return path.join(SRC, dir, f);

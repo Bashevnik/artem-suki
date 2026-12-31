@@ -35,7 +35,6 @@ window.SITE = (() => {
     'safari-whiskey':   { model: 'safari',     main: 'whiskey',  second: 'green',     dark: '#4A2A1C', tint: '#D9D3C2', split: true },
     'sheffield-navy':   { model: 'sheffield',  main: 'navy',     second: null,        dark: '#182436', tint: '#CAD0DA' },
     'transformer-navy': { model: 'transformer', main: 'navy',     second: 'tobacco',   dark: '#182134', tint: '#CBD0D8', split: true },
-    'jacob-olive':      { model: 'jacob',      main: 'olive',    second: null,        dark: '#34331E', tint: '#D4D2C1' },
     'jacob-black':      { model: 'jacob',      main: 'black',    second: null,        dark: '#1C1D20', tint: '#D1D1CF' },
     'jacob-green':      { model: 'jacob',      main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'california-navy':  { model: 'california', main: 'navy',     second: 'black',     dark: '#182134', tint: '#CBD0D8' },
@@ -49,12 +48,8 @@ window.SITE = (() => {
     'buffett-whiskey':  { model: 'buffett',    main: 'whiskey',  second: null,        dark: '#482513', tint: '#DDCBBC' },
     'buffett-chocolate':{ model: 'buffett',    main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
     'bronx-green':      { model: 'bronx',      main: 'green',    second: 'chocolate', dark: '#1C3226', tint: '#C9D3C7', split: true },
-    'bronx-navy':       { model: 'bronx',      main: 'navy',     second: null,        dark: '#182134', tint: '#CBD0D8' },
-    'bronx-caramel':    { model: 'bronx',      main: 'caramel',  second: null,        dark: '#5A3315', tint: '#E0CEBA' },
-    'bronx-whiskey':    { model: 'bronx',      main: 'whiskey',  second: 'wine',      dark: '#3A1A28', tint: '#DCCDBC', split: true },
     'roger-tobacco':    { model: 'roger',      main: 'tobacco',  second: null,        dark: '#5A3218', tint: '#DFCDBA' },
     'roger-chocolate':  { model: 'roger',      main: 'chocolate',second: null,        dark: '#2A1C16', tint: '#D5CCC6' },
-    'practic-green':    { model: 'praktik',    main: 'green',    second: null,        dark: '#1C3226', tint: '#C9D3C7' },
     'practic-wine':     { model: 'praktik',    main: 'wine',     second: null,        dark: '#361426', tint: '#D8C8D1' },
     'satchel-whiskey':  { model: 'satchel',    main: 'whiskey',  second: 'chocolate', dark: '#4C2616', tint: '#DECCBE', split: true },
     'satchel-chocolate':{ model: 'satchel',    main: 'chocolate',second: 'black',     dark: '#2A1C16', tint: '#D5CCC6', split: true },
@@ -104,10 +99,10 @@ window.SITE = (() => {
       sizes: SZ('47 × 26 × 20 cm · 3 kg'),
       features: ['Calfskin with a vintage effect', 'Turns into a backpack: just move the straps', 'Carry it by the handles, on the shoulder or on your back', 'Two side pockets: a flap pocket with a buckle and an open one with a magnetic snap', 'Rigid bottom with metal feet', 'Zip with wide polished teeth that will not scratch your hands or belongings'],
       colors: ['transformer-navy'] },
-    { id: 'jacob', name: 'Jacob', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: LEAD, w: 29,
+    { id: 'jacob', shots: true, name: 'Jacob', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: LEAD, w: 29,
       sizes: SZ('29 × 42 × 15 cm · 19 L · 1.5 kg'),
       features: ['Natural vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Five front pockets: two zippered, three with briefcase locks and buckles', 'Two side pockets on the straps with snaps', 'Inside: a 15″ laptop pocket and a small pocket for phone, passport and keys', 'Adjustable straps with padded shoulders', 'Carry loop for one hand', 'Size meets carry-on standards'],
-      colors: ['jacob-green', 'jacob-olive', 'jacob-black'] },
+      colors: ['jacob-green', 'jacob-black'] },
     { id: 'california', shots: true, name: 'California', cat: 'backpack', type: 'Backpack', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 29,
       sizes: SZ('29 × 40 × 15 cm'),
       features: ['Genuine vintage Crazy Horse leather, 1.4–1.6 mm thick', 'Holds a 15.6″ laptop', 'One large zippered compartment with internal pockets for documents and a laptop', 'External flap pocket on two briefcase locks, 22 × 26 × 4 cm', 'Metal zipper', 'Adjustable shoulder straps with pads', 'Carry loop for one hand'],
@@ -125,18 +120,18 @@ window.SITE = (() => {
       sizes: SZ('40 × 27 cm · bottom 18 cm, top 10 cm'),
       features: ['Calfskin with a vintage effect', 'Size meets carry-on standards', 'Main compartment, laptop pocket and two small pockets', 'Two front pockets with mini briefcase locks under the buckles', 'Large zippered section above the pockets and a zippered pocket on the back', 'Strap to fix the bag on a suitcase handle', 'All-leather adjustable shoulder strap', 'Antique bronze hardware, full-length metal zipper'],
       colors: ['buffett-chocolate', 'buffett-whiskey'] },
-    { id: 'bronx', name: 'Bronx', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 38,
+    { id: 'bronx', shots: true, name: 'Bronx', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 38,
       sizes: MSG_SIZES(33, 11),
       features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Two zippered pockets on the front, a wide zippered pocket on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
-      colors: ['bronx-whiskey', 'bronx-green', 'bronx-navy', 'bronx-caramel'] },
+      colors: ['bronx-green'] },
     { id: 'roger', shots: true, name: 'Roger', cat: 'messenger', type: 'Briefcase', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 770, lead: LEAD, w: 38,
       sizes: MSG_SIZES(33, 10),
       features: ['Vintage Crazy Horse calfskin', 'Flap with two briefcase locks', 'Handle with metal frames on the flap', 'Leather shoulder strap with length adjustment', 'Zippered pocket on the front of the flap and another on the back', 'One large compartment with a divider and a pocket for phone and documents', 'Aged bronze hardware'],
       colors: ['roger-tobacco', 'roger-chocolate'] },
-    { id: 'praktik', name: 'Praktik', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 500, lead: LEAD, w: 25,
+    { id: 'praktik', shots: true, name: 'Praktik', cat: 'messenger', type: 'Messenger bag', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 500, lead: LEAD, w: 25,
       sizes: SZ('25 × 28 × 10 cm'), noCustom: true, // Практик: размер не меняем (п. 26)
       features: ['Vintage Crazy Horse leather', 'Two main compartments and an internal phone pocket', 'Flap closes on hidden neodymium magnets', 'Fits a 13″ laptop or tablet', 'All-leather adjustable shoulder strap', 'Rigid bottom', 'Long or short flap on request'],
-      colors: ['practic-green', 'practic-wine'] },
+      colors: ['practic-wine'] },
     { id: 'satchel', shots: true, name: 'Satchel', cat: 'messenger', type: 'Satchel', leather: 'Crazy Horse leather', lk: ['crazy-horse', 'saffiano', 'kentucky'], price: 800, lead: LEAD, w: 40,
       sizes: SZ('40 × 27 cm · bottom 25 cm, top 10 cm'),
       features: ['Vintage Crazy Horse leather, 1.4–1.6 mm thick', 'One large compartment and a 15.6″ laptop compartment', 'Pocket for smartphone, tickets and documents', 'Leather strap with a shoulder pad', 'Hard bottom keeps the shape', 'Metal fittings'],
@@ -153,7 +148,7 @@ window.SITE = (() => {
   // Скрытый товар для проверки оплаты: 1 €, страница bag-test, нигде не показывается и не в sitemap. Убрать после проверки.
   const HIDDEN = [
     { id: 'test', gal: 'praktik', test: true, name: 'Test', cat: 'messenger', type: 'Payment', leather: 'Crazy Horse leather', lk: ['crazy-horse'], price: RATE, lead: LEAD, w: 25,
-      sizes: SZ('Test item, 1 EUR'), noCustom: true, features: ['Test item for checking online payment'], colors: ['practic-green'] },
+      sizes: SZ('Test item, 1 EUR'), noCustom: true, features: ['Test item for checking online payment'], colors: ['practic-wine'] },
   ];
 
   const CATS = {
@@ -188,7 +183,7 @@ window.SITE = (() => {
   const LEATHERS = [['crazy-horse', 'Crazy Horse'], ['saffiano', 'Saffiano'], ['kentucky', 'Kentucky']];
 
   // Порядок кадров «видео» на первом экране главной
-  const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
+  const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-green', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
   const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'], satchel: ['video/satchel-1.mp4'], salvador: ['video/salvador-1.mp4'], california: ['video/california-1.mp4', 'video/california-2.mp4'], rome: ['video/rome-1.mp4', 'video/rome-2.mp4'] };
