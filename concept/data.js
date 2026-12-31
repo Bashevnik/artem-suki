@@ -191,7 +191,7 @@ window.SITE = (() => {
   const HERO = ['bison-chocolate', 'california-caramel', 'practic-wine', 'jacob-green', 'ds-olive', 'everyday-tobacco', 'rome-wine', 'bronx-whiskey', 'stylemen-whiskey', 'safari-whiskey', 'cambridge-chocolate', 'salvador-chocolate', 'sheffield-navy', 'buffett-chocolate', 'satchel-whiskey'];
 
   // Видео к товарам (от работодателя 13.11). Ключ — id модели.
-  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'], satchel: ['video/satchel-1.mp4'], salvador: ['video/salvador-1.mp4'], california: ['video/california-1.mp4'], rome: ['video/rome-1.mp4', 'video/rome-2.mp4'] };
+  const VIDEOS = { bison: ['video/bison-1.mp4'], cambridge: ['video/cambridge-1.mp4'], jacob: ['video/jacob-1.mp4', 'video/jacob-2.mp4'], sheffield: ['video/sheffield-1.mp4'], buffett: ['video/buffett-1.mp4'], stylemen: ['video/stylemen-1.mp4'], roger: ['video/roger-1.mp4'], satchel: ['video/satchel-1.mp4'], salvador: ['video/salvador-1.mp4'], california: ['video/california-1.mp4', 'video/california-2.mp4'], rome: ['video/rome-1.mp4', 'video/rome-2.mp4'] };
 
   // Примеры гравировок: сначала рисунки и логотипы, чтобы было видно, что гравируем не только буквы
   const EXAMPLES = [

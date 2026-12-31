@@ -26,6 +26,7 @@ const LIST = {
   'buffett-1': { src: '../../Баффет шоколад/Баффет шоколад/шок видео1.MOV', crf: 28 },
   'stylemen-1': { src: '../../Стильмен шоколад/Стильмен шоколад/шок видео.MOV', crf: 28 },
   'california-1': { src: '../../30-12/Рюкзак Калифорния виски/видео Калифорния виски.MOV', crf: 28 },
+  'california-2': { src: '../../30-12/Рюкзак Калифорния синии+табак/видео.mp4', crf: 29, poster: 4 },
   'rome-1': { src: '../../30-12/Рюкзак Рим бордо Кентуки/бордо видео.MOV', end: 7, crf: 28 }, // Артём: обрезать после 7-й секунды
   'rome-2': { src: '../../30-12/Рюкзак Рим зеленыи Кентуки/видео.MOV', mask: ROME_GREEN, crf: 29 },
 };
@@ -41,7 +42,7 @@ const LIST = {
     const x264 = ['-an', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(v.crf), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-map_metadata', '-1', '-movflags', '+faststart'];
     if (v.mask) await require('./video-mask').encode(FF, src, out, v.mask, x264);
     else execFileSync(FF, ['-hide_banner', '-loglevel', 'error', '-y', '-i', src, '-filter_complex', filter, '-map', '[v]', ...x264, out]);
-    const frame = execFileSync(FF, ['-hide_banner', '-loglevel', 'error', '-ss', '0.2', '-i', out, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 26 });
+    const frame = execFileSync(FF, ['-hide_banner', '-loglevel', 'error', '-ss', String(v.poster || 0.2), '-i', out, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 26 });
     await sharp(frame).webp({ quality: 76, effort: 6 }).toFile(path.join(C, `img/v/${id}.webp`));
     await sharp(frame).resize(240, 240, { fit: 'cover' }).webp({ quality: 74, effort: 6 }).toFile(path.join(C, `img/v/${id}-t.webp`));
     console.log(id, `${(fs.statSync(src).size / 1048576).toFixed(1)} → ${(fs.statSync(out).size / 1048576).toFixed(1)} МБ`);
