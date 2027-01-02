@@ -25,6 +25,8 @@ const LIST = {
   'sheffield-1': { src: '../../Шефилд синии/Шефилд синии/видео син.MOV', crf: 28 },
   'buffett-1': { src: '../../Баффет шоколад/Баффет шоколад/шок видео1.MOV', crf: 28 },
   'stylemen-1': { src: '../../Стильмен шоколад/Стильмен шоколад/шок видео.MOV', crf: 28 },
+  // 02.01: первые 4 секунды — гравировка с именем покупателя
+  'bronx-1': { src: '../../02-01/Портфель Бронкс шоколад/видео шоколад1.MOV', start: 4, crf: 28 },
   'california-1': { src: '../../30-12/Рюкзак Калифорния виски/видео Калифорния виски.MOV', crf: 28 },
   'california-2': { src: '../../30-12/Рюкзак Калифорния синии+табак/видео.mp4', crf: 29, poster: 2 },
   'rome-1': { src: '../../30-12/Рюкзак Рим бордо Кентуки/бордо видео.MOV', end: 7, crf: 28 }, // Артём: обрезать после 7-й секунды
@@ -36,7 +38,9 @@ const LIST = {
   for (const [id, v] of Object.entries(LIST)) {
     if (only.length && !only.includes(id)) continue;
     const src = path.join(SRC, v.src), out = path.join(C, `video/${id}.mp4`);
-    const filter = v.cut
+    const filter = v.start
+      ? `[0:v]trim=start=${v.start},setpts=PTS-STARTPTS,fps=30[v]`
+      : v.cut
       ? `[0:v]trim=end=${v.cut[0]},setpts=PTS-STARTPTS[a];[0:v]trim=start=${v.cut[1]},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1,fps=30[v]`
       : v.end ? `[0:v]trim=end=${v.end},setpts=PTS-STARTPTS,fps=30[v]` : '[0:v]fps=30[v]';
     const x264 = ['-an', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(v.crf), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-map_metadata', '-1', '-movflags', '+faststart'];
